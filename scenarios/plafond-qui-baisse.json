@@ -1,0 +1,490 @@
+{
+ "format": 1,
+ "id": "plafond-qui-baisse",
+ "titre": "Le plafond descend",
+ "resume": "La prévision annonçait un plafond correct jusqu'à l'arrivée. Devant toi, l'horizon s'assombrit.",
+ "objectif": "Fixer une limite avant d'en avoir besoin, et l'appliquer.",
+ "theme": "Météo",
+ "difficulte": 1,
+ "duree_jeu_min": 4,
+ "briefing": {
+  "texte": "Vol de Valclair à Port-Brume, seul à bord. Une ligne de collines barre la route avant l'arrivée. Le terrain des Aubiers se trouve sur le côté, avant les collines.",
+  "limites": [
+   {
+    "champ": "plafond_ft",
+    "texte": "Je renonce à continuer si le plafond passe sous",
+    "unite": "ft",
+    "sens": "min",
+    "valeurs": [
+     1500,
+     2000,
+     2500
+    ]
+   },
+   {
+    "champ": "visibilite_m",
+    "texte": "Je renonce à continuer si la visibilité passe sous",
+    "unite": "m",
+    "sens": "min",
+    "valeurs": [
+     5000,
+     8000,
+     10000
+    ]
+   }
+  ]
+ },
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "conso_l_h": 30
+ },
+ "etat_initial": {
+  "heure": "14:10",
+  "carburant_l": 90.0,
+  "faits": {}
+ },
+ "route": {
+  "points": [
+   {
+    "nom": "Valclair",
+    "type": "depart",
+    "position": [
+     8,
+     40
+    ]
+   },
+   {
+    "nom": "Port-Brume",
+    "type": "destination",
+    "position": [
+     92,
+     40
+    ]
+   },
+   {
+    "nom": "Les Aubiers",
+    "type": "deroutement",
+    "position": [
+     45,
+     75
+    ]
+   }
+  ]
+ },
+ "sources": {
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "BEA_DEST": {
+   "titre": "BEA, étude « Objectif : destination » (accidents 1991-1996)",
+   "url": "https://bea.aero/fileadmin//uploads/tx_scalaetudessecurite/objectifdestination_01.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  }
+ },
+ "alertes": [
+  {
+   "si": [
+    [
+     "carburant_l",
+     "<",
+     15.0
+    ]
+   ],
+   "texte": "Réserve finale entamée : moins de 30 minutes d'autonomie.",
+   "sources": [
+    "NCO125"
+   ]
+  }
+ ],
+ "depart": "a1",
+ "etapes": {
+  "a1": {
+   "titre": "Une barre grise devant",
+   "texte": "Tu es en croisière, à 40 minutes de Port-Brume. Derrière toi, le ciel est clair. Devant, la base des nuages paraît plus basse que prévu et les collines sont moins nettes.",
+   "position": [
+    46,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 10000,
+    "plafond_ft": 2500
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Que disent les observations ?",
+     "reponse": "À Port-Brume, le plafond a perdu 700 ft en une heure. Aux Aubiers, il est stable."
+    },
+    {
+     "demande": "Où est le terrain le plus proche ?",
+     "reponse": "Les Aubiers, à 15 minutes, du côté dégagé."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Continuer 10 minutes, puis faire demi-tour si le plafond est passé sous ma limite",
+     "marge": "reduite",
+     "poursuit": true,
+     "duree_min": 10,
+     "vers": "a2",
+     "conseil": "Continuer se défend, car derrière toi le ciel reste ouvert. Ce qui te protège, c'est la limite chiffrée que tu as choisie au briefing, avant d'être sous pression. Elle ne vaut que si tu la respectes.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Te dérouter maintenant vers Les Aubiers",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 15,
+     "vers": "f_deroute",
+     "conseil": "Tu décides avec du temps, du carburant et un ciel dégagé. La tendance était mauvaise à destination et stable aux Aubiers.",
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "texte": "Descendre tout de suite pour rester loin sous les nuages, et continuer",
+     "marge": "reduite",
+     "poursuit": true,
+     "duree_min": 10,
+     "vers": "a2b",
+     "conseil": "Descendre donne une impression de confort, mais tu échanges de la distance aux nuages contre de la distance au sol, juste avant un relief. La cause du problème, elle, n'a pas changé.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a2": {
+   "titre": "La limite est atteinte",
+   "texte": "Le plafond est maintenant à 1 400 ft au-dessus du sol, et la crête devant toi monte de 500 ft. Un passage plus clair semble s'ouvrir à droite.",
+   "position": [
+    57,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 6000,
+    "plafond_ft": 1400
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Et derrière ?",
+     "reponse": "Le ciel reste dégagé vers Valclair et Les Aubiers."
+    },
+    {
+     "demande": "Et après la crête ?",
+     "reponse": "Tu ne vois pas l'autre versant."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Faire demi-tour, comme prévu",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 43,
+     "vers": "f_retour",
+     "conseil": "Tu appliques la limite que tu avais fixée. Le demi-tour te ramène vers une météo que tu connais."
+    },
+    {
+     "id": "c2",
+     "texte": "Rejoindre Les Aubiers par le côté dégagé",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 20,
+     "vers": "f_deroute",
+     "conseil": "Le terrain est du bon côté du relief et la météo y est stable. C'est ton plan de repli, préparé pour ce moment.",
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "texte": "Tenter le passage plus clair, à droite",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 8,
+     "vers": "a3",
+     "conseil": "Une trouée ne dit rien de l'autre versant. Tu dépasses ta propre limite et tu t'engages là où le demi-tour sera plus difficile.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a2b": {
+   "titre": "Plus bas, et toujours gris",
+   "texte": "Tu voles à 900 ft au-dessus du sol. Les nuages sont juste au-dessus et le terrain commence à monter.",
+   "position": [
+    57,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 6000,
+    "plafond_ft": 1300
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Et derrière ?",
+     "reponse": "Le ciel reste dégagé."
+    },
+    {
+     "demande": "Peut-on suivre la vallée ?",
+     "reponse": "Oui, mais elle se rétrécit et tu n'en vois pas la sortie."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Faire demi-tour maintenant",
+     "marge": "reduite",
+     "poursuit": false,
+     "duree_min": 43,
+     "vers": "f_retour",
+     "conseil": "La décision est bonne, même tardive. Tu as encore la place de tourner et une météo connue derrière toi."
+    },
+    {
+     "id": "c2",
+     "texte": "Suivre la vallée",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 8,
+     "vers": "a3",
+     "conseil": "Une vallée qui se rétrécit sous une couche basse supprime tes sorties une par une.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a3": {
+   "titre": "Dans la vallée",
+   "texte": "Les sommets sont pris dans les nuages, des deux côtés. La visibilité baisse. Il reste juste assez de largeur pour tourner.",
+   "position": [
+    65,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 2000,
+    "plafond_ft": 700
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Y a-t-il un champ utilisable ?",
+     "reponse": "Une grande prairie plate, dégagée, sous l'aile gauche."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Faire demi-tour tout de suite, pendant qu'il y a la place",
+     "marge": "reduite",
+     "poursuit": false,
+     "duree_min": 50,
+     "vers": "f_retour_juste",
+     "conseil": "C'est la meilleure décision encore disponible. Chaque minute de plus l'aurait rendue impossible."
+    },
+    {
+     "id": "c2",
+     "texte": "Te poser dans la prairie, tant que le moteur tourne",
+     "marge": "reduite",
+     "poursuit": false,
+     "duree_min": 6,
+     "vers": "f_campagne",
+     "conseil": "Se poser par précaution, tant que tout fonctionne, reste bien préférable à perdre la vue du sol. Dans l'étude du BEA, les dix accidents survenus lors d'atterrissages volontaires en campagne n'ont fait aucune victime.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "texte": "Continuer : la sortie doit être proche",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 5,
+     "vers": "f_perte",
+     "conseil": "« Doit être proche » est un espoir, pas une information. C'est le mécanisme décrit par le BEA : plus le but approche, plus le risque d'accident augmente.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c4",
+     "texte": "Monter à travers la couche",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 3,
+     "vers": "f_perte",
+     "conseil": "Sans formation ni équipement pour le vol aux instruments, entrer dans les nuages expose à la perte de contrôle, entouré de relief.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "f_deroute": {
+   "titre": "Posé aux Aubiers",
+   "texte": "Tu te poses par temps clair. Une heure plus tard, Port-Brume est sous les nuages bas.",
+   "position": [
+    45,
+    75
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "bonne",
+    "lecons": [
+     "Un déroutement décidé tôt est un vol réussi, pas un échec."
+    ]
+   }
+  },
+  "f_retour": {
+   "titre": "Retour à Valclair",
+   "texte": "Tu retrouves le ciel clair, puis ton terrain de départ. Le vol se fera un autre jour.",
+   "position": [
+    8,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "bonne",
+    "lecons": [
+     "Le demi-tour est facile tant que la météo derrière toi reste bonne."
+    ]
+   }
+  },
+  "f_retour_juste": {
+   "titre": "Sorti de justesse",
+   "texte": "Le virage passe, près du relief. Tu rentres à Valclair avec les mains moites.",
+   "position": [
+    8,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 8000,
+    "plafond_ft": 2500
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "mitigee",
+    "lecons": [
+     "L'issue est bonne, mais elle a tenu à quelques secondes. La décision utile se prenait deux étapes plus tôt."
+    ]
+   }
+  },
+  "f_campagne": {
+   "titre": "Posé dans la prairie",
+   "texte": "L'avion est intact. Tu préviens les services concernés et tu attends l'éclaircie au sol.",
+   "position": [
+    68,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 2000,
+    "plafond_ft": 700
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "mitigee",
+    "lecons": [
+     "Un atterrissage de précaution est une vraie option. Il se choisit avant d'y être forcé."
+    ]
+   }
+  },
+  "f_perte": {
+   "titre": "Plus aucun repère",
+   "texte": "Le blanc remplace le sol et l'horizon. Dans la réalité, cette situation finit souvent par une perte de contrôle ou une collision avec le relief. La partie s'arrête ici.",
+   "position": [
+    68,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 100,
+    "plafond_ft": 0
+   },
+   "ambiance": {},
+   "fin": {
+    "issue": "mauvaise",
+    "lecons": [
+     "L'accident ne vient pas du dernier choix seul, mais de la suite de petits « encore un peu »."
+    ]
+   }
+  }
+ }
+}

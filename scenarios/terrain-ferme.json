@@ -1,0 +1,480 @@
+{
+ "format": 1,
+ "id": "terrain-ferme",
+ "titre": "La piste est bloquée",
+ "resume": "À 5 minutes de l'arrivée, tu apprends qu'un avion est immobilisé sur la seule piste.",
+ "objectif": "Donner une heure limite à une attente et garder un plan de repli possible.",
+ "theme": "Terrain",
+ "difficulte": 2,
+ "duree_jeu_min": 4,
+ "briefing": {
+  "texte": "Vol de Hautecombe à Belleroche, de jour, avec deux passagers. Deux autres terrains sont proches : Grand-Pré, longue piste en dur, et La Tuilière, courte piste en herbe.",
+  "limites": [
+   {
+    "champ": "autonomie_min",
+    "texte": "Je veux atterrir avec au moins",
+    "unite": "min",
+    "sens": "min",
+    "valeurs": [
+     30,
+     40,
+     50
+    ]
+   }
+  ]
+ },
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "conso_l_h": 30
+ },
+ "etat_initial": {
+  "heure": "16:05",
+  "carburant_l": 35.0,
+  "faits": {}
+ },
+ "route": {
+  "points": [
+   {
+    "nom": "Hautecombe",
+    "type": "depart",
+    "position": [
+     8,
+     40
+    ]
+   },
+   {
+    "nom": "Belleroche",
+    "type": "destination",
+    "position": [
+     92,
+     40
+    ]
+   },
+   {
+    "nom": "Grand-Pré",
+    "type": "deroutement",
+    "position": [
+     59,
+     72
+    ]
+   },
+   {
+    "nom": "La Tuilière",
+    "type": "deroutement",
+    "position": [
+     80,
+     64
+    ]
+   }
+  ]
+ },
+ "sources": {
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "SERA11012": {
+   "titre": "Règlement (UE) 923/2012, SERA.11012 b) : urgence carburant",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "BEA_DEST": {
+   "titre": "BEA, étude « Objectif : destination » (accidents 1991-1996)",
+   "url": "https://bea.aero/fileadmin//uploads/tx_scalaetudessecurite/objectifdestination_01.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  }
+ },
+ "alertes": [
+  {
+   "si": [
+    [
+     "carburant_l",
+     "<",
+     15.0
+    ]
+   ],
+   "texte": "Réserve finale entamée : moins de 30 minutes d'autonomie.",
+   "sources": [
+    "NCO125"
+   ]
+  }
+ ],
+ "depart": "a1",
+ "etapes": {
+  "a1": {
+   "titre": "Piste occupée",
+   "texte": "Un avion a cassé une roue au milieu de la piste de Belleroche. Personne n'est blessé. On te dit : « ça devrait être dégagé dans un quart d'heure ». Il te reste 1 h 10 d'autonomie.",
+   "position": [
+    84,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 20000
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Où sont les autres terrains ?",
+     "reponse": "Grand-Pré est à 20 minutes. La Tuilière est à 8 minutes."
+    },
+    {
+     "demande": "Le quart d'heure est-il sûr ?",
+     "reponse": "Non. C'est l'estimation d'une personne sur place, sans engagement."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Aller tout de suite à Grand-Pré",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 20,
+     "vers": "f_grandpre",
+     "conseil": "Tu arrives avec 50 minutes d'autonomie, sur une piste longue que tu as préparée. Tes passagers feront le reste par la route.",
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      },
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Attendre au maximum 15 minutes, puis partir à Grand-Pré quoi qu'il arrive",
+     "marge": "reduite",
+     "poursuit": true,
+     "duree_min": 15,
+     "vers": "a2",
+     "conseil": "L'attente est possible, car elle a une fin : après 15 minutes, il te reste de quoi rejoindre Grand-Pré avec la réserve. Sans cette heure limite, ce serait risqué.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "texte": "Te poser sur la moitié de piste encore libre",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 3,
+     "vers": "f_moitie",
+     "conseil": "Tu n'as aucune distance vérifiée, un obstacle au bout et des gens sur la piste. Aucune urgence ne t'y oblige."
+    },
+    {
+     "id": "c4",
+     "texte": "Aller à La Tuilière, c'est tout près",
+     "marge": "reduite",
+     "poursuit": false,
+     "duree_min": 8,
+     "vers": "a3",
+     "conseil": "La proximité attire, mais la distance n'est pas le premier critère. Tu n'as vérifié ni la longueur nécessaire à trois à bord, ni l'état de l'herbe.",
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a2": {
+   "titre": "Encore dix minutes ?",
+   "texte": "Le quart d'heure est passé. L'avion n'a pas bougé. On te dit : « encore dix minutes, c'est presque bon ». Il te reste 55 minutes d'autonomie.",
+   "position": [
+    84,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 20000
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Combien te restera-t-il à Grand-Pré ?",
+     "reponse": "Environ 35 minutes si tu pars maintenant, 25 si tu attends encore."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Partir à Grand-Pré, comme décidé",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 20,
+     "vers": "f_grandpre",
+     "conseil": "Tu respectes la limite fixée quand tu étais au calme, et tu te poses avec ta réserve.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Attendre encore dix minutes",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 10,
+     "vers": "a4",
+     "conseil": "Cette attente consomme la réserve nécessaire au plan de repli. La première estimation était déjà fausse.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a3": {
+   "titre": "Vertical La Tuilière",
+   "texte": "La piste paraît plus courte que dans ton souvenir. L'herbe est haute par endroits, et il a plu ce matin.",
+   "position": [
+    80,
+    64
+   ],
+   "meteo": {
+    "visibilite_m": 20000
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Connais-tu ta distance d'atterrissage ici ?",
+     "reponse": "Non. Tu ne l'as pas calculée pour ce chargement et cette herbe."
+    },
+    {
+     "demande": "Grand-Pré reste-t-il possible ?",
+     "reponse": "Oui, à 18 minutes, avec la réserve intacte."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Renoncer et rejoindre Grand-Pré",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 18,
+     "vers": "f_grandpre",
+     "conseil": "Tu changes d'avis dès que les faits contredisent ton idée. Il te reste largement de quoi rejoindre une piste adaptée.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Te poser quand même, en visant l'entrée de piste",
+     "marge": "perdue",
+     "poursuit": false,
+     "duree_min": 5,
+     "vers": "f_sortie",
+     "conseil": "Une piste non vérifiée, humide et courte, avec deux passagers, alors qu'une piste adaptée est accessible."
+    }
+   ]
+  },
+  "a4": {
+   "titre": "Le piège s'est refermé",
+   "texte": "La piste est toujours bloquée. Il te reste 45 minutes d'autonomie, et Grand-Pré est à 20 minutes : tu y arriveras sous ta réserve.",
+   "position": [
+    84,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 20000
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Que faire de cette information ?",
+     "reponse": "Les textes de l'EASA prévoient de déclarer une urgence carburant et d'étudier toutes les options d'atterrissage."
+    },
+    {
+     "demande": "Et La Tuilière ?",
+     "reponse": "Elle est à 8 minutes, mais tu n'as vérifié ni la longueur nécessaire, ni l'état de l'herbe."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Partir à Grand-Pré et déclarer l'urgence carburant : « MAYDAY, MAYDAY, MAYDAY, CARBURANT »",
+     "marge": "reduite",
+     "poursuit": false,
+     "duree_min": 20,
+     "vers": "f_grandpre_bas",
+     "conseil": "Tu sais déjà que tu te poseras sous ta réserve : c'est une urgence, et elle se déclare avec les mots prévus. « Carburant minimal » ne suffit pas, car cette expression n'annonce pas une urgence. La Tuilière reste une option à étudier si la situation empire : elle est plus proche, mais tu n'as vérifié ni sa longueur ni l'état de l'herbe.",
+     "regles": [
+      {
+       "texte": "SERA.11012 b) : quand le niveau de carburant impose de déclarer une situation de détresse, le pilote l'indique par le signal MAYDAY, répété de préférence trois fois, suivi du mot CARBURANT.",
+       "sources": [
+        "SERA11012"
+       ]
+      },
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Attendre : cette fois, ils y sont presque",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 18,
+     "vers": "f_attente",
+     "conseil": "Tu mises ton plan de repli préparé sur une estimation déjà fausse deux fois.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      },
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "f_grandpre": {
+   "titre": "Posé à Grand-Pré",
+   "texte": "L'atterrissage est banal. La piste de Belleroche ne rouvrira que deux heures plus tard.",
+   "position": [
+    59,
+    72
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "bonne",
+    "lecons": [
+     "Un plan de repli n'est utile que si tu pars tant qu'il reste possible."
+    ]
+   }
+  },
+  "f_grandpre_bas": {
+   "titre": "Posé à Grand-Pré, bas en carburant",
+   "texte": "On t'a laissé la place et tu te poses directement, avec environ 25 minutes d'autonomie.",
+   "position": [
+    59,
+    72
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "mitigee",
+    "lecons": [
+     "Une urgence carburant se déclare dès que tu sais que la réserve sera entamée, avec le message prévu. La bonne heure de départ, elle, était au moins dix minutes plus tôt."
+    ]
+   }
+  },
+  "f_moitie": {
+   "titre": "Arrêt trop tard",
+   "texte": "L'avion ne s'arrête pas à temps et quitte la piste pour éviter l'obstacle. Le train est arraché. La partie s'arrête ici.",
+   "position": [
+    92,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "mauvaise",
+    "lecons": [
+     "Sans urgence, rien ne justifie une piste dont la longueur utile est inconnue."
+    ]
+   }
+  },
+  "f_sortie": {
+   "titre": "Sortie de piste",
+   "texte": "L'herbe humide freine mal. L'avion finit dans la clôture, les occupants sont secoués. La partie s'arrête ici.",
+   "position": [
+    80,
+    64
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "mauvaise",
+    "lecons": [
+     "Le terrain le plus proche n'est pas toujours le meilleur."
+    ]
+   }
+  },
+  "f_attente": {
+   "titre": "Piste libérée au dernier moment",
+   "texte": "La piste se libère enfin et tu te poses avec moins de 30 minutes d'autonomie, sans aucune autre possibilité.",
+   "position": [
+    92,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "mitigee",
+    "lecons": [
+     "Tu as eu de la chance. Rejoue en te demandant à quelle heure ta décision aurait dû tomber."
+    ]
+   }
+  }
+ }
+}

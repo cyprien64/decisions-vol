@@ -1,0 +1,417 @@
+{
+ "format": 1,
+ "id": "nuit-qui-approche",
+ "titre": "La course contre la nuit",
+ "resume": "Un café qui dure, un plein qui attend : tu pars avec 50 minutes de retard, un soir d'hiver.",
+ "objectif": "Tenir compte de la lumière et choisir une heure de décision avant de partir.",
+ "theme": "Lumière",
+ "difficulte": 2,
+ "duree_jeu_min": 4,
+ "briefing": {
+  "texte": "Retour de Clairmarais à Montjoie, 60 minutes de vol. Tu n'as pas la qualification de vol de nuit. Dans ce scénario, la nuit aéronautique commence à 17 h 50.",
+  "limites": [
+   {
+    "champ": "heure",
+    "texte": "Je veux être posé au plus tard à",
+    "unite": "",
+    "sens": "max",
+    "valeurs": [
+     "17:20",
+     "17:30",
+     "17:40"
+    ]
+   }
+  ]
+ },
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "conso_l_h": 30
+ },
+ "etat_initial": {
+  "heure": "16:20",
+  "carburant_l": 100.0,
+  "faits": {}
+ },
+ "route": {
+  "points": [
+   {
+    "nom": "Clairmarais",
+    "type": "depart",
+    "position": [
+     8,
+     40
+    ]
+   },
+   {
+    "nom": "Montjoie",
+    "type": "destination",
+    "position": [
+     92,
+     40
+    ]
+   },
+   {
+    "nom": "Saint-Avel",
+    "type": "deroutement",
+    "position": [
+     45,
+     70
+    ]
+   }
+  ]
+ },
+ "sources": {
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "BEA_DEST": {
+   "titre": "BEA, étude « Objectif : destination » (accidents 1991-1996)",
+   "url": "https://bea.aero/fileadmin//uploads/tx_scalaetudessecurite/objectifdestination_01.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  }
+ },
+ "alertes": [
+  {
+   "si": [
+    [
+     "carburant_l",
+     "<",
+     15.0
+    ]
+   ],
+   "texte": "Réserve finale entamée : moins de 30 minutes d'autonomie.",
+   "sources": [
+    "NCO125"
+   ]
+  }
+ ],
+ "depart": "a1",
+ "etapes": {
+  "a1": {
+   "titre": "Au parking",
+   "texte": "Il est 16 h 20. L'avion est prêt dans 15 minutes. En partant alors, tu arriverais à 17 h 35, soit un quart d'heure avant la nuit.",
+   "position": [
+    8,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 15000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "infos": [
+    {
+     "demande": "Quelle est la météo ?",
+     "reponse": "Bonne, avec un voile de nuages à l'ouest qui assombrira la fin du vol."
+    },
+    {
+     "demande": "Y a-t-il un terrain sur la route ?",
+     "reponse": "Saint-Avel, à mi-chemin, ouvert et sans difficulté."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Dormir sur place et rentrer demain",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 0,
+     "vers": "f_hotel",
+     "conseil": "Un quart d'heure de marge ne couvre ni un vent contraire, ni une attente à l'arrivée. Le renoncement le plus simple se fait au sol.",
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Partir, avec une heure limite : si Saint-Avel n'est pas passé à 17 h 10, tu t'y poses",
+     "marge": "reduite",
+     "poursuit": true,
+     "duree_min": 50,
+     "vers": "a2",
+     "conseil": "La marge est mince, mais tu as un terrain à mi-route et une heure de décision fixée avant de partir.",
+     "conso_l_h": 21,
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "texte": "Partir vite, en raccourcissant la visite avant vol",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 42,
+     "vers": "a2b",
+     "conseil": "Gagner huit minutes sur la visite avant vol ajoute un risque sans régler le vrai problème, qui est l'heure.",
+     "conso_l_h": 25
+    }
+   ]
+  },
+  "a2": {
+   "titre": "17 h 10, avant Saint-Avel",
+   "texte": "Il est 17 h 10. Saint-Avel est droit devant, à 5 minutes. Il fallait l'avoir passé. Le voile à l'ouest cache déjà le soleil.",
+   "position": [
+    46,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "nuit": 0.2
+   },
+   "infos": [
+    {
+     "demande": "À quelle heure serais-tu à Montjoie ?",
+     "reponse": "Vers 17 h 45, soit 5 minutes avant la nuit, si tout va bien."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Te poser à Saint-Avel",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 8,
+     "vers": "f_saintavel",
+     "conseil": "La limite est atteinte et tu l'appliques. Tu te poses de jour, sur un terrain facile.",
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Continuer : il reste 5 minutes de marge",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 28,
+     "vers": "a3",
+     "conseil": "Cinq minutes disparaissent avec un peu de vent ou un avion devant toi. Et la lumière baisse avant l'heure officielle, surtout sous un voile.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a2b": {
+   "titre": "Un doute en vol",
+   "texte": "Il est 17 h 02. Tu approches de Saint-Avel et une question te gêne : as-tu bien remis le bouchon du réservoir ?",
+   "position": [
+    42,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "nuit": 0.2
+   },
+   "infos": [
+    {
+     "demande": "Peux-tu vérifier en vol ?",
+     "reponse": "Non, tu ne vois pas le bouchon depuis ta place."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Te poser à Saint-Avel et vérifier",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 12,
+     "vers": "f_saintavel",
+     "conseil": "Un doute sur l'avion se règle au sol. Le terrain est devant toi et il fait encore jour.",
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Continuer, tu l'as sûrement remis",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 34,
+     "vers": "a3",
+     "conseil": "Tu ajoutes un doute technique à une marge de lumière déjà trop faible.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a3": {
+   "titre": "Le paysage s'éteint",
+   "texte": "Montjoie est à 10 minutes. Les routes sont encore visibles, mais les champs et le relief se confondent. Un terrain éclairé et ouvert se trouve sous toi.",
+   "position": [
+    79,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 8000
+   },
+   "ambiance": {
+    "nuit": 0.5
+   },
+   "infos": [
+    {
+     "demande": "Montjoie est-il éclairé ?",
+     "reponse": "Tu ne l'as pas vérifié avant de partir."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Te poser ici, maintenant",
+     "marge": "reduite",
+     "poursuit": false,
+     "duree_min": 5,
+     "vers": "f_eclaire",
+     "conseil": "Tu prends la première solution sûre au lieu de viser la destination."
+    },
+    {
+     "id": "c2",
+     "texte": "Finir le vol, tu connais bien Montjoie",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 20,
+     "vers": "f_nuit",
+     "conseil": "Connaître un terrain de jour n'aide pas à le trouver dans le noir. Tu n'as ni la qualification, ni la certitude qu'il est éclairé.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "f_hotel": {
+   "titre": "Une nuit sur place",
+   "texte": "Tu repars le lendemain matin, reposé, par beau temps.",
+   "position": [
+    8,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true,
+    "nuit": 0.3
+   },
+   "fin": {
+    "issue": "bonne",
+    "lecons": [
+     "Renoncer au sol coûte une nuit d'hôtel. C'est la décision la moins chère du vol."
+    ]
+   }
+  },
+  "f_saintavel": {
+   "titre": "Posé à Saint-Avel",
+   "texte": "Un pilote du club te raccompagne. L'avion dort à l'abri et tu reviendras demain.",
+   "position": [
+    45,
+    70
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true,
+    "nuit": 0.3
+   },
+   "fin": {
+    "issue": "bonne",
+    "lecons": [
+     "Une heure limite n'a de valeur que si elle déclenche vraiment une action."
+    ]
+   }
+  },
+  "f_eclaire": {
+   "titre": "Posé au crépuscule",
+   "texte": "L'atterrissage est correct, mais tu as eu du mal à juger la hauteur.",
+   "position": [
+    83,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true,
+    "nuit": 0.6
+   },
+   "fin": {
+    "issue": "mitigee",
+    "lecons": [
+     "La lumière utile s'en va avant l'heure de la nuit."
+    ]
+   }
+  },
+  "f_nuit": {
+   "titre": "Posé dans le noir",
+   "texte": "Tu trouves Montjoie au troisième passage et tu te poses durement. L'avion devra être contrôlé.",
+   "position": [
+    92,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true,
+    "nuit": 1
+   },
+   "fin": {
+    "issue": "mitigee",
+    "lecons": [
+     "Tu es arrivé, mais la décision était mauvaise. La même suite de choix peut finir tout autrement."
+    ]
+   }
+  }
+ }
+}

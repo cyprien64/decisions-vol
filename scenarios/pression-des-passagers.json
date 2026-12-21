@@ -1,0 +1,486 @@
+{
+ "format": 1,
+ "id": "pression-des-passagers",
+ "titre": "« On doit rentrer ce soir »",
+ "resume": "Trois amis à bord, un mariage demain, et des orages annoncés sur la route du retour.",
+ "objectif": "Annoncer ses règles avant le départ et décider sans céder à la pression.",
+ "theme": "Facteur humain",
+ "difficulte": 3,
+ "duree_jeu_min": 4,
+ "briefing": {
+  "texte": "Retour de Vieux-Port à Castelnau, 75 minutes de vol. Tes amis comptent sur toi. Des orages isolés sont prévus en fin d'après-midi.",
+  "limites": [
+   {
+    "champ": "visibilite_m",
+    "texte": "Je renonce à continuer si la visibilité passe sous",
+    "unite": "m",
+    "sens": "min",
+    "valeurs": [
+     8000,
+     10000,
+     12000
+    ]
+   }
+  ]
+ },
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "conso_l_h": 30
+ },
+ "etat_initial": {
+  "heure": "15:00",
+  "carburant_l": 105.0,
+  "faits": {}
+ },
+ "route": {
+  "points": [
+   {
+    "nom": "Vieux-Port",
+    "type": "depart",
+    "position": [
+     8,
+     40
+    ]
+   },
+   {
+    "nom": "Castelnau",
+    "type": "destination",
+    "position": [
+     92,
+     40
+    ]
+   },
+   {
+    "nom": "Le Chênois",
+    "type": "deroutement",
+    "position": [
+     50,
+     72
+    ]
+   }
+  ]
+ },
+ "sources": {
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "SERA2015": {
+   "titre": "Règlement (UE) 923/2012, SERA.2015 : autorité du commandant de bord",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "BEA_DEST": {
+   "titre": "BEA, étude « Objectif : destination » (accidents 1991-1996)",
+   "url": "https://bea.aero/fileadmin//uploads/tx_scalaetudessecurite/objectifdestination_01.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  }
+ },
+ "alertes": [
+  {
+   "si": [
+    [
+     "carburant_l",
+     "<",
+     15.0
+    ]
+   ],
+   "texte": "Réserve finale entamée : moins de 30 minutes d'autonomie.",
+   "sources": [
+    "NCO125"
+   ]
+  }
+ ],
+ "depart": "a1",
+ "etapes": {
+  "a1": {
+   "titre": "Avant de partir",
+   "texte": "Les premiers orages sont signalés à l'ouest de ta route. Un ami insiste : « L'autre jour, tu disais que ça passait toujours. »",
+   "position": [
+    8,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 15000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "infos": [
+    {
+     "demande": "Que disent les prévisions ?",
+     "reponse": "Des orages isolés, plus nombreux après 17 h."
+    },
+    {
+     "demande": "Y a-t-il une autre solution ?",
+     "reponse": "Oui, un train à 17 h 40 arrive ce soir à Castelnau."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Annoncer que vous prenez le train",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 0,
+     "vers": "f_train",
+     "conseil": "Le mariage impose une heure, donc une pression. Le train supprime cette pression, et la décision de faire ou non le vol t'appartient.",
+     "regles": [
+      {
+       "texte": "SERA.2015 : le commandant de bord « décide en dernier ressort de l'utilisation de l'aéronef tant qu'il en a le commandement ».",
+       "sources": [
+        "SERA2015"
+       ]
+      },
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Partir, après avoir dit à tous : « à la première cellule sur la route, on se pose au Chênois »",
+     "marge": "reduite",
+     "poursuit": true,
+     "duree_min": 40,
+     "vers": "a2",
+     "conseil": "Annoncer la règle avant le départ te protège : le déroutement ne sera plus une surprise à négocier. La prévision reste défavorable.",
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      },
+      {
+       "texte": "SERA.2015 : le commandant de bord « décide en dernier ressort de l'utilisation de l'aéronef tant qu'il en a le commandement ».",
+       "sources": [
+        "SERA2015"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "texte": "Partir sans parler des orages, pour ne pas inquiéter",
+     "marge": "reduite",
+     "poursuit": true,
+     "duree_min": 40,
+     "vers": "a2b",
+     "conseil": "Tes passagers n'ont pas besoin de détails, mais ton silence te laissera seul pour justifier un déroutement au pire moment.",
+     "regles": [
+      {
+       "texte": "SERA.2015 : le commandant de bord « décide en dernier ressort de l'utilisation de l'aéronef tant qu'il en a le commandement ».",
+       "sources": [
+        "SERA2015"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a2": {
+   "titre": "Une cellule sur la route",
+   "texte": "Une colonne sombre barre l'horizon, avec un rideau de pluie dessous. Le Chênois est à 10 minutes, sous un ciel clair. Personne ne proteste : tu avais prévenu.",
+   "position": [
+    54,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 10000
+   },
+   "ambiance": {
+    "pluie": 0.2
+   },
+   "infos": [
+    {
+     "demande": "Peut-on contourner ?",
+     "reponse": "Par l'est, peut-être, mais d'autres nuages se développent de ce côté."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Te poser au Chênois",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 12,
+     "vers": "f_chenois",
+     "conseil": "La règle annoncée au départ s'applique. Tu te poses loin de l'orage, sans débat.",
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      },
+      {
+       "texte": "SERA.2015 : le commandant de bord « décide en dernier ressort de l'utilisation de l'aéronef tant qu'il en a le commandement ».",
+       "sources": [
+        "SERA2015"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Contourner par l'est, au large, en gardant Le Chênois derrière toi",
+     "marge": "reduite",
+     "poursuit": true,
+     "duree_min": 15,
+     "vers": "a3",
+     "conseil": "Tu gardes une sortie, mais la situation évolue vite et le contournement t'éloigne peu à peu du terrain.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "texte": "Passer entre deux cellules",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 8,
+     "vers": "f_orage",
+     "conseil": "L'espace entre deux cellules peut se refermer, et la turbulence existe aussi hors du nuage."
+    }
+   ]
+  },
+  "a2b": {
+   "titre": "La question qui fâche",
+   "texte": "Une colonne sombre barre l'horizon. Derrière, une voix demande : « C'est normal, ça ? On arrive bien à l'heure ? » Le Chênois est à 10 minutes, sous un ciel clair.",
+   "position": [
+    54,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 10000
+   },
+   "ambiance": {
+    "pluie": 0.2
+   },
+   "infos": [
+    {
+     "demande": "Peut-on contourner ?",
+     "reponse": "Par l'est, peut-être, mais d'autres nuages se développent de ce côté."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Répondre calmement : « Il y a un orage, on se pose au Chênois »",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 12,
+     "vers": "f_chenois",
+     "conseil": "Une phrase courte et une décision ferme suffisent. Le commandant de bord a le dernier mot.",
+     "regles": [
+      {
+       "texte": "SERA.2015 : le commandant de bord « décide en dernier ressort de l'utilisation de l'aéronef tant qu'il en a le commandement ».",
+       "sources": [
+        "SERA2015"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Dire que tout va bien et contourner par l'est",
+     "marge": "reduite",
+     "poursuit": true,
+     "duree_min": 15,
+     "vers": "a3",
+     "conseil": "Tu rassures les autres et tu te mets toi-même sous pression : il sera encore plus dur de changer d'avis.",
+     "regles": [
+      {
+       "texte": "SERA.2015 : le commandant de bord « décide en dernier ressort de l'utilisation de l'aéronef tant qu'il en a le commandement ».",
+       "sources": [
+        "SERA2015"
+       ]
+      },
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "texte": "Passer entre deux cellules pour rester à l'heure",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 8,
+     "vers": "f_orage",
+     "conseil": "L'heure d'arrivée est devenue plus importante que la sécurité. C'est exactement le piège de l'objectif destination.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a3": {
+   "titre": "L'est se ferme aussi",
+   "texte": "Un nouveau nuage grossit devant. Castelnau est à 25 minutes, Le Chênois à 15 minutes derrière toi, encore dégagé.",
+   "position": [
+    68,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 8000
+   },
+   "ambiance": {
+    "pluie": 0.4
+   },
+   "infos": [
+    {
+     "demande": "Où en est le carburant ?",
+     "reponse": "Il est largement suffisant. Ce n'est pas lui qui décide aujourd'hui."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Revenir au Chênois",
+     "marge": "reduite",
+     "poursuit": false,
+     "duree_min": 15,
+     "vers": "f_chenois",
+     "conseil": "Le terrain est toujours dégagé et tu as du carburant. Revenir est encore simple.",
+     "regles": [
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Continuer : plus que 25 minutes",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 10,
+     "vers": "f_orage_tard",
+     "conseil": "La proximité du but attire. Dans l'étude du BEA, les derniers 30 % du trajet concentrent 39 % des accidents étudiés.",
+     "regles": [
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "f_train": {
+   "titre": "Dans le train",
+   "texte": "Vous arrivez ce soir. Vers 18 h, tu vois les éclairs par la fenêtre.",
+   "position": [
+    8,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "bonne",
+    "lecons": [
+     "Proposer une autre solution rend le renoncement plus facile à accepter."
+    ]
+   }
+  },
+  "f_chenois": {
+   "titre": "Posés au Chênois",
+   "texte": "L'orage passe au loin. Un taxi vous ramène dans la soirée, et le mariage aura lieu.",
+   "position": [
+    50,
+    72
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true,
+    "pluie": 0.1
+   },
+   "fin": {
+    "issue": "bonne",
+    "lecons": [
+     "Tes passagers te font confiance pour décider, pas pour leur faire plaisir."
+    ]
+   }
+  },
+  "f_orage_tard": {
+   "titre": "Pris dans l'orage",
+   "texte": "Le nuage devant toi se développe plus vite que prévu. La turbulence devient violente et la pluie efface tout repère. Dans la réalité, l'issue peut être mortelle. La partie s'arrête ici.",
+   "position": [
+    72,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 800,
+    "plafond_ft": 800
+   },
+   "ambiance": {
+    "pluie": 1
+   },
+   "fin": {
+    "issue": "mauvaise",
+    "lecons": [
+     "À 25 minutes du but, le terrain dégagé derrière toi valait mieux que l'arrivée."
+    ]
+   }
+  },
+  "f_orage": {
+   "titre": "Pris dans l'orage",
+   "texte": "La turbulence devient violente et la pluie efface tout repère. Dans la réalité, l'issue peut être mortelle. La partie s'arrête ici.",
+   "position": [
+    58,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 800,
+    "plafond_ft": 800
+   },
+   "ambiance": {
+    "pluie": 1
+   },
+   "fin": {
+    "issue": "mauvaise",
+    "lecons": [
+     "Aucun rendez-vous ne vaut un passage près d'un orage."
+    ]
+   }
+  }
+ }
+}
