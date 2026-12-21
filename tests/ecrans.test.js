@@ -47,3 +47,11 @@ test('débriefing : alternatives, limites, rejouer', () => {
   assert.equal(html.match(/marge marge-/g).length, 2);
   assert.doesNotMatch(html, /undefined|NaN|null/);
 });
+
+test('briefing : dit si le vol commence au sol ou en route', () => {
+  const s = exemple();
+  assert.match(briefing({ scenario: s }), /En vol, déjà en route/);
+  s.etapes[s.depart].ambiance = { au_sol: true };
+  assert.match(briefing({ scenario: s }), /Au sol/);
+  assert.doesNotMatch(briefing({ scenario: s }), /Autonomie au départ/);
+});

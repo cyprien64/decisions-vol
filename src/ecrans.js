@@ -76,8 +76,9 @@ export function briefing({ scenario, limites = {}, remplace = null }) {
   const lignes = [
     ['Trajet', `${noms('depart')} vers ${noms('destination')}`],
     ['Déroutement possible', noms('deroutement')],
-    ['Heure', heure(depart.heure)],
-    ['Autonomie au départ', autonomie === null ? '' : duree(autonomie)],
+    ['Tu commences', scenario.etapes[scenario.depart].ambiance?.au_sol ? 'Au sol' : 'En vol, déjà en route'],
+    ['Heure au début', heure(depart.heure)],
+    ['Autonomie au début', autonomie === null ? '' : duree(autonomie)],
     ['Avion', avion.nom],
   ].filter(([, valeur]) => valeur);
   const demandees = scenario.briefing.limites;
