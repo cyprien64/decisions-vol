@@ -1,0 +1,23 @@
+name: Tests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm test
+      # tant que l'écran d'accueil et les scénarios ne sont pas fusionnés, il n'y a rien à jouer
+      - name: Test dans de vrais navigateurs (Chrome, Safari / WebKit)
+        if: hashFiles('index.html') != '' && hashFiles('scenarios/index.json') != ''
+        run: |
+          npm i --silent --ignore-scripts --no-save --no-package-lock playwright@1.65.1
+          npx playwright install --with-deps chromium webkit > /dev/null
+          node outils/publier.js
+          node tests/navigateur.mjs chromium webkit

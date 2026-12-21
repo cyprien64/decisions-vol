@@ -1,0 +1,382 @@
+{
+ "format": 1,
+ "id": "vent-de-face",
+ "titre": "Le vent mange le carburant",
+ "resume": "Tu passes ton point de contrôle avec 9 minutes de retard. Le vent n'est pas celui qui était prévu.",
+ "objectif": "Suivre le carburant avec la vitesse sol réelle et protéger la réserve.",
+ "theme": "Carburant",
+ "difficulte": 2,
+ "duree_jeu_min": 4,
+ "briefing": {
+  "texte": "Vol de Montbrun à Sableval, de jour, avec un passager. Il devait te rester 60 minutes d'autonomie à l'arrivée. Le terrain de Roquefeuille, à mi-chemin, vend du carburant.",
+  "limites": [
+   {
+    "champ": "autonomie_min",
+    "texte": "Je veux atterrir avec au moins",
+    "unite": "min",
+    "sens": "min",
+    "valeurs": [
+     30,
+     45,
+     60
+    ]
+   }
+  ]
+ },
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "conso_l_h": 30
+ },
+ "etat_initial": {
+  "heure": "10:40",
+  "carburant_l": 52.5,
+  "faits": {}
+ },
+ "route": {
+  "points": [
+   {
+    "nom": "Montbrun",
+    "type": "depart",
+    "position": [
+     8,
+     40
+    ]
+   },
+   {
+    "nom": "Sableval",
+    "type": "destination",
+    "position": [
+     92,
+     40
+    ]
+   },
+   {
+    "nom": "Roquefeuille",
+    "type": "deroutement",
+    "position": [
+     40,
+     75
+    ]
+   }
+  ]
+ },
+ "sources": {
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "BEA_DEST": {
+   "titre": "BEA, étude « Objectif : destination » (accidents 1991-1996)",
+   "url": "https://bea.aero/fileadmin//uploads/tx_scalaetudessecurite/objectifdestination_01.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  }
+ },
+ "alertes": [
+  {
+   "si": [
+    [
+     "carburant_l",
+     "<",
+     15.0
+    ]
+   ],
+   "texte": "Réserve finale entamée : moins de 30 minutes d'autonomie.",
+   "sources": [
+    "NCO125"
+   ]
+  }
+ ],
+ "depart": "a1",
+ "etapes": {
+  "a1": {
+   "titre": "Neuf minutes de retard",
+   "texte": "À ce point du vol, il te reste 1 h 45 d'autonomie. Avec le vent prévu, Sableval était à 45 minutes. Ta vitesse sol est bien plus faible que calculé.",
+   "position": [
+    42,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 20000
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Que donne le calcul avec la vraie vitesse sol ?",
+     "reponse": "Sableval est à environ 65 minutes, si le vent ne forcit pas."
+    },
+    {
+     "demande": "Où prendre du carburant ?",
+     "reponse": "Roquefeuille, à 12 minutes, carburant disponible d'après ta préparation."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Refaire le calcul maintenant et fixer un minimum à la prochaine verticale",
+     "marge": "reduite",
+     "poursuit": true,
+     "duree_min": 15,
+     "vers": "a2",
+     "conseil": "Recalculer avec la vitesse sol réelle est la bonne réaction. Tu continues, mais avec un critère clair pour t'arrêter.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Te poser à Roquefeuille pour faire le plein",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 12,
+     "vers": "f_plein",
+     "conseil": "Un arrêt de quelques minutes te rend toute ta marge. Tu arriveras plus tard, sans surveiller les jauges.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "texte": "Garder le cap : la réserve est là pour ça",
+     "marge": "reduite",
+     "poursuit": true,
+     "duree_min": 15,
+     "vers": "a2",
+     "conseil": "La réserve finale n'est pas du carburant de route. Elle doit rester protégée à l'atterrissage.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a2": {
+   "titre": "Le vent forcit",
+   "texte": "Il te reste 1 h 30 d'autonomie. Le vent a encore augmenté : Sableval est maintenant à 65 minutes, alors que tu voles depuis un quart d'heure.",
+   "position": [
+    52,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 15000
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Combien resterait-il à l'arrivée ?",
+     "reponse": "Environ 25 minutes, si rien ne change encore. C'est moins que ta réserve de 30 minutes."
+    },
+    {
+     "demande": "Roquefeuille est-il encore accessible ?",
+     "reponse": "Oui, à 15 minutes, avec le vent dans le dos."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Revenir à Roquefeuille",
+     "marge": "conservee",
+     "poursuit": false,
+     "duree_min": 15,
+     "vers": "f_plein",
+     "conseil": "Le calcul passe sous la réserve : le vol prévu n'est plus possible en l'état. Le vent qui te gênait t'aide maintenant à revenir.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      },
+      {
+       "texte": "SERA.2010 b) : pour un vol au-delà des abords d'un aérodrome, la préparation comprend l'étude attentive de la météo la plus récente, en tenant compte des besoins en carburant et d'un plan de diversion.",
+       "sources": [
+        "SERA2010"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Continuer en réduisant la puissance pour consommer moins",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 40,
+     "vers": "a3",
+     "conseil": "Réduire la consommation peut aider, mais face au vent, voler lentement coûte aussi du temps. Sans chiffres tirés du manuel de vol, c'est un pari.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "texte": "Continuer normalement : 25 minutes, c'est presque 30",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 40,
+     "vers": "a3",
+     "conseil": "« Presque » enlève déjà une partie de la réserve, et le vent s'est aggravé deux fois. Rien ne dit qu'il va s'arrêter là.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      },
+      {
+       "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
+       "sources": [
+        "BEA_DEST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "a3": {
+   "titre": "Les jauges basses",
+   "texte": "Il te reste 50 minutes d'autonomie estimée, et Sableval est à 30 minutes. Tu passes près d'un petit terrain en herbe, Les Ormes, ouvert et dégagé, mais sans carburant.",
+   "position": [
+    75,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 15000
+   },
+   "ambiance": {},
+   "infos": [
+    {
+     "demande": "Les jauges sont-elles fiables ?",
+     "reponse": "À ce niveau, tu ne peux pas compter dessus à quelques minutes près."
+    },
+    {
+     "demande": "Que sais-tu des Ormes ?",
+     "reponse": "La piste convient à ton avion d'après ta préparation. Il est à 5 minutes."
+    }
+   ],
+   "choix": [
+    {
+     "id": "c1",
+     "texte": "Te poser aux Ormes avec le carburant qui reste",
+     "marge": "reduite",
+     "poursuit": false,
+     "duree_min": 5,
+     "vers": "f_ormes",
+     "conseil": "Tu te poses avec ta réserve intacte. Faire venir du carburant est un souci au sol, pas en vol.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "texte": "Continuer vers Sableval",
+     "marge": "perdue",
+     "poursuit": true,
+     "duree_min": 30,
+     "vers": "f_reserve",
+     "conseil": "Tu choisis d'entamer la réserve finale alors qu'un terrain utilisable est à côté. L'EASA demande de traiter cette situation comme une urgence.",
+     "regles": [
+      {
+       "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
+       "sources": [
+        "NCO125"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "f_plein": {
+   "titre": "Plein fait",
+   "texte": "Tu repars avec les réservoirs pleins et une nouvelle estimation du vent. Tu arrives à Sableval avec une heure de retard.",
+   "position": [
+    40,
+    75
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "bonne",
+    "lecons": [
+     "Le carburant se surveille avec la vitesse sol réelle, pas avec le plan."
+    ]
+   }
+  },
+  "f_ormes": {
+   "titre": "Posé aux Ormes",
+   "texte": "Le terrain est calme. Il faudra deux heures pour trouver une solution, mais l'avion et ton passager vont bien.",
+   "position": [
+    79,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "bonne",
+    "lecons": [
+     "Se poser avec sa réserve vaut toujours mieux qu'arriver sans."
+    ]
+   }
+  },
+  "f_reserve": {
+   "titre": "Arrivé, réserve entamée",
+   "texte": "Tu te poses à Sableval avec environ 20 minutes d'autonomie. Une piste occupée ou une remise de gaz aurait suffi à tout changer.",
+   "position": [
+    92,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 12000
+   },
+   "ambiance": {
+    "au_sol": true
+   },
+   "fin": {
+    "issue": "mitigee",
+    "lecons": [
+     "Arriver ne prouve pas que la décision était bonne."
+    ]
+   }
+  }
+ }
+}

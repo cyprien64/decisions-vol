@@ -1,0 +1,42 @@
+[
+ {
+  "id": "plafond-qui-baisse",
+  "titre": "Le plafond descend",
+  "resume": "La prévision annonçait un plafond correct jusqu'à l'arrivée. Devant toi, l'horizon s'assombrit.",
+  "theme": "Météo",
+  "difficulte": 1,
+  "duree_jeu_min": 4
+ },
+ {
+  "id": "vent-de-face",
+  "titre": "Le vent mange le carburant",
+  "resume": "Tu passes ton point de contrôle avec 9 minutes de retard. Le vent n'est pas celui qui était prévu.",
+  "theme": "Carburant",
+  "difficulte": 2,
+  "duree_jeu_min": 4
+ },
+ {
+  "id": "terrain-ferme",
+  "titre": "La piste est bloquée",
+  "resume": "À 5 minutes de l'arrivée, tu apprends qu'un avion est immobilisé sur la seule piste.",
+  "theme": "Terrain",
+  "difficulte": 2,
+  "duree_jeu_min": 4
+ },
+ {
+  "id": "nuit-qui-approche",
+  "titre": "La course contre la nuit",
+  "resume": "Un café qui dure, un plein qui attend : tu pars avec 50 minutes de retard, un soir d'hiver.",
+  "theme": "Lumière",
+  "difficulte": 2,
+  "duree_jeu_min": 4
+ },
+ {
+  "id": "pression-des-passagers",
+  "titre": "« On doit rentrer ce soir »",
+  "resume": "Trois amis à bord, un mariage demain, et des orages annoncés sur la route du retour.",
+  "theme": "Facteur humain",
+  "difficulte": 3,
+  "duree_jeu_min": 4
+ }
+]
