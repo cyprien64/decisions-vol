@@ -386,7 +386,7 @@
      "marge": "perdue",
      "poursuit": true,
      "duree_min": 10,
-     "vers": "f_orage",
+     "vers": "f_orage_tard",
      "conseil": "La proximité du but attire. Dans l'étude du BEA, les derniers 30 % du trajet concentrent 39 % des accidents étudiés.",
      "regles": [
       {
@@ -437,6 +437,27 @@
     "issue": "bonne",
     "lecons": [
      "Tes passagers te font confiance pour décider, pas pour leur faire plaisir."
+    ]
+   }
+  },
+  "f_orage_tard": {
+   "titre": "Pris dans l'orage",
+   "texte": "Le nuage devant toi se développe plus vite que prévu. La turbulence devient violente et la pluie efface tout repère. Dans la réalité, l'issue peut être mortelle. La partie s'arrête ici.",
+   "position": [
+    72,
+    40
+   ],
+   "meteo": {
+    "visibilite_m": 800,
+    "plafond_ft": 800
+   },
+   "ambiance": {
+    "pluie": 1
+   },
+   "fin": {
+    "issue": "mauvaise",
+    "lecons": [
+     "À 25 minutes du but, le terrain dégagé derrière toi valait mieux que l'arrivée."
     ]
    }
   },

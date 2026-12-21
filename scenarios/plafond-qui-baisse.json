@@ -134,12 +134,12 @@
    "choix": [
     {
      "id": "c1",
-     "texte": "Continuer 10 minutes, avec une limite fixée d'avance : demi-tour si le plafond passe sous 1 500 ft",
+     "texte": "Continuer 10 minutes, puis faire demi-tour si le plafond est passé sous ma limite",
      "marge": "reduite",
      "poursuit": true,
      "duree_min": 10,
      "vers": "a2",
-     "conseil": "Continuer se défend, car derrière toi le ciel reste ouvert. Ce qui te protège, c'est la limite chiffrée, décidée avant d'être sous pression. Elle ne vaut que si tu la respectes.",
+     "conseil": "Continuer se défend, car derrière toi le ciel reste ouvert. Ce qui te protège, c'est la limite chiffrée que tu as choisie au briefing, avant d'être sous pression. Elle ne vaut que si tu la respectes.",
      "regles": [
       {
        "texte": "Étude du BEA : « plus le but s'approche, plus le risque d'accident augmente ». Les derniers 30 % du trajet concentrent 39 % des accidents étudiés. Dix accidents lors d'atterrissages volontaires en campagne, sans victime.",
@@ -213,7 +213,7 @@
      "texte": "Faire demi-tour, comme prévu",
      "marge": "conservee",
      "poursuit": false,
-     "duree_min": 12,
+     "duree_min": 43,
      "vers": "f_retour",
      "conseil": "Tu appliques la limite que tu avais fixée. Le demi-tour te ramène vers une météo que tu connais."
     },
@@ -281,7 +281,7 @@
      "texte": "Faire demi-tour maintenant",
      "marge": "reduite",
      "poursuit": false,
-     "duree_min": 14,
+     "duree_min": 43,
      "vers": "f_retour",
      "conseil": "La décision est bonne, même tardive. Tu as encore la place de tourner et une météo connue derrière toi."
     },
@@ -328,7 +328,7 @@
      "texte": "Faire demi-tour tout de suite, pendant qu'il y a la place",
      "marge": "reduite",
      "poursuit": false,
-     "duree_min": 20,
+     "duree_min": 50,
      "vers": "f_retour_juste",
      "conseil": "C'est la meilleure décision encore disponible. Chaque minute de plus l'aurait rendue impossible."
     },

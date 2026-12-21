@@ -58,12 +58,26 @@
      40,
      75
     ]
+   },
+   {
+    "nom": "Les Ormes",
+    "type": "deroutement",
+    "position": [
+     80,
+     62
+    ]
    }
   ]
  },
  "sources": {
   "SERA2010": {
    "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "SERA11012": {
+   "titre": "Règlement (UE) 923/2012, SERA.11012 b) : urgence carburant",
    "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
    "consulte": "2026-12-22",
    "statut": "verifie"
@@ -306,12 +320,18 @@
      "poursuit": true,
      "duree_min": 30,
      "vers": "f_reserve",
-     "conseil": "Tu choisis d'entamer la réserve finale alors qu'un terrain utilisable est à côté. L'EASA demande de traiter cette situation comme une urgence.",
+     "conseil": "Tu choisis d'entamer la réserve finale alors qu'un terrain utilisable est à côté. Une fois ce choix fait, il faudrait déclarer l'urgence carburant.",
      "regles": [
       {
        "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
        "sources": [
         "NCO125"
+       ]
+      },
+      {
+       "texte": "SERA.11012 b) : quand le niveau de carburant impose de déclarer une situation de détresse, le pilote l'indique par le signal MAYDAY, répété de préférence trois fois, suivi du mot CARBURANT.",
+       "sources": [
+        "SERA11012"
        ]
       }
      ]
@@ -319,8 +339,8 @@
    ]
   },
   "f_plein": {
-   "titre": "Plein fait",
-   "texte": "Tu repars avec les réservoirs pleins et une nouvelle estimation du vent. Tu arrives à Sableval avec une heure de retard.",
+   "titre": "Posé à Roquefeuille",
+   "texte": "Tu te poses et tu fais le plein. Tu repartiras avec une nouvelle estimation du vent, et une heure de retard.",
    "position": [
     40,
     75
@@ -342,8 +362,8 @@
    "titre": "Posé aux Ormes",
    "texte": "Le terrain est calme. Il faudra deux heures pour trouver une solution, mais l'avion et ton passager vont bien.",
    "position": [
-    79,
-    40
+    80,
+    62
    ],
    "meteo": {
     "visibilite_m": 12000

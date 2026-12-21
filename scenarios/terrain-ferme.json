@@ -55,8 +55,16 @@
     "nom": "Grand-Pré",
     "type": "deroutement",
     "position": [
+     59,
+     72
+    ]
+   },
+   {
+    "nom": "La Tuilière",
+    "type": "deroutement",
+    "position": [
      80,
-     80
+     64
     ]
    }
   ]
@@ -64,6 +72,12 @@
  "sources": {
   "SERA2010": {
    "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "SERA11012": {
+   "titre": "Règlement (UE) 923/2012, SERA.11012 b) : urgence carburant",
    "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
    "consulte": "2026-12-22",
    "statut": "verifie"
@@ -246,8 +260,8 @@
    "titre": "Vertical La Tuilière",
    "texte": "La piste paraît plus courte que dans ton souvenir. L'herbe est haute par endroits, et il a plu ce matin.",
    "position": [
-    79,
-    40
+    80,
+    64
    ],
    "meteo": {
     "visibilite_m": 20000
@@ -306,19 +320,29 @@
    "infos": [
     {
      "demande": "Que faire de cette information ?",
-     "reponse": "Les textes de l'EASA demandent de traiter comme une urgence une réserve finale qui ne peut plus être protégée."
+     "reponse": "Les textes de l'EASA prévoient de déclarer une urgence carburant et d'étudier toutes les options d'atterrissage."
+    },
+    {
+     "demande": "Et La Tuilière ?",
+     "reponse": "Elle est à 8 minutes, mais tu n'as vérifié ni la longueur nécessaire, ni l'état de l'herbe."
     }
    ],
    "choix": [
     {
      "id": "c1",
-     "texte": "Partir à Grand-Pré et annoncer ta situation carburant",
+     "texte": "Partir à Grand-Pré et déclarer l'urgence carburant : « MAYDAY, MAYDAY, MAYDAY, CARBURANT »",
      "marge": "reduite",
      "poursuit": false,
      "duree_min": 20,
      "vers": "f_grandpre_bas",
-     "conseil": "C'est la meilleure décision encore possible. En l'annonçant, tu permets aux autres de te laisser la place.",
+     "conseil": "Tu sais déjà que tu te poseras sous ta réserve : c'est une urgence, et elle se déclare avec les mots prévus. « Carburant minimal » ne suffit pas, car cette expression n'annonce pas une urgence. La Tuilière reste une option à étudier si la situation empire : elle est plus proche, mais tu n'as vérifié ni sa longueur ni l'état de l'herbe.",
      "regles": [
+      {
+       "texte": "SERA.11012 b) : quand le niveau de carburant impose de déclarer une situation de détresse, le pilote l'indique par le signal MAYDAY, répété de préférence trois fois, suivi du mot CARBURANT.",
+       "sources": [
+        "SERA11012"
+       ]
+      },
       {
        "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
        "sources": [
@@ -334,7 +358,7 @@
      "poursuit": true,
      "duree_min": 18,
      "vers": "f_attente",
-     "conseil": "Tu mises ton dernier plan de repli sur une estimation déjà fausse deux fois.",
+     "conseil": "Tu mises ton plan de repli préparé sur une estimation déjà fausse deux fois.",
      "regles": [
       {
        "texte": "EASA, moyen acceptable de conformité : en avion, en VFR de jour, la réserve finale devrait couvrir au moins 30 minutes à la vitesse d'attente (10 minutes seulement pour un vol qui reste en vue de son aérodrome). Si elle ne peut plus être protégée, une urgence carburant devrait être déclarée.",
@@ -356,8 +380,8 @@
    "titre": "Posé à Grand-Pré",
    "texte": "L'atterrissage est banal. La piste de Belleroche ne rouvrira que deux heures plus tard.",
    "position": [
-    80,
-    80
+    59,
+    72
    ],
    "meteo": {
     "visibilite_m": 12000
@@ -376,8 +400,8 @@
    "titre": "Posé à Grand-Pré, bas en carburant",
    "texte": "On t'a laissé la place et tu te poses directement, avec environ 25 minutes d'autonomie.",
    "position": [
-    80,
-    80
+    59,
+    72
    ],
    "meteo": {
     "visibilite_m": 12000
@@ -388,7 +412,7 @@
    "fin": {
     "issue": "mitigee",
     "lecons": [
-     "Annoncer tôt un problème le rend plus simple à résoudre."
+     "Une urgence carburant se déclare dès que tu sais que la réserve sera entamée, avec le message prévu. La bonne heure de départ, elle, était au moins dix minutes plus tôt."
     ]
    }
   },
@@ -416,8 +440,8 @@
    "titre": "Sortie de piste",
    "texte": "L'herbe humide freine mal. L'avion finit dans la clôture, les occupants sont secoués. La partie s'arrête ici.",
    "position": [
-    83,
-    40
+    80,
+    64
    ],
    "meteo": {
     "visibilite_m": 12000
