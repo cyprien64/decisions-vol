@@ -5,7 +5,9 @@ on:
 permissions:
   contents: read
 jobs:
+  # L'image contient déjà les navigateurs : les installer prenait dix minutes.
   tests:
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -13,15 +15,15 @@ jobs:
         with:
           persist-credentials: false
       - run: npm test
-      # tant que l'écran d'accueil et les scénarios ne sont pas fusionnés, il n'y a rien à jouer
       - name: Test dans de vrais navigateurs (Chrome, Safari / WebKit)
-        if: hashFiles('index.html') != '' && hashFiles('scenarios/index.json') != ''
+        shell: bash
         run: |
           npm i --silent --ignore-scripts --no-save --no-package-lock playwright@1.65.1
-          npx playwright install --with-deps chromium webkit > /dev/null
           node outils/publier.js
-          node tests/navigateur.mjs chromium webkit
-          node tests/captures.mjs captures webkit
+          node tests/navigateur.mjs chromium webkit & v1=$!
+          node tests/captures.mjs captures webkit & images=$!
+          node tests/jouer-v2.mjs webkit captures & v2=$!
+          code=0; for p in $v1 $images $v2; do wait $p || code=1; done; exit $code
       - name: Images des écrans dans Safari / WebKit
         if: always() && hashFiles('captures/*.png') != ''
         uses: actions/upload-artifact@v7

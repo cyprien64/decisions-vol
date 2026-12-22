@@ -1,0 +1,153 @@
+// Joue la version 2 comme un pilote, dans un vrai navigateur, et prend une image de chaque écran.
+// Usage : node outils/publier.js && node tests/jouer-v2.mjs [webkit|chromium] [dossier d'images] [page.html]
+// FORMAT=iphone ne joue qu'un format.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { extname } from 'node:path';
+import { createRequire } from 'node:module';
+
+const { devices, ...navigateurs } = createRequire(import.meta.url)('playwright');
+const [nom = 'webkit', dossier = 'captures', depart = ''] = process.argv.slice(2);
+const SITE = new URL('../_site/', import.meta.url);
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+mkdirSync(dossier, { recursive: true });
+const serveur = createServer(async (req, res) => {
+  const chemin = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1) || 'index.html';
+  try { const f = await readFile(new URL(chemin, SITE)); res.writeHead(200, { 'content-type': TYPES[extname(chemin)] ?? 'text/plain' }).end(f); } catch { res.writeHead(404).end(); }
+});
+await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
+const base = `http://localhost:${serveur.address().port}/`;
+
+const FORMATS = {
+  iphone: devices['iPhone 15'],
+  'iphone-sombre': { ...devices['iPhone 15'], colorScheme: 'dark' },
+  'iphone-paysage': devices['iPhone 15 landscape'],
+  'iphone-se': devices['iPhone SE'],
+  mac: { viewport: { width: 1440, height: 800 }, deviceScaleFactor: 2 },
+};
+const ACCELERE = 6;
+const navigateur = await navigateurs[nom].launch();
+const erreurs = [];
+async function jouer(format, { defaultBrowserType, ...options }) {
+  const page = await (await navigateur.newContext(options)).newPage();
+  page.setDefaultTimeout(20000);
+  await page.addInitScript((k) => { // horloge accélérée : le même vol, sans attendre deux minutes
+    const [now, raf] = [performance.now.bind(performance), requestAnimationFrame.bind(window)];
+    performance.now = () => now() * k;
+    window.requestAnimationFrame = (f) => raf((ms) => f(ms * k));
+  }, ACCELERE);
+  page.on('pageerror', (e) => erreurs.push(`${format} : ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') erreurs.push(`${format} : ${m.text()}`); });
+  const photo = (n) => page.screenshot({ path: `${dossier}/v2-${format}-${n}.png` });
+  const valeur = (n) => page.locator(`[data-valeur=${n}]`).innerText();
+  const faire = (n) => page.click(`[data-do="${n}"]`);
+  const vu = (s) => page.waitForSelector(s);
+  // Rien ne dépasse, et tout ce qu'on touche fait au moins 44 px.
+  const controler = async (ou) => {
+    const r = await page.evaluate(() => ({
+      large: document.documentElement.scrollWidth - innerWidth,
+      petits: [...document.querySelectorAll('button,summary,input,.barre a')].filter((b) => b.checkVisibility() && (b.offsetHeight ?? 44) < 44).map((b) => b.textContent.trim() || b.id),
+      dehors: document.querySelector('.vol') ? [...document.querySelectorAll('.haut>*,.bas>*')].filter((b) => { const q = b.getBoundingClientRect(); return b.checkVisibility() && (q.top < 0 || q.bottom > innerHeight + 1 || q.right > innerWidth + 1); }).map((b) => b.className) : [],
+      cache: (() => { const [h, b] = [document.querySelector('.haut'), document.querySelector('.bas')].map((x) => x?.getBoundingClientRect()); return h && b && h.right > b.left && h.bottom > b.top; })(),
+    }));
+    assert.deepEqual(r, { large: 0, petits: [], dehors: [], cache: r.cache === undefined ? undefined : false }, `${format}, ${ou}`);
+  };
+
+  await page.goto(base + depart);
+  await vu('.missions');
+  await controler('voler');
+  await photo('1-voler');
+  await page.click('[data-aller-a="preparer/vent-de-face"]');
+  await vu('#litres');
+  await controler('préparer');
+  await photo('2-preparer');
+  await page.locator('#litres').fill('70');
+  assert.match(await page.locator('#litres-valeur').innerText(), /70/);
+  await page.click('[data-reserve="30"]');
+  await faire('partir');
+  await vu('.vol');
+  await page.click('[data-temps="60"]');
+  await vu('#message:not([hidden])'); // le passager parle près de la rivière
+  await controler('vol, message');
+  await photo('3-vol-message');
+  assert.equal(await page.locator('[data-temps="0"]').getAttribute('aria-pressed'), 'true', 'un message arrête le temps');
+  const heure = await valeur('heure');
+  await page.waitForTimeout(400);
+  assert.equal(await valeur('heure'), heure, 'le temps ne passe pas en pause');
+
+  // Rechargement en plein vol : on retrouve la même minute, en pause
+  const autonomie = await valeur('autonomie');
+  await page.reload();
+  await vu('.vol');
+  assert.deepEqual([await valeur('heure'), await valeur('autonomie')], [heure, autonomie], 'le vol reprend au même endroit');
+  await faire('lu');
+
+  await faire('aller');
+  await vu('dialog[open]');
+  await photo('4-aller');
+  await page.click('[data-vers="roquefeuille"]');
+  assert.match(await page.locator('#reponse').innerText(), /Roquefeuille/);
+  await faire('annuler');
+  assert.match(await page.locator('#reponse').innerText(), /annulée/);
+  await page.click('[data-terrain="roquefeuille"]');
+  await vu('dialog[open]');
+  await page.click('[data-vers="roquefeuille"]');
+  await faire('altitude');
+  await page.click('[data-alt="1500"]');
+  await faire('cadrer');
+  await page.waitForTimeout(300);
+  await photo('5-route');
+  await page.click('[data-temps="60"]');
+  while (!await page.locator('[data-do="ravitailler"]').count()) { // jusqu'à l'escale
+    await page.waitForTimeout(150);
+    if (await page.locator('[data-do="lu"]').isVisible().catch(() => false)) await faire('lu').catch(() => {});
+    if (await page.locator('[data-temps="60"]').isVisible().catch(() => false)) await page.click('[data-temps="60"]').catch(() => {});
+  }
+  if (await page.locator('[data-do="lu"]').isVisible()) await faire('lu');
+  await controler('escale');
+  await photo('6-escale');
+  await faire('ravitailler');
+  await faire('repartir');
+  await page.click('[data-repartir="sableval"]');
+  await page.click('[data-temps="60"]');
+  while (!await page.locator('.debrief').count()) {
+    await page.waitForTimeout(150);
+    if (await page.locator('[data-do="lu"]').isVisible().catch(() => false)) await faire('lu').catch(() => {});
+    if (await page.locator('[data-temps="60"][aria-pressed="false"]').isVisible().catch(() => false)) await page.click('[data-temps="60"]').catch(() => {});
+  }
+  assert.match(await page.locator('h1').innerText(), /Posé à Sableval/);
+  await page.waitForTimeout(300);
+  await controler('débriefing');
+  await photo('7-debriefing');
+  await page.screenshot({ path: `${dossier}/v2-${format}-8-debriefing-entier.png`, fullPage: true });
+  await page.locator('#relire').fill('20');
+  await faire('rejouer');
+  await vu('.vol');
+  await page.click('[data-do="plus"]');
+  await page.click('dialog [data-aller-a="voler"]');
+  await vu('[data-aller-a="vol"]');
+  for (const r of ['debriefings', 'decisions', 'moi', 'aide']) {
+    await page.click(`.barre a[href="#${r}"]`);
+    await vu(`#appli[data-ecran="${r}"] h1`);
+    await controler(r);
+    await photo(`9-${r}`);
+  }
+  // Fluidité : durée entre deux images à ×60
+  await page.click('.barre a[href="#voler"]');
+  await page.click('[data-aller-a="vol"]');
+  await page.click('[data-temps="60"]');
+  const ecarts = await page.evaluate(() => new Promise((ok) => {
+    const d = []; let t = performance.now();
+    const f = (n) => { d.push(n - t); t = n; if (d.length < 90) requestAnimationFrame(f); else ok(d.slice(5).sort((a, b) => a - b)); };
+    requestAnimationFrame(f);
+  }));
+  console.log(`OK ${nom} ${format} : une image toutes les ${(ecarts[42] / ACCELERE).toFixed(0)} ms, 95 % sous ${(ecarts[80] / ACCELERE).toFixed(0)} ms`);
+}
+const choisis = Object.entries(FORMATS).filter(([f]) => !process.env.FORMAT || f === process.env.FORMAT);
+for (const [format, options] of choisis) await jouer(format, options).catch((e) => erreurs.push(`${format} : ${e.stack}`));
+await navigateur.close();
+serveur.close();
+for (const e of erreurs) console.error(`ERREUR ${e}`);
+process.exitCode = erreurs.length ? 1 : 0;

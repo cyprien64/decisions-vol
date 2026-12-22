@@ -1,4 +1,4 @@
-// Images des écrans dans WebKit (moteur de Safari), formats iPhone et Mac, pour les regarder vraiment.
+// Images des décisions rapides (version 1) dans WebKit (moteur de Safari), formats iPhone et Mac, pour les regarder vraiment.
 // Usage : node outils/publier.js && node tests/captures.mjs [dossier] [webkit|chromium]
 import { createServer } from 'node:http';
 import { mkdirSync } from 'node:fs';
@@ -33,7 +33,7 @@ await Promise.all(Object.entries(FORMATS).map(async ([format, { defaultBrowserTy
   page.on('console', (m) => { if (m.type() === 'error') signaler(m.text()); });
   const photo = (n) => page.screenshot({ path: `${dossier}/${format}-${n}.png` });
 
-  await page.goto(`${base}_site/`);
+  await page.goto(`${base}_site/decisions.html`);
   await page.waitForSelector('#app h1');
   await photo('1-accueil');
   await page.locator('[data-go="debut"]').first().click();
@@ -50,12 +50,6 @@ await Promise.all(Object.entries(FORMATS).map(async ([format, { defaultBrowserTy
   await photo('4-fin');
   await page.click('[data-go="debrief"]');
   await photo('5-debriefing');
-
-  await page.goto(`${base}tests/pages/carte.html?masses&mode=suivi`);
-  await page.waitForSelector('[data-pret]');
-  await photo('6-carte');
-  const m = await page.evaluate(() => window.mesurer(3000));
-  console.log(`${format} : carte, ${m.images} images en 3 s, dessin ${m.mediane.toFixed(1)} ms (95 % sous ${m.p95.toFixed(1)} ms)`);
 }));
 await navigateur.close();
 serveur.close();

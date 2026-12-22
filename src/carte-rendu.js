@@ -127,7 +127,12 @@ export function dessinerCarte(ctx, vue, s) {
   const m = s.monde, nuit = s.nuit ?? 0, voile = s.theme === 'sombre' ? 0.42 : 0.74;
   const [fx, fy] = P([-MARGE, m.hauteur_nm + MARGE]);
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(s.fond, fx, fy, (s.fond.width / FIN) * e, (s.fond.height / FIN) * e);
+  // Au-delà du fond (carte dézoomée sur un écran haut), son image en miroir : aucun bord visible.
+  const fl = (s.fond.width / FIN) * e, fh = (s.fond.height / FIN) * e;
+  for (let j = Math.floor(-fy / fh); fy + j * fh < H; j++) for (let i = Math.floor(-fx / fl); fx + i * fl < L; i++) {
+    const mi = i % 2 ? -1 : 1, mj = j % 2 ? -1 : 1;
+    ctx.save(); ctx.translate(fx + (i + (mi < 0 ? 1 : 0)) * fl, fy + (j + (mj < 0 ? 1 : 0)) * fh); ctx.scale(mi, mj); ctx.drawImage(s.fond, 0, 0, fl, fh); ctx.restore();
+  }
 
   // Eau
   for (const r of m.reperes) {

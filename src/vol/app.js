@@ -1,0 +1,414 @@
+// Application de la version 2 : navigation, boucle de temps, sauvegarde, gestes. Les règles sont dans moteur.js, le HTML dans ecrans.js.
+import * as ecrans from './ecrans.js';
+import { creerCarte, preparerFond } from './carte.js';
+import { ciel } from '../ciel.js';
+import { REGLES, actionsPossibles, agir, avancer, avionDe, demarrer, enVol, estimer, heureA, puissanceDe, rejouer } from './moteur.js';
+import { analyser, prevoir, reserveDe, versTerrain } from './analyse.js';
+import { metar, taf } from './bulletin.js';
+import { derniereObservation, distance, solA, terrain } from './monde.js';
+import { ecrire, lire, ranger } from './carnet.js';
+
+const $ = (s) => document.querySelector(s);
+const appli = $('#appli');
+const barre = $('.barre');
+const feuille = $('#feuille');
+let carnet = lire();
+let missions = [];
+let ecran = '';
+let mission = null;
+let prep = null; // { litres, retard }
+let carte = null;
+let revu = null; // débriefing affiché : { vol, b }
+
+// vol : l'état du moteur et ce que l'écran doit retenir autour
+let e = null;
+let limites = null;
+let lus = 0; // messages déjà vus
+let trajet = [];
+let avant = null; // pour « Annuler »
+let vitesse = 0;
+let voulue = 30;
+let image = 0;
+let horloge = 0;
+let reste_s = 0;
+let chiffres_ms = 0;
+let garde_ms = 0;
+let minuteur = 0;
+
+// L'aperçu en un seul fichier (outils/apercu.js) fournit les données ici ; le site les télécharge.
+const charges = new Map();
+async function json(chemin) {
+  if (globalThis.FICHIERS?.[chemin]) return globalThis.FICHIERS[chemin];
+  if (!charges.has(chemin)) {
+    const r = await fetch(chemin);
+    if (!r.ok) throw new Error(`${chemin} : ${r.status}`);
+    charges.set(chemin, await r.json());
+  }
+  return charges.get(chemin);
+}
+const chargerMission = (id) => json(`missions/${encodeURIComponent(id)}.json`);
+const titreDe = (id) => missions.find((m) => m.id === id)?.titre ?? id;
+const nomDe = (id) => (id ? terrain(mission, id).nom : '');
+const hA = (s) => heureA(mission, s);
+
+// ---------- Sauvegarde ----------
+function garder() {
+  if (e && e.phase !== 'fini') carnet.vol = { mission: mission.id, journal: e.journal, s: e.s, limites, lus, heure: hA(e.s) };
+  ecrire(carnet);
+}
+function poser(vol, etat) {
+  e = etat;
+  limites = vol.limites;
+  lus = vol.lus ?? e.messages.length;
+}
+function refaire(vol) {
+  trajet = [];
+  return rejouer(mission, vol.journal, vol.s, (x) => { if (enVol(x)) trajet.push({ x: x.x, y: x.y }); });
+}
+
+// ---------- Navigation : l'adresse dit l'écran, « Précédent » marche donc partout ----------
+const RENDU = {
+  voler() {
+    const v = carnet.vol;
+    appli.innerHTML = ecrans.voler({
+      missions, faites: new Set(carnet.debriefings.map((d) => d.mission)),
+      enCours: v && { titre: titreDe(v.mission), heure: v.heure ?? '' },
+    });
+  },
+  async preparer(id) {
+    mission = await chargerMission(id);
+    prep = { litres: mission.carburant.defaut_l, retard: 0 };
+    const m = mission;
+    const [d, a] = [terrain(m, m.depart), terrain(m, m.destination)];
+    appli.innerHTML = ecrans.preparer({
+      mission: m, depart: d.nom, destination: a.nom, nm: distance(d, a), litres: prep.litres, reserve_min: carnet.limites.reserve_min, plan: plan(),
+      bulletins: m.monde.terrains.filter((t) => derniereObservation(t, 0)).map((t) => {
+        const obs = derniereObservation(t, 0);
+        return { nom: t.nom, obs, heure: hA(obs.t_min * 60), metar: metar(m, t, obs), taf: taf(m, t) };
+      }),
+      terrains: m.monde.terrains.filter((t) => t !== d).map((t) => ({ nom: t.nom, nm: distance(d, t), ...t.piste, carburant: t.services?.includes('carburant'), eclaire: t.eclaire })),
+      coucher: m.monde.coucher_min === undefined ? null : hA(m.monde.coucher_min * 60),
+      remplace: carnet.vol && titreDe(carnet.vol.mission),
+    });
+    setTimeout(() => preparerFond(m), 300); // le décor est prêt avant le départ
+  },
+  async vol() {
+    if (!e || e.phase === 'fini' || !carnet.vol) {
+      if (!carnet.vol) return aller('voler', true);
+      mission = await chargerMission(carnet.vol.mission);
+      poser(carnet.vol, refaire(carnet.vol));
+      if (e.phase === 'fini') return finir();
+    }
+    appli.innerHTML = ecrans.vol({ terrains: mission.monde.terrains });
+    carte = creerCarte($('#carte-vol'), mission, { boutons: [...appli.querySelectorAll('.terrain')], auGeste: () => { $('[data-do=cadrer]').textContent = 'Suivre l’avion'; } });
+    placerCarte();
+    carte.cadrer('suivi');
+    actions();
+    temps(0);
+    messages();
+    return undefined;
+  },
+  async debriefing(n) {
+    const vol = carnet.debriefings[Number(n)];
+    if (!vol) return aller('debriefings', true);
+    mission = await chargerMission(vol.mission);
+    const b = analyser(mission, vol.journal, vol.s, vol.limites);
+    revu = { vol, b };
+    const auSol = b.fin.code === 'reste_au_sol';
+    const essai = auSol && rejouer(mission, [{ s: vol.s, type: 'partir', carburant_l: vol.litres ?? mission.carburant.defaut_l }], vol.s + 12 * 3600);
+    const p = b.points.at(-1);
+    appli.innerHTML = ecrans.debriefer({
+      mission, b, hA, nomDe, reserve_min: reserveDe(mission), limite_min: vol.limites.reserve_min,
+      siParti: essai?.fin && essai, ciel: cielDe(p.s / 60, { plafond_ft: p.plafond_ft, visi_m: p.visi_m }),
+    });
+    if (b.points.length > 1) {
+      carte = creerCarte($('#carte-relecture'), mission, { toutVoir: true });
+      relire(b.points.length - 1);
+    }
+    return undefined;
+  },
+  debriefings() {
+    appli.innerHTML = ecrans.debriefings(carnet.debriefings.map((v) => ({ titre: titreDe(v.mission), fin: v.fin ?? '', date: new Date(v.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) })));
+  },
+  decisions() { appli.innerHTML = ecrans.decisions(); },
+  moi() { appli.innerHTML = ecrans.moi({ vols: carnet.debriefings.length, reserve_min: carnet.limites.reserve_min }); },
+  aide() { appli.innerHTML = ecrans.aide(REGLES); },
+};
+const RUBRIQUE = { preparer: 'voler', debriefing: 'debriefings' };
+
+async function montrer() {
+  const [nom, id] = (location.hash.slice(1) || 'voler').split('/');
+  const voulu = RENDU[nom] ? nom : 'voler';
+  if (ecran === 'vol') { temps(0); garder(); }
+  carte?.detruire();
+  carte = null;
+  if (feuille.open) feuille.close();
+  ecran = voulu;
+  appli.dataset.ecran = voulu;
+  barre.hidden = voulu === 'vol';
+  barre.innerHTML = ecrans.barre(RUBRIQUE[voulu] ?? voulu);
+  try { await RENDU[voulu](id && decodeURIComponent(id)); } catch (x) { console.error(x); appli.innerHTML = ecrans.erreur(); }
+  scrollTo(0, 0);
+  appli.querySelector('h1')?.focus({ preventScroll: true });
+}
+function aller(ou, remplacer = false) {
+  if (location.hash === `#${ou}`) return montrer();
+  if (remplacer) { history.replaceState(null, '', `#${ou}`); return montrer(); }
+  location.hash = ou; // l'affichage se fait dans hashchange
+  return undefined;
+}
+addEventListener('hashchange', montrer);
+
+// ---------- Préparer ----------
+const auDepart = () => (prep.retard ? agir(demarrer(mission), mission, { type: 'patienter', minutes: prep.retard }) : demarrer(mission));
+function plan() {
+  const sol = auDepart();
+  return { depart: hA(sol.s), prevu: prevoir(mission, sol, prep.litres) };
+}
+const montrerPlan = () => { $('#calcul').innerHTML = ecrans.resumePlan(plan()); };
+function commencer(action) {
+  const sol = auDepart();
+  limites = { ...carnet.limites };
+  trajet = [];
+  lus = sol.messages.length;
+  e = agir(sol, mission, action);
+  if (e.phase === 'fini') return finir();
+  carnet.vol = null; // l'ancien vol en cours est remplacé
+  garder();
+  return aller('vol');
+}
+
+// ---------- Boucle de vol ----------
+const estimation = () => estimer(e);
+const cielDe = (t, meteo) => ciel({ minute: t, coucher_min: mission.monde.coucher_min ?? Infinity, nuit_min: mission.monde.nuit_min ?? Infinity, meteo });
+const attente = () => e.messages.slice(lus).filter((m) => m.pause || m.observation);
+
+function dessiner() {
+  const est = estimation();
+  const bas = est.plafond_ft && est.plafond_ft.min < 3000 ? 1 - est.plafond_ft.min / 3000 : 0;
+  carte?.dessiner(e, { trajet, visi_m: est.visi_m.max ?? est.visi_m.min, couvert: bas });
+}
+function chiffrer() {
+  const est = estimation();
+  for (const [nom, valeur] of Object.entries(ecrans.chiffres({ est, hhmm: hA(e.s), hauteur_ft: e.hauteur_ft }))) {
+    const z = $(`[data-valeur="${nom}"]`);
+    if (z.innerHTML !== valeur) z.innerHTML = valeur;
+  }
+  Object.assign($('#chiffres').dataset, cielDe(e.t, { plafond_ft: est.plafond_ft?.min ?? null, visi_m: est.visi_m.min }));
+  const depart_s = e.journal.findLast((a) => a.type === 'partir')?.s ?? 0;
+  const proche = actionsPossibles(e, mission).includes('se_poser') && e.s - depart_s > 600 && mission.monde.terrains.find((t) => distance(e, t) <= REGLES.verticale_nm);
+  const b = $('.se-poser');
+  b.hidden = !proche;
+  if (proche) b.textContent = `Se poser à ${proche.nom}`;
+}
+function resumer() {
+  $('#resume').textContent = ecrans.resumeVol({
+    hhmm: hA(e.s), est: estimation(), cible: nomDe(e.cible), cap: e.cap,
+    lieux: mission.monde.terrains.map((t) => ({ nom: t.nom, ...versTerrain(mission, e, t.id) })).sort((a, b) => a.nm - b.nm),
+  });
+}
+function temps(v) {
+  cancelAnimationFrame(image);
+  if (ecran !== 'vol' || !e) return;
+  if (!enVol(e)) v = 0; // au sol, le temps avance par les actions
+  vitesse = v;
+  if (v) voulue = v;
+  for (const b of appli.querySelectorAll('[data-temps]')) b.setAttribute('aria-pressed', Number(b.dataset.temps) === v);
+  if (v) { horloge = performance.now(); reste_s = 0; image = requestAnimationFrame(boucle); return; }
+  if (!$('#chiffres')) return;
+  chiffrer();
+  dessiner();
+  resumer();
+  garder();
+}
+function boucle(ms) {
+  reste_s += (Math.min(100, Math.max(0, ms - horloge)) / 1000) * vitesse; // un ralentissement ne fait pas sauter l'avion
+  horloge = ms;
+  const secondes = Math.floor(reste_s);
+  reste_s -= secondes;
+  if (secondes) {
+    const minute = Math.floor(e.t);
+    e = avancer(e, mission, secondes);
+    if (Math.floor(e.t) !== minute) trajet.push({ x: e.x, y: e.y });
+  }
+  if (e.phase === 'fini') { finir(); return; }
+  if (attente().length) { actions(); temps(0); messages(); return; }
+  dessiner();
+  if (ms - chiffres_ms > 250) { chiffrer(); chiffres_ms = ms; }
+  if (ms - garde_ms > 5000) { garder(); garde_ms = ms; }
+  image = requestAnimationFrame(boucle);
+}
+function finir() {
+  cancelAnimationFrame(image);
+  vitesse = 0;
+  const litres = e.journal.find((a) => a.type === 'partir')?.carburant_l ?? prep?.litres;
+  carnet = ranger(carnet, { mission: mission.id, journal: e.journal, s: e.s, limites, litres, fin: ecrans.titreFin(e.fin, nomDe(e.fin.terrain)), date: new Date().toISOString() });
+  e = null;
+  ecrire(carnet);
+  return aller('debriefing/0', true);
+}
+
+// ---------- Messages, réponses, actions ----------
+function messages() {
+  const [m] = attente();
+  const z = $('#message');
+  z.hidden = !m;
+  if (!m) return;
+  $('#reponse').hidden = true;
+  z.innerHTML = ecrans.message(m);
+}
+function lu(reprendre = true) { // passe au message suivant
+  const [m] = attente();
+  if (m) lus = e.messages.indexOf(m) + 1;
+  messages();
+  if (reprendre && !attente().length) temps(voulue);
+}
+function repondre(texte, annulable = false) {
+  const z = $('#reponse');
+  clearTimeout(minuteur);
+  z.hidden = false;
+  z.innerHTML = ecrans.reponse(texte, annulable);
+  minuteur = setTimeout(() => { z.hidden = true; }, 6000);
+}
+function actions() {
+  $('#actions').innerHTML = e.phase === 'sol' ? ecrans.actionsEscale({ plein: actionsPossibles(e, mission).includes('ravitailler') && e.carburant_l < mission.carburant.max_l - 1 }) : ecrans.actionsVol();
+  $('#temps').hidden = e.phase === 'sol';
+}
+function ordre(action) {
+  if (feuille.open) feuille.close();
+  while (attente().length) lu(false); // agir, c'est avoir lu
+  avant = { e, lus, trajet: [...trajet] };
+  const n = e.messages.length;
+  e = agir(e, mission, action);
+  if (e.phase === 'fini') { finir(); return; }
+  const [dernier] = e.messages.slice(n);
+  actions();
+  if (attente().length) { temps(0); messages(); return; }
+  lus = e.messages.length;
+  temps(dernier?.type === 'refus' ? 0 : voulue);
+  if (dernier) repondre(dernier.texte, dernier.type === 'action' && action.type !== 'urgence');
+  garder();
+}
+const lignes = () => mission.monde.terrains.filter((t) => t.id !== e.au_sol).map(ligneDe).sort((a, b) => a.nm - b.nm);
+const ligneDe = (t) => ({ id: t.id, nom: t.nom, ...versTerrain(mission, e, t.id), carburant: t.services?.includes('carburant'), revetement: t.piste.revetement, ferme: e.fermes.includes(t.id) });
+function ouvrir(contenu) { // le temps s'arrête pendant qu'on lit
+  temps(0);
+  feuille.innerHTML = contenu;
+  if (!feuille.open) feuille.showModal();
+}
+const versAction = () => (e.phase === 'sol' ? 'repartir' : 'vers');
+const FAIRE = {
+  partir: () => commencer({ type: 'partir', carburant_l: prep.litres }),
+  renoncer: () => (ecran === 'vol' ? ordre({ type: 'renoncer' }) : commencer({ type: 'renoncer' })),
+  retarder() { prep.retard = (prep.retard + 30) % 150; montrerPlan(); $('[data-do=retarder]').textContent = prep.retard ? `Retard : ${ecrans.duree(prep.retard)}` : 'Retarder de 30 min'; },
+  lu: () => lu(),
+  annuler() {
+    ({ e, lus, trajet } = avant);
+    actions();
+    temps(0);
+    messages();
+    repondre('Action annulée. Le temps est en pause.');
+  },
+  cadrer(b) {
+    const suivre = carte.mode() !== 'suivi';
+    carte.cadrer(suivre ? 'suivi' : 'route');
+    b.textContent = suivre ? 'Toute la route' : 'Suivre l’avion';
+  },
+  fermer: () => feuille.close(),
+  aller: () => ouvrir(ecrans.feuilleAller(lignes(), versAction())),
+  repartir: () => ouvrir(ecrans.feuilleAller(lignes(), 'repartir')),
+  altitude() {
+    const sol = solA(mission.monde, e);
+    const choix = [1500, 2500, 3500, 4500, 5500, 6500].filter((ft) => ft > sol + 300 && ft <= avionDe(mission).alt_max_ft).map((ft) => ({ ft, hauteur_ft: Math.round((ft - sol) / 100) * 100 }));
+    ouvrir(ecrans.feuilleAltitude({ choix, actuelle: e.alt_cible_ft }));
+  },
+  plus: () => ouvrir(ecrans.feuillePlus({ possibles: actionsPossibles(e, mission), puissance: puissanceDe(mission, e).nom, cap: e.cap })),
+  observer: () => ouvrir(ecrans.feuilleObserver(lignes())),
+  puissance: () => ouvrir(ecrans.feuillePuissance({ puissances: avionDe(mission).puissances, actuelle: e.puissance })),
+  cap: () => ouvrir(ecrans.feuilleCap(e.cap)),
+  'cap-ok': () => ordre({ type: 'cap', cap: Number($('#cap').value) }),
+  'campagne-confirmer': () => ouvrir(ecrans.feuilleCampagne()),
+  patienter: () => ordre({ type: 'patienter', minutes: 30 }),
+  rejouer() {
+    const s = revu.b.points[Number($('#relire').value)].s;
+    const vol = { ...revu.vol, s, journal: revu.vol.journal.filter((a) => a.s < s), lus: undefined };
+    poser(vol, refaire(vol));
+    lus = e.messages.length;
+    garder();
+    aller('vol');
+  },
+};
+function relire(i) {
+  const p = revu.b.points[i];
+  carte.dessiner({ ...p, t: p.s / 60, hauteur_ft: p.alt_ft - p.relief_ft }, { trajet: revu.b.points });
+  $('#relire-texte').textContent = ecrans.relireTexte(p, hA(p.s));
+}
+
+document.addEventListener('click', (ev) => {
+  if (ev.target === feuille) { feuille.close(); return; } // touché à côté
+  const b = ev.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.allerA) aller(d.allerA);
+  else if (d.temps !== undefined) { const v = Number(d.temps); if (v) while (attente().length) lu(false); temps(v); }
+  else if (d.reserve) {
+    carnet.limites = { ...carnet.limites, reserve_min: Number(d.reserve) };
+    ecrire(carnet);
+    for (const x of appli.querySelectorAll('[data-reserve]')) x.setAttribute('aria-pressed', x === b);
+  } else if (d.terrain) {
+    const l = ligneDe(terrain(mission, d.terrain));
+    const possibles = actionsPossibles(e, mission);
+    ouvrir(ecrans.feuilleTerrain(l, { action: l.id !== e.au_sol && (possibles.includes('aller') || possibles.includes('partir')) && versAction(), radio: possibles.includes('observer') }));
+  } else if (d.vers) ordre({ type: 'aller', terrain: d.vers });
+  else if (d.repartir) ordre({ type: 'partir', vers: d.repartir });
+  else if (d.observer) ordre({ type: 'observer', terrain: d.observer });
+  else if (d.alt) ordre({ type: 'altitude', alt_ft: Number(d.alt) });
+  else if (d.puissance) ordre({ type: 'puissance', puissance: d.puissance });
+  else if (FAIRE[d.do]) FAIRE[d.do](b);
+  else if (d.do) ordre({ type: d.do });
+});
+document.addEventListener('input', (ev) => {
+  const v = Number(ev.target.value);
+  if (ev.target.id === 'litres') { prep.litres = v; $('#litres-valeur').textContent = `${v} litres`; montrerPlan(); }
+  if (ev.target.id === 'relire') relire(v);
+  if (ev.target.id === 'cap') $('#cap-valeur').textContent = ecrans.degres(v);
+});
+document.addEventListener('keydown', (ev) => {
+  if (ecran !== 'vol' || !e || feuille.open || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const k = ev.key.toLowerCase();
+  if (k === ' ' && !ev.target.closest('button')) {
+    ev.preventDefault();
+    if (attente().length) lu(); else temps(vitesse ? 0 : voulue);
+  } else if (['1', '2', '3'].includes(k)) $(`[data-temps="${[10, 30, 60][k - 1]}"]`).click();
+  else {
+    const b = [...$('#actions').querySelectorAll('button')].find((x) => x.querySelector('kbd')?.textContent.toLowerCase() === k);
+    b?.click();
+  }
+});
+
+// ---------- L'iPhone se verrouille, l'onglet passe derrière : pause et sauvegarde ----------
+const quitter = () => { if (ecran === 'vol' && e) temps(0); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) quitter(); });
+addEventListener('pagehide', quitter);
+
+function placerCarte() { // l'avion et la route se placent dans ce que les panneaux laissent libre
+  const [c, h, b] = ['.vol', '.haut', '.bas'].map((s) => $(s).getBoundingClientRect());
+  const vide = { haut: 0, bas: 0, gauche: 0, droite: 0 };
+  let suivi = vide;
+  let route = vide;
+  if (c.width >= 1100) route = { ...vide, bas: c.height - b.top, haut: h.bottom / 2 };
+  else if (c.width > c.height || c.width >= 820) { // panneaux de côté : la route passe à droite des chiffres, au-dessus des commandes
+    suivi = { ...vide, gauche: h.right, droite: c.width - b.left };
+    route = { ...vide, gauche: h.right, bas: c.height - b.top };
+  } else suivi = route = { ...vide, haut: $('#chiffres').getBoundingClientRect().bottom, bas: c.height - b.top };
+  carte.placer({ suivi, route });
+}
+addEventListener('resize', () => { if (ecran === 'vol' && carte) placerCarte(); });
+
+try {
+  missions = await json('missions/index.json');
+  if (carnet.vol && !missions.some((m) => m.id === carnet.vol.mission)) carnet.vol = null; // mission retirée du site
+  await montrer();
+  document.fonts?.ready.then(() => { if (ecran === 'vol' && e) dessiner(); });
+} catch (x) { console.error(x); appli.innerHTML = ecrans.erreur(); }
+if (!globalThis.FICHIERS) navigator.serviceWorker?.register('sw.js').catch(() => {}); // sans hors ligne, le site marche quand même
