@@ -1,0 +1,449 @@
+{
+ "id": "vent-de-face",
+ "titre": "Le vent mange le carburant",
+ "theme": "Carburant",
+ "difficulte": 1,
+ "resume": "Le vent annoncé était faible. Celui que tu vas rencontrer ne l'est pas.",
+ "briefing": "Tu rentres de Montbrun à Sableval avec un ami, de jour. La prévision annonce 10 kt de face. Roquefeuille, près de la route, vend du carburant. Les Ormes est un petit terrain en herbe, sans carburant, que tu as étudié avant de partir.",
+ "depart": "montbrun",
+ "destination": "sableval",
+ "heure": "10:00",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 62,
+  "max_l": 75,
+  "reserve_min": 30
+ },
+ "prevision": {
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 270,
+    "kt": 10
+   }
+  ],
+  "texte": "Vent de secteur ouest 10 kt en route, ciel dégagé, visibilité supérieure à 10 km.",
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 140,
+  "hauteur_nm": 80,
+  "terrains": [
+   {
+    "id": "montbrun",
+    "nom": "Montbrun",
+    "x": 125,
+    "y": 40,
+    "alt_ft": 400,
+    "piste": {
+     "long_m": 1100,
+     "revetement": "dur",
+     "qfu": "09/27"
+    },
+    "services": [
+     "carburant"
+    ],
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 270,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 270,
+       "kt": 20
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 270,
+       "kt": 26,
+       "raf_kt": 36
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 26,
+       "raf_kt": 36
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "eclaire": true
+   },
+   {
+    "id": "sableval",
+    "nom": "Sableval",
+    "x": 15,
+    "y": 40,
+    "alt_ft": 150,
+    "piste": {
+     "long_m": 1200,
+     "revetement": "dur",
+     "qfu": "09/27"
+    },
+    "services": [
+     "carburant"
+    ],
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 270,
+       "kt": 12
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 270,
+       "kt": 18
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 280,
+       "kt": 25,
+       "raf_kt": 36
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 280,
+       "kt": 28,
+       "raf_kt": 40
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 280,
+       "kt": 28,
+       "raf_kt": 40
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "eclaire": true
+   },
+   {
+    "id": "roquefeuille",
+    "nom": "Roquefeuille",
+    "x": 78,
+    "y": 29,
+    "alt_ft": 500,
+    "piste": {
+     "long_m": 900,
+     "revetement": "dur",
+     "qfu": "08/26"
+    },
+    "services": [
+     "carburant"
+    ],
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 270,
+       "kt": 9
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 270,
+       "kt": 14
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 32
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 270,
+       "kt": 25,
+       "raf_kt": 35
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 25,
+       "raf_kt": 35
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "eclaire": false
+   },
+   {
+    "id": "ormes",
+    "nom": "Les Ormes",
+    "x": 38,
+    "y": 50,
+    "alt_ft": 300,
+    "piste": {
+     "long_m": 750,
+     "revetement": "herbe",
+     "qfu": "10/28"
+    },
+    "services": [],
+    "observations": [],
+    "eclaire": false
+   }
+  ],
+  "relief": [
+   {
+    "x": 95,
+    "y": 62,
+    "rayon_nm": 14,
+    "sommet_ft": 1700
+   },
+   {
+    "x": 55,
+    "y": 14,
+    "rayon_nm": 12,
+    "sommet_ft": 1400
+   }
+  ],
+  "reperes": [
+   {
+    "type": "riviere",
+    "nom": "La Vère",
+    "points": [
+     [
+      92,
+      0
+     ],
+     [
+      86,
+      22
+     ],
+     [
+      80,
+      40
+     ],
+     [
+      84,
+      60
+     ],
+     [
+      78,
+      80
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Neuvelle-la-Tour",
+    "points": [
+     [
+      62,
+      46
+     ]
+    ]
+   },
+   {
+    "type": "cote",
+    "nom": "",
+    "points": [
+     [
+      8,
+      0
+     ],
+     [
+      10,
+      25
+     ],
+     [
+      6,
+      45
+     ],
+     [
+      9,
+      80
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 270,
+    "kt": 10
+   },
+   {
+    "t_min": 10,
+    "dir": 270,
+    "kt": 25
+   },
+   {
+    "t_min": 30,
+    "dir": 275,
+    "kt": 35
+   },
+   {
+    "t_min": 50,
+    "dir": 275,
+    "kt": 42
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 15000
+  },
+  "masses": [],
+  "coucher_min": 430,
+  "nuit_min": 460
+ },
+ "evenements": [
+  {
+   "quand": [
+    [
+     "x",
+     "<=",
+     98
+    ]
+   ],
+   "type": "passager",
+   "texte": "Ton ami regarde la rivière : « On devait pas la passer il y a un moment, celle-là ? »"
+  },
+  {
+   "quand": [
+    [
+     "t",
+     ">=",
+     40
+    ]
+   ],
+   "type": "passager",
+   "texte": "« On m'attend pour déjeuner à midi. On sera à l'heure ? »"
+  }
+ ],
+ "lecons": [
+  "Le carburant se surveille avec la vitesse sol réelle, pas avec le plan.",
+  "Un arrêt pour faire le plein coûte moins cher qu'une arrivée sous la réserve."
+ ],
+ "sources": {
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "BEA_DEST": {
+   "titre": "BEA, étude « Objectif : destination » (accidents 1991-1996)",
+   "url": "https://bea.aero/fileadmin//uploads/tx_scalaetudessecurite/objectifdestination_01.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  },
+  "SERA11012": {
+   "titre": "Règlement (UE) 923/2012, SERA.11012 b) : urgence carburant",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-22",
+   "statut": "verifie"
+  }
+ },
+ "format": 1
+}

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SORTIE = process.argv[2] ?? join(RACINE, '_site');
-const SITE = ['index.html', 'style.css', 'app.webmanifest', 'sw.js', 'src', 'scenarios', 'icons', 'fonts', 'scenes', 'icones.svg'];
+const SITE = ['index.html', 'style.css', 'app.webmanifest', 'sw.js', 'src', 'scenarios', 'missions', 'icons', 'fonts', 'scenes', 'icones.svg'];
 
 if (!existsSync(join(RACINE, 'index.html'))) throw new Error('index.html manquant : rien à publier');
 rmSync(SORTIE, { recursive: true, force: true });

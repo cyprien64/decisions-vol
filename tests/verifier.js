@@ -24,7 +24,7 @@ if (existsSync(new URL('scenarios/index.json', RACINE))) {
   if (JSON.stringify(ids) !== JSON.stringify(attendus)) rater('scenarios/index.json ne correspond pas aux fichiers');
 } else if (fichiers.length) rater('scenarios/index.json manquant');
 
-const code = [...readdirSync(new URL('src/', RACINE)).map((f) => `src/${f}`), ...['index.html', 'style.css'].filter((f) => existsSync(new URL(f, RACINE)))];
+const code = [...readdirSync(new URL('src/', RACINE), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => `src/${f}`), ...['index.html', 'style.css'].filter((f) => existsSync(new URL(f, RACINE)))];
 const ko = code.reduce((t, f) => t + gzipSync(lire(f)).length, 0) / 1024;
 if (ko > BUDGET_KO) rater(`démarrage ${ko.toFixed(1)} Ko > budget ${BUDGET_KO} Ko`);
 else console.log(`OK : démarrage ${ko.toFixed(1)} Ko compressés (budget ${BUDGET_KO} Ko)`);
