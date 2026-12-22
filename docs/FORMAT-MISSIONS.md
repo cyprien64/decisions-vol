@@ -29,7 +29,7 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 | `terrains` | `{ id, nom, x, y, alt_ft, piste: { long_m, revetement, qfu }, services: ['carburant'], eclaire, observations, taf }` |
 | `relief` | `{ x, y, rayon_nm, sommet_ft }` : collines arrondies |
 | `reperes` | `{ type: 'riviere' \| 'cote' \| 'route' \| 'ville', nom, points: [[x, y]] }`, pour le dessin |
-| `vent` | `[{ t_min, dir, kt }]` : passe **progressivement** d'une valeur à la suivante ; le même partout |
+| `vent` | `[{ t_min, dir, kt }]` : passe **progressivement** d'une valeur à la suivante ; le même partout, donné à 2 500 ft |
 | `ciel` | temps général : `{ plafond_ft, visi_m }` ; `plafond_ft` est l'**altitude** de la base des nuages |
 | `masses` | `{ type: 'plafond' \| 'visi' \| 'orage' \| 'brouillard', x, y, rayon_nm, dx, dy, debut_min, fin_min, plafond_ft, visi_m }` ; `x`, `y` à t = 0, même si la masse apparaît plus tard ; `dx`, `dy` en NM/h ; plein effet dans les 60 % du centre, apparition et disparition en 10 min |
 | `coucher_min`, `nuit_min` | les deux, ou aucun |
@@ -90,6 +90,8 @@ Fin : `{ code, issue: 'bonne' | 'mitigee' | 'mauvaise', s, terrain }` ; codes : 
 
 La marge est réduite dès 5 minutes avec un seul terrain possible, perdue dès qu'il n'en reste aucun, en cas d'accident ou d'arrivée sous la réserve.
 
+Pour l'écran, sans jugement : `prevoir(mission, etat, carburant_l)` donne le vol prévu avant le départ (`min`, `pose_s`, `autonomie_min`) ; `versTerrain(mission, etat, id)` donne `nm`, `route`, `min` et `autonomie_min` estimés par le pilote.
+
 ## Hypothèses du modèle (à reprendre dans l'aide)
 
 - Départ : 3 min. Circuit et atterrissage : 5 min, 3 min si l'urgence est déclarée. Plein : 20 min. Virage : 3° par seconde.
@@ -97,4 +99,5 @@ La marge est réduite dès 5 minutes avec un seul terrain possible, perdue dès 
 - Dans un nuage, perte de contrôle après 3 min. Dans un orage, après 2 min.
 - On ne se pose pas sous 1 500 m de visibilité ou 500 ft de plafond : l'avion remet les gaz.
 - En campagne, l'issue dépend de la pente, de la nuit, de la visibilité et, en panne, de la hauteur.
+- Le vent vaut 70 % à 500 ft, 100 % à 2 500 ft et 120 % à 6 500 ft : l'altitude change la vitesse sol.
 - Le pilote mesure sa vitesse sol sur 5 min et voit la météo à 5 NM.

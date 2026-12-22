@@ -18,7 +18,11 @@ export const terrain = (mission, id) => mission.monde.terrains.find((t) => t.id 
 // Vecteur vers lequel souffle le vent (« dir » est sa provenance, comme dans un METAR).
 const versVecteur = ({ dir, kt }) => ({ x: -kt * Math.sin(dir * RAD), y: -kt * Math.cos(dir * RAD) });
 
-export function ventA(monde, t) {
+// Plus faible près du sol, plus fort en altitude : 70 % à 500 ft, 100 % à 2 500 ft, 120 % à 6 500 ft.
+const partAltitude = (alt_ft) => (alt_ft < 2500 ? entre(0.7, 1, borner((alt_ft - 500) / 2000, 0, 1)) : entre(1, 1.2, borner((alt_ft - 2500) / 4000, 0, 1)));
+
+// Les vents de la mission sont donnés à 2 500 ft.
+export function ventA(monde, t, alt_ft = 2500) {
   const v = monde.vent;
   const i = v.findIndex((p) => p.t_min > t);
   let w;
@@ -29,6 +33,8 @@ export function ventA(monde, t) {
     const f = (t - v[i - 1].t_min) / (v[i].t_min - v[i - 1].t_min);
     w = { x: entre(a.x, b.x, f), y: entre(a.y, b.y, f) };
   }
+  const f = partAltitude(alt_ft);
+  w = { x: w.x * f, y: w.y * f };
   return { ...w, kt: Math.hypot(w.x, w.y), dir: angle(Math.atan2(-w.x, -w.y) / RAD) };
 }
 

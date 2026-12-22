@@ -1,0 +1,32 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carte</title>
+<style>:root{color-scheme:light dark;--carte-terre:light-dark(#dfe6cf,#1d2b27);--carte-champ:light-dark(#cddab0,#263a2f);--carte-bois:light-dark(#9dbb8c,#16302a);--carte-relief:light-dark(#c9b98a,#6b6a4c);--carte-eau:light-dark(#8fc0d8,#2f5a73);--carte-route:light-dark(#a01278,#f48fd3);--carte-halo:light-dark(#f3f6ea,#14211e);--carte-nuage:light-dark(#f4f7f9,#9aa8b0);--encre:light-dark(#15242b,#edf2f4);--panneau:light-dark(#fff,#1d2529);--carte-piste:light-dark(#15242b,#edf2f4)}
+html,body{margin:0;height:100%}canvas{width:100%;height:100%;display:block}</style><canvas id="carte"></canvas>
+<script type="module">
+// Page de contrôle de la carte : mission du vent, avec des masses de démonstration (?masses).
+import { creerCarte } from '../../src/vol/carte.js';
+import { avancer, rejouer } from '../../src/vol/moteur.js';
+const mission = await (await fetch('../../missions/vent-de-face.json')).json();
+const q = new URLSearchParams(location.search);
+if (q.has('masses')) mission.monde.masses = [
+  { type: 'plafond', x: 84, y: 46, rayon_nm: 14, plafond_ft: 3000 }, { type: 'orage', x: 98, y: 30, rayon_nm: 7 }, { type: 'brouillard', x: 38, y: 50, rayon_nm: 10, visi_m: 5000 }];
+const trajet = [];
+let e = rejouer(mission, [{ s: 0, type: 'partir' }], Number(q.get('s') ?? 2400), (x) => trajet.push(x));
+const carte = creerCarte(document.getElementById('carte'), mission, { auTerrain: (id) => { document.title = id; } });
+carte.placer({ haut: 60, bas: 60 });
+carte.cadrer(q.get('mode') ?? 'route');
+carte.dessiner(e, { trajet, toutVoir: q.has('tout') });
+window.mesurer = async (ms) => { // durée de chaque image, à ×60
+  const durees = [];
+  const fin = performance.now() + ms;
+  while (performance.now() < fin) {
+    await new Promise((ok) => requestAnimationFrame(ok));
+    const t = performance.now();
+    e = avancer(e, mission, 1);
+    carte.dessiner(e, { trajet });
+    durees.push(performance.now() - t);
+  }
+  durees.sort((a, b) => a - b);
+  return { images: durees.length, mediane: durees[durees.length >> 1], p95: durees[Math.floor(durees.length * 0.95)], max: durees.at(-1) };
+};
+document.body.dataset.pret = '';
+</script></html>

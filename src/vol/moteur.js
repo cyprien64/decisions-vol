@@ -56,7 +56,7 @@ function completer(etat, mission) {
   const t = etat.s / 60;
   const p = puissanceDe(mission, etat);
   const meteo = meteoA(mission.monde, etat, t);
-  const vent = ventA(mission.monde, t);
+  const vent = ventA(mission.monde, t, etat.alt_ft);
   const vole = etat.phase === 'vol';
   return {
     ...etat,
@@ -197,7 +197,7 @@ function pas(etat, mission) {
   e.carburant_l = Math.max(0, e.carburant_l - (p.conso_l_h * e.conso_facteur) / 3600);
 
   if (e.phase === 'vol') {
-    const vent = ventA(mission.monde, t);
+    const vent = ventA(mission.monde, t, e.alt_ft);
     let cap = e.cap_voulu;
     if (e.cible) {
       const r = route(e, terrain(mission, e.cible));

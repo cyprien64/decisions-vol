@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { meteoA, solA, tenirRoute, ventA, vitesseSol } from '../src/vol/monde.js';
 import { REGLES, actionsPossibles, agir, avancer, demarrer, estimer, rejouer } from '../src/vol/moteur.js';
-import { accessible, analyser } from '../src/vol/analyse.js';
+import { accessible, analyser, prevoir, versTerrain } from '../src/vol/analyse.js';
 import { metar, taf } from '../src/vol/bulletin.js';
 
 const vent = JSON.parse(readFileSync(new URL('../missions/vent-de-face.json', import.meta.url)));
@@ -12,7 +12,7 @@ const proche = (a, b, tolerance) => assert.ok(Math.abs(a - b) <= tolerance, `${a
 // Petit monde vide : A en (10, 50), B 60 NM à l'est, C au nord de la route.
 const terrain = (id, x, y, plus = {}) => ({ id, nom: id.toUpperCase(), x, y, alt_ft: 0, piste: { long_m: 900 }, services: ['carburant'], ...plus });
 const petite = (monde = {}, plus = {}) => ({
-  format: 1, id: 'test', titre: 'T', theme: 'T', resume: 'T', briefing: 'T', lecons: ['T'], heure: '10:00',
+  format: 1, id: 'test', titre: 'T', theme: 'T', resume: 'T', briefing: 'T', lecons: ['T'], heure: '10:00', altitude_ft: 2500,
   depart: 'a', destination: 'b', avion: { fictif: true, tas_kt: 120, conso_l_h: 30 }, carburant: { defaut_l: 60, max_l: 90, reserve_min: 30 },
   prevision: { texte: 'T', vent: [{ t_min: 0, dir: 0, kt: 0 }], ciel: { plafond_ft: null, visi_m: 10000 } },
   monde: {
@@ -180,4 +180,20 @@ test('METAR et TAF bruts', () => {
     { de_min: 120, a_min: 480, vent: { dir: 0, kt: 5 }, visi_m: 4000, plafond_ft: 1200, temps: 'BR' }] };
   assert.equal(metar(vent, lieu, { t_min: -30, vent: { dir: 280, kt: 25, raf_kt: 36 }, visi_m: 10000, plafond_ft: null }), 'METAR LESORMES 150930Z 28025G36KT CAVOK=');
   assert.equal(taf(vent, lieu), 'TAF LESORMES 151000Z 1510/1518 27010KT CAVOK FM151200 36005KT 4000 BR BKN012=');
+});
+
+test('prévision au départ et estimation vers un terrain', () => {
+  const p = prevoir(vent, demarrer(vent), 62);
+  proche(p.min, 3 + (110 / 90) * 60 + 5, 0.5); // 110 NM à 90 kt, roulage et circuit
+  proche(p.autonomie_min, 124 - 3 - 73.3 - 3.75, 1);
+  const e = rejouer(vent, [partir], 3000);
+  const v = versTerrain(vent, e, 'roquefeuille');
+  const pose = rejouer(vent, [partir, { s: 3000, type: 'aller', terrain: 'roquefeuille' }], 50000);
+  proche(v.autonomie_min, pose.autonomie_min, 2);
+});
+
+test('descendre affaiblit le vent de face', () => {
+  const vol = (alt_ft) => rejouer(vent, [partir, { s: 600, type: 'altitude', alt_ft }], 3600).vsol_kt;
+  assert.ok(vol(1500) > vol(2500) + 3);
+  assert.ok(vol(6500) < vol(2500) - 3);
 });

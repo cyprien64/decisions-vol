@@ -21,3 +21,11 @@ jobs:
           npx playwright install --with-deps chromium webkit > /dev/null
           node outils/publier.js
           node tests/navigateur.mjs chromium webkit
+          node tests/captures.mjs captures webkit
+      - name: Images des écrans dans Safari / WebKit
+        if: always() && hashFiles('captures/*.png') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: captures-safari
+          path: captures/
+          retention-days: 14

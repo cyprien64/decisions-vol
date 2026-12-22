@@ -14,10 +14,10 @@ export const reserveDe = (mission) => mission.carburant.reserve_min ?? 30;
 function croyance(mission, etat, lieu) {
   const mesure_min = etat.mesures.length ? (etat.s - etat.mesures[0].s) / 60 : 0;
   const plan = prevue(mission).monde;
-  const vent = mesure_min >= 2 ? ventA(mission.monde, etat.t - mesure_min / 2) : null;
+  const vent = mesure_min >= 2 ? ventA(mission.monde, etat.t - mesure_min / 2, etat.alt_ft) : null;
   const recue = etat.observations[lieu.id] ?? derniereObservation(lieu, 0);
   return {
-    vent: (t) => vent ?? ventA(plan, t),
+    vent: (t) => vent ?? ventA(plan, t, etat.alt_ft),
     meteo(p, t) {
       if (distance(p, etat) < PROCHE_NM) return etat.meteo;
       const m = meteoA(plan, p, t);
@@ -27,13 +27,38 @@ function croyance(mission, etat, lieu) {
   };
 }
 
+// Distance, temps et autonomie restante vers un terrain, estimés par le pilote. Sans jugement : pour l'écran.
+// min et autonomie_min valent null si le vent est trop fort pour avancer. Le circuit est compris.
+export function versTerrain(mission, etat, id) {
+  const lieu = terrain(mission, id);
+  const avion = avionDe(mission);
+  const p = puissanceDe(mission, etat);
+  const nm = distance(etat, lieu);
+  const v = tenirRoute(route(etat, lieu), p.vp_kt, croyance(mission, etat, lieu).vent(etat.t));
+  const base = { terrain: id, nm, route: Math.round(route(etat, lieu)) };
+  if (!v) return { ...base, min: null, autonomie_min: null };
+  const vol_min = (nm / v.vsol_kt) * 60;
+  const conso = ((p.conso_l_h * vol_min + avion.puissances[0].conso_l_h * REGLES.circuit_min) / 60) * etat.conso_facteur;
+  return { ...base, min: vol_min + REGLES.circuit_min, autonomie_min: ((etat.carburant_l - conso) / (avion.conso_l_h * etat.conso_facteur)) * 60 };
+}
+
+// Le vol prévu avant le départ, avec la prévision : durée, heure de pose et autonomie à l'arrivée.
+export function prevoir(mission, etat, carburant_l = etat.carburant_l) {
+  const croisiere_ft = mission.altitude_ft ?? 2500;
+  const roulage_l = (avionDe(mission).conso_l_h * REGLES.depart_min) / 60;
+  const v = versTerrain(mission, { ...etat, mesures: [], alt_ft: croisiere_ft, puissance: 'croisiere', carburant_l: carburant_l - roulage_l }, mission.destination);
+  if (v.min === null) return { ...v, pose_s: null };
+  const min = v.min + REGLES.depart_min;
+  return { ...v, min, pose_s: Math.round(etat.s + min * 60) };
+}
+
 // En partant maintenant tout droit vers ce terrain, s'y pose-t-on avec la réserve, sans nuage, relief ni nuit ?
 // su = true : avec ce que le pilote pouvait savoir ; sinon avec le temps réel.
 export function accessible(mission, etat, id, { su = false, fermetures = {} } = {}) {
   const lieu = terrain(mission, id);
   const avion = avionDe(mission);
   const p = puissanceDe(mission, etat);
-  const vrai = { vent: (t) => ventA(mission.monde, t), meteo: (q, t) => meteoA(mission.monde, q, t) };
+  const vrai = { vent: (t) => ventA(mission.monde, t, etat.alt_ft), meteo: (q, t) => meteoA(mission.monde, q, t) };
   const sait = su ? croyance(mission, etat, lieu) : vrai;
   const non = (motif) => ({ ok: false, motif });
   if (lieu.piste.long_m < avion.piste_min_m) return non('piste');
