@@ -28,7 +28,7 @@ if (existsSync(new URL('scenarios/index.json', RACINE))) {
 function modules(f, vus = new Set()) {
   if (vus.has(f)) return vus;
   vus.add(f);
-  for (const [, suite] of lire(f).matchAll(/from '(\.[^']+)'/g)) modules(new URL(suite, new URL(f, 'http://x/')).pathname.slice(1), vus);
+  for (const [, suite] of String(lire(f)).matchAll(/from '(\.[^']+)'/g)) modules(new URL(suite, new URL(f, 'http://x/')).pathname.slice(1), vus);
   return vus;
 }
 for (const [page, style, entree] of [['index.html', 'v2.css', 'src/vol/app.js'], ['decisions.html', 'style.css', 'src/app.js']]) {
