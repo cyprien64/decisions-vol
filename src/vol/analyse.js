@@ -2,7 +2,7 @@
 import {
   derniereObservation, distance, masseA, meteoA, obscurite, prevue, route, solA, tenirRoute, terrain, travers, ventA, ventSol,
 } from './monde.js';
-import { notamActif } from './notam.js';
+import { EFFETS, actif, notamActif } from './notam.js';
 import { REGLES, avionDe, enVol, puissanceDe, rejouer } from './moteur.js';
 
 const PAS_MIN = 0.5;
@@ -148,9 +148,11 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
     if (n < 0) return { s: null, motif: options[0]?.[cle][id].motif ?? null, encore: false };
     return { s: options[n].s, motif: options[n + 1]?.[cle][id].motif ?? null, encore: n === options.length - 1 };
   };
-  // NOTAM qui fermait ce terrain à une minute du vol : le dossier le disait avant le départ.
-  const ferme = (id) => etats.map((e) => notamActif(mission, id, 'ferme', e.t)).find(Boolean)?.id ?? null;
-  const terrains = mission.monde.terrains.map((t) => ({ id: t.id, nom: t.nom, reel: derniere(t.id, 'reel'), su: derniere(t.id, 'su'), notam: ferme(t.id) }));
+  // NOTAM en vigueur pendant le vol qui changeaient ce terrain : le dossier le disait avant le départ. Le balisage ne compte que de nuit.
+  const annonces = (id) => (mission.notams ?? []).filter((n) => n.lieu === id && EFFETS[n.code_q] && etats.some((e) => actif(mission, n, e.t) && (EFFETS[n.code_q] !== 'sans_balisage' || e.nuit >= 1)))
+    .map((n) => ({ id: n.id, effet: EFFETS[n.code_q] }));
+  const terrains = mission.monde.terrains.map((t) => ({ id: t.id, nom: t.nom, reel: derniere(t.id, 'reel'), su: derniere(t.id, 'su'), notams: annonces(t.id) }))
+    .map((t) => ({ ...t, notam: t.notams.find((n) => n.effet === 'ferme')?.id ?? null }));
 
   const sans = options.filter((o) => possibles(o).length === 0).length;
   const seule = options.filter((o) => possibles(o).length === 1).length;

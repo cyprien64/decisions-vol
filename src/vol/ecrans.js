@@ -208,7 +208,6 @@ function courbe(points, champ, { nom, format, reference }) {
 }
 const sources = (s) => `<details><summary>Ce que disent les textes officiels</summary><ul>${Object.values(s).map((x) => `<li><a href="${html(x.url)}" target="_blank" rel="noopener">${html(x.titre)}</a></li>`).join('')}</ul></details>`;
 
-// b : analyser() ; hA(s) : heure "HH:MM" ; nomDe(id) ; reserve_min : réserve de la mission ; siParti : fin du vol sans intervenir, si le pilote a renoncé
 // Ce que le pilote avait décidé avant de partir, face à ce qui s'est passé. Des faits, pas de note.
 // journal : les actions du pilote ; un vol enregistré avant la version 2.1 n'a pas de notes, donc pas de bloc
 // b.terrains[].notams : [{ id, effet }], actifs pendant le vol ; à défaut, notam : celui qui fermait la piste
@@ -226,6 +225,7 @@ export function preparation({ mission, b, nomDe, journal = [] }) {
     ...cites.map((n) => `Le NOTAM ${html(n.id)} ${EFFETS[n.effet](html(n.nom))}. ${notes.includes(n.id) ? 'Il était dans tes notes.' : 'Il n’était pas dans tes notes.'}`),
   ].map((l) => `<li>${l}</li>`).join('')}</ul></section>`;
 }
+// b : analyser() ; hA(s) : heure "HH:MM" ; nomDe(id) ; reserve_min : réserve de la mission ; siParti : fin du vol sans intervenir, si le pilote a renoncé
 export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel, journal }) {
   const code = codeFin(b.fin, b.points.length > 1);
   const [t, texte] = FINS[code](nomDe(b.fin.terrain), b.fin.issue);
