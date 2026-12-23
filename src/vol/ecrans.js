@@ -173,7 +173,6 @@ export const feuillePlus = ({ possibles, puissance, cap, rechauffage }) => feuil
 export const feuillePuissance = ({ puissances, actuelle }) => feuille('Puissance', puissances.map((p) => ligne(`data-puissance="${p.id}"`, p.nom, `${p.vp_kt}${NBSP}kt dans l’air, ${String(p.conso_l_h).replace('.', ',')}${NBSP}l/h`, '', p.id === actuelle)).join(''));
 export const degres = (c) => `${String(Math.round(c) % 360 || 360).padStart(3, '0')}°`;
 export const feuilleCap = (cap) => { const c = Math.round(cap / 10) * 10 || 360; return feuille('Prendre un cap', `<p class="gros" id="cap-valeur">${degres(c)}</p><input type="range" id="cap" min="10" max="360" step="10" value="${c}" aria-label="Cap en degrés"><button class="principal" data-do="cap-ok">Prendre ce cap</button>`); };
-export const feuilleObserver = (lieux) => feuille('Observation', lieux.map((l) => ligne(`data-observer="${l.id}"`, l.nom, `à ${Math.round(l.nm)}${NBSP}NM`)).join(''));
 export const feuilleCampagne = () => feuille('Te poser en campagne ?', '<p>Le vol se terminera ici, dans le champ que tu choisis.</p><button class="principal" data-do="campagne">Oui, me poser</button>');
 
 // ---------- Débriefer ----------

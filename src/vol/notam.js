@@ -26,5 +26,5 @@ function dansCreneau(creneaux, d) {
 export const actif = (mission, n, t) => t >= n.de_min && (n.a_min === null || t < n.a_min) && (!n.creneaux || dansCreneau(n.creneaux, dateDe(mission, t)));
 
 // Codes qui changent le vol. Les autres se lisent seulement.
-const EFFETS = { QMRLC: 'ferme', QFALC: 'ferme', QFUAU: 'sans_carburant', QLEAS: 'sans_balisage' };
+export const EFFETS = { QMRLC: 'ferme', QFALC: 'ferme', QFUAU: 'sans_carburant', QLEAS: 'sans_balisage' };
 export const notamActif = (mission, id, effet, t) => (mission.notams ?? []).find((n) => n.lieu === id && EFFETS[n.code_q] === effet && actif(mission, n, t)) ?? null;

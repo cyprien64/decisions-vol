@@ -60,3 +60,11 @@ test('créneau terminé : la piste rouvre ; carburant et balisage suivent leur N
   const plein = (min) => { let e = demarrer(sec); if (min) e = agir(e, sec, { type: 'patienter', minutes: min }); return agir(e, sec, { type: 'ravitailler' }).messages.at(-1).type; };
   assert.deepEqual([plein(0), plein(90)], ['action', 'refus']);
 });
+
+test('analyse : NOTAM de carburant et de balisage, le balisage seulement de nuit', () => {
+  const partir = { s: 0, type: 'partir', carburant_l: 75 };
+  const jour = avec('vent-de-face', { code_q: 'QFUAU', lieu: 'roquefeuille' }, { code_q: 'QLEAS', lieu: 'roquefeuille' });
+  const nuit = { ...jour, monde: { ...jour.monde, coucher_min: 0, nuit_min: 10 } };
+  const effets = (m) => analyser(m, [partir], 1800).terrains.find((t) => t.id === 'roquefeuille').notams.map((n) => n.effet);
+  assert.deepEqual([effets(jour), effets(nuit)], [['sans_carburant'], ['sans_carburant', 'sans_balisage']]);
+});

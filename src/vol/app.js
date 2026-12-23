@@ -2,8 +2,8 @@
 import * as ecrans from './ecrans.js';
 import { creerCarte, preparerFond } from './carte.js';
 import { ciel } from '../ciel.js';
-import { REGLES, actionsPossibles, agir, avancer, avionDe, demarrer, enVol, estimer, heureA, puissanceDe, rejouer } from './moteur.js';
-import { distance, solA, terrain } from './monde.js';
+import { REGLES, actionsPossibles, agir, avancer, avionDe, demarrer, enVol, estimer, heureA, pointProche, puissanceDe, rejouer, sensDe } from './moteur.js';
+import { borner, derniereObservation, distance, solA, terrain } from './monde.js';
 import { effacer, ecrire, fusionner, lire, ranger } from './carnet.js';
 import { facteursDe, idLibre, lireLibre, progression, proposes } from './progression.js';
 import { lire as lireHistoires } from '../stockage.js';
@@ -34,6 +34,8 @@ let reste_s = 0;
 let chiffres_ms = 0;
 let garde_ms = 0;
 let minuteur = 0;
+let vise = false; // le prochain appui sur la carte choisit un point
+let etape = ''; // arrivée : '', 'piste' ou 'finale', déjà montrée
 
 // L'aperçu en un seul fichier (outils/apercu.js) fournit les données ici ; le site les télécharge.
 const charges = new Map();
@@ -58,6 +60,8 @@ async function chargerMission(id) {
 let P = null; // preparation.js
 let D = null; // dossier.js
 let A = null; // analyse.js, chargé avec le vol ou le débriefing
+let G = null; // gestes.js
+let R = null; // radio.js
 let habille = null;
 const charger = async () => { [P, D] = await Promise.all([import('./preparation.js'), import('./dossier.js')]); };
 // Attend la feuille de style du dossier, sinon ses dessins s'afficheraient bruts. Sans elle (hors ligne), le texte reste lisible.
@@ -136,14 +140,16 @@ const RENDU = {
       poser(carnet.vol, refaire(carnet.vol));
       if (e.phase === 'fini') return finir();
     }
-    A ??= await import('./analyse.js');
+    await Promise.all([charger(), habiller(), (async () => { [A, G, R] = await Promise.all([import('./analyse.js'), import('./gestes.js'), import('./radio.js')]); })()]);
+    [vise, etape] = [false, ''];
     appli.innerHTML = ecrans.vol({ terrains: mission.monde.terrains, premier: !carnet.debriefings.length });
-    carte = creerCarte($('#carte-vol'), mission, { via: viaDe(e.journal), boutons: [...appli.querySelectorAll('.terrain')], auGeste: () => { $('[data-do=cadrer]').textContent = 'Suivre l’avion'; } });
+    carte = creerCarte($('#carte-vol'), mission, { via: viaDe(e.journal), auToucher: (p) => { if (vise) versPoint(p); }, boutons: [...appli.querySelectorAll('.terrain')], auGeste: () => { $('[data-do=cadrer]').textContent = 'Suivre l’avion'; } });
     placerCarte();
     carte.cadrer('suivi');
     actions();
     temps(0);
     messages();
+    arriver();
     return undefined;
   },
   async debriefing(n) {
@@ -264,9 +270,12 @@ function chiffrer() {
   Object.assign($('#chiffres').dataset, cielDe(e.t, { plafond_ft: est.plafond_ft?.min ?? null, visi_m: est.visi_m.min }));
   const depart_s = e.journal.findLast((a) => a.type === 'partir')?.s ?? 0;
   const proche = actionsPossibles(e, mission).includes('se_poser') && e.s - depart_s > 600 && mission.monde.terrains.find((t) => distance(e, t) <= REGLES.verticale_nm);
+  const repere = !proche && pointProche(e, mission);
   const b = $('.se-poser');
-  b.hidden = !proche;
-  if (proche) b.textContent = `Se poser à ${proche.nom}`;
+  b.hidden = !proche && !repere;
+  b.classList.toggle('pointer', Boolean(repere));
+  b.dataset.do = repere ? 'pointer' : 'se_poser';
+  if (!b.hidden) b.innerHTML = repere ? G.boutonPointer(repere.nom) : `Se poser à ${proche.nom}`;
 }
 function resumer() {
   $('#resume').textContent = ecrans.resumeVol({
@@ -279,7 +288,7 @@ function temps(v) {
   if (ecran !== 'vol' || !e) return;
   if (!enVol(e)) v = 0; // au sol, le temps avance par les actions
   vitesse = v;
-  if (v) voulue = v;
+  if (v) { voulue = v; $('#arrivee').hidden = true; if (vise) { vise = false; messages(); } }
   for (const b of appli.querySelectorAll('[data-temps]')) b.setAttribute('aria-pressed', Number(b.dataset.temps) === v);
   if (v) { horloge = performance.now(); reste_s = 0; image = requestAnimationFrame(boucle); return; }
   if (!$('#chiffres')) return;
@@ -299,7 +308,8 @@ function boucle(ms) {
     if (Math.floor(e.t) !== minute) trajet.push({ x: e.x, y: e.y });
   }
   if (e.phase === 'fini') { finir(); return; }
-  if (attente().length) { actions(); temps(0); messages(); return; }
+  if (attente().length) { actions(); temps(0); messages(); arriver(); return; }
+  if (arriver()) return;
   dessiner();
   if (ms - chiffres_ms > 250) { chiffrer(); chiffres_ms = ms; }
   if (ms - garde_ms > 5000) { garder(); garde_ms = ms; }
@@ -323,7 +333,7 @@ function messages() {
   z.hidden = !m;
   if (!m) return;
   $('#reponse').hidden = true;
-  z.innerHTML = ecrans.message(m);
+  z.innerHTML = m.code.startsWith('radio:') ? G.echange(R.echange(mission, e, m)) : ecrans.message(m);
 }
 function lu(reprendre = true) { // passe au message suivant
   const [m] = attente();
@@ -339,10 +349,29 @@ function repondre(texte, annulable = false) {
   minuteur = setTimeout(() => { z.hidden = true; }, 6000);
 }
 function actions() {
-  $('#actions').innerHTML = e.phase === 'sol' ? ecrans.actionsEscale({ plein: actionsPossibles(e, mission).includes('ravitailler') && e.carburant_l < mission.carburant.max_l - 1 }) : ecrans.actionsVol();
+  $('#actions').innerHTML = e.phase === 'sol' ? ecrans.actionsEscale({ plein: actionsPossibles(e, mission).includes('ravitailler') && e.carburant_l < mission.carburant.max_l - 1 }) : ecrans.actionsVol({ radio: true });
   $('#temps').hidden = e.phase === 'sol';
 }
+// Arrivée : le temps s'arrête pour choisir la piste, puis en finale. Rend vrai s'il vient de s'arrêter.
+function arriver() {
+  const voulu = e.phase !== 'approche' ? '' : !e.qfu ? 'piste' : e.reste_s <= 60 ? 'finale' : 'vent_arriere';
+  if (voulu === etape) return false;
+  etape = voulu;
+  const z = $('#arrivee');
+  const lieu = terrain(mission, e.cible);
+  z.hidden = !['piste', 'finale'].includes(etape) || sensDe(lieu).length < 2;
+  if (z.hidden) return false;
+  const o = recue(e.cible);
+  temps(0);
+  z.hidden = false;
+  z.innerHTML = G.arrivee({ nom: lieu.nom, qfus: sensDe(lieu), vent: o && { ...o.vent, hhmm: hA(o.t_min * 60) }, choisie: e.qfu });
+  repondre(etape === 'piste' ? R.annonces.circuit(mission, e) : R.annonces.finale(e.qfu));
+  return true;
+}
+const recue = (id) => e.observations[id] ?? derniereObservation(terrain(mission, id), 0); // la dernière que le pilote a eue
+const versPoint = (p) => { const [x, y] = [[p.x, mission.monde.largeur_nm], [p.y, mission.monde.hauteur_nm]].map(([v, max]) => Math.round(borner(v, 0, max) * 10) / 10); ordre({ type: 'aller', x, y }); }; // hors de la carte : son bord
 function ordre(action) {
+  vise = false;
   if (feuille.open) feuille.close();
   while (attente().length) lu(false); // agir, c'est avoir lu
   avant = { e, lus, trajet: [...trajet] };
@@ -351,10 +380,12 @@ function ordre(action) {
   if (e.phase === 'fini') { finir(); return; }
   const [dernier] = e.messages.slice(n);
   actions();
-  if (attente().length) { temps(0); messages(); return; }
+  messages();
+  if (attente().length) { temps(0); return; }
   lus = e.messages.length;
   temps(dernier?.type === 'refus' ? 0 : voulue);
   if (dernier) repondre(dernier.texte, dernier.type === 'action' && action.type !== 'urgence');
+  arriver();
   garder();
 }
 const lignes = () => mission.monde.terrains.filter((t) => t.id !== e.au_sol).map(ligneDe).sort((a, b) => a.nm - b.nm);
@@ -367,13 +398,38 @@ function ouvrir(contenu) { // le temps s'arrête pendant qu'on lit
 }
 const versAction = () => (e.phase === 'sol' ? 'repartir' : 'vers');
 const FAIRE = {
+  radio() {
+    const proches = lignes();
+    ouvrir(G.feuilleRadio({ terrains: [...new Set([e.cible ?? proches[0].id, proches[0].id])].map((id) => ({ id, nom: nomDe(id) })) }));
+  },
+  difficulte: () => ouvrir(G.feuilleAppel({ objet: 'difficulte', cible: nomDe(e.cible) })),
+  urgence: () => ouvrir(G.feuilleAppel({ objet: 'urgence', cible: nomDe(e.cible) })),
+  pointer() {
+    const p = pointProche(e, mission);
+    if (!p) return;
+    const texte = G.pointage({ nom: p.nom, hhmm: hA(e.s), prevue: hA(P.prevueA(mission, P.choixDuVol(mission, e.journal), p)) });
+    ordre({ type: 'pointer' });
+    repondre(texte, true);
+  },
+  verifications: () => ouvrir(G.feuilleVerifier({ ...e, ...estimation() })),
+  continuer: () => temps(voulue),
+  remise_de_gaz() { ordre({ type: 'remise_de_gaz' }); repondre(R.annonces.remise_de_gaz(), true); },
+  point() {
+    temps(0);
+    feuille.close();
+    vise = true;
+    $('#message').innerHTML = G.invitePoint();
+    $('#message').hidden = false;
+  },
+  'point-annuler'() { vise = false; messages(); },
   partir: () => commencer(P.actionPartir(mission, prep)),
   renoncer: () => (ecran === 'vol' ? ordre({ type: 'renoncer' }) : commencer({ type: 'renoncer' })),
   retarder() { regler('retard', (prep.retard + 30) % 150); boutonRetard(); },
-  async notes() {
-    await Promise.all([charger(), habiller()]);
+  notes() {
     const c = P.choixDuVol(mission, e.journal);
-    ouvrir(D.feuilleNotes({ navigation: P.naviguer(mission, c), notams: P.notams(mission, c).filter((n) => n.retenu) }));
+    const navigation = P.naviguer(mission, c);
+    const note = e.pointages.find((p) => p.id === c.via);
+    ouvrir(D.feuilleNotes({ navigation: { ...navigation, reelles: navigation.branches.map((_, i) => (c.via && !i && note ? hA(note.s) : null)) }, notams: P.notams(mission, c).filter((n) => n.retenu) }));
   },
   lu: () => lu(),
   annuler() {
@@ -381,7 +437,9 @@ const FAIRE = {
     actions();
     temps(0);
     messages();
-    repondre('Action annulée. Le temps est en pause.');
+    $('#arrivee').hidden = true;
+    etape = '';
+    if (!arriver()) repondre('Action annulée. Le temps est en pause.');
   },
   cadrer(b) {
     const suivre = carte.mode() !== 'suivi';
@@ -389,7 +447,7 @@ const FAIRE = {
     b.textContent = suivre ? 'Toute la route' : 'Suivre l’avion';
   },
   fermer: () => feuille.close(),
-  aller: () => ouvrir(ecrans.feuilleAller(lignes(), versAction())),
+  aller: () => ouvrir(ecrans.feuilleAller(lignes().map((l) => { const o = recue(l.id); return { ...l, plus: G.detailRoute({ cap: l.cap, obs: o && { ...o, hhmm: hA(o.t_min * 60) } }) }; }), versAction(), { point: e.phase !== 'sol' })),
   repartir: () => ouvrir(ecrans.feuilleAller(lignes(), 'repartir')),
   altitude() {
     const sol = solA(mission.monde, e);
@@ -397,7 +455,6 @@ const FAIRE = {
     ouvrir(ecrans.feuilleAltitude({ choix, actuelle: e.alt_cible_ft }));
   },
   plus: () => ouvrir(ecrans.feuillePlus({ possibles: actionsPossibles(e, mission), puissance: puissanceDe(mission, e).nom, cap: e.cap, rechauffage: e.rechauffage })),
-  observer: () => ouvrir(ecrans.feuilleObserver(lignes())),
   puissance: () => ouvrir(ecrans.feuillePuissance({ puissances: avionDe(mission).puissances, actuelle: e.puissance })),
   cap: () => ouvrir(ecrans.feuilleCap(e.cap)),
   'cap-ok': () => ordre({ type: 'cap', cap: Number($('#cap').value) }),
@@ -455,13 +512,16 @@ document.addEventListener('click', (ev) => {
     regler('notes', retenu ? [...prep.notes, d.notam] : prep.notes.filter((n) => n !== d.notam));
     b.outerHTML = D.boutonNote(d.notam, retenu);
     $(`[data-notam="${d.notam}"]`).focus();
-  } else if (d.terrain) {
+  } else if (d.terrain && vise) versPoint(terrain(mission, d.terrain));
+  else if (d.terrain) {
     const l = ligneDe(terrain(mission, d.terrain));
     const possibles = actionsPossibles(e, mission);
-    ouvrir(ecrans.feuilleTerrain(l, { action: l.id !== e.au_sol && (possibles.includes('aller') || possibles.includes('partir')) && versAction(), radio: possibles.includes('observer') }));
+    ouvrir(ecrans.feuilleTerrain(l, { action: l.id !== e.au_sol && (possibles.includes('aller') || possibles.includes('partir')) && versAction(), radio: true }));
   } else if (d.vers) ordre({ type: 'aller', terrain: d.vers });
   else if (d.repartir) ordre({ type: 'partir', vers: d.repartir });
-  else if (d.observer) ordre({ type: 'observer', terrain: d.observer });
+  else if (d.observer) ordre({ type: 'radio', a: d.observer, objet: 'observation' });
+  else if (d.radio) ordre({ type: 'radio', a: d.radio, objet: d.objet, ...(d.nature && { nature: d.nature, intentions: $('[name=intentions]:checked').value }) });
+  else if (d.piste) { ordre({ type: 'piste', qfu: d.piste }); repondre(R.annonces.vent_arriere(d.piste), true); }
   else if (d.alt) ordre({ type: 'altitude', alt_ft: Number(d.alt) });
   else if (d.puissance) ordre({ type: 'puissance', puissance: d.puissance });
   else if (FAIRE[d.do]) FAIRE[d.do](b);

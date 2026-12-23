@@ -84,7 +84,7 @@ h2.code{display:inline-block}
 .echange{display:grid;gap:8px}
 .message:has(.echange){grid-template-columns:1fr;max-height:calc(100dvh - 130px);overflow:auto}
 .echange+button{position:sticky;bottom:0}
-@media(max-height:600px){.vol:has(#message:not([hidden]) .echange) .vues{visibility:hidden}}
+@media(max-height:600px){.vol:has(#message:not([hidden]) .echange,#arrivee:not([hidden])) .vues{display:none}}
 .arrivee{padding:12px 14px;display:grid;gap:10px;line-height:1.35}
 .arrivee[hidden]{display:none}
 .arrivee .rang{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}

@@ -1,6 +1,6 @@
 // Le dossier de vol et les choix du départ. Chargé avec l'écran Préparer. Le pilote n'y voit que la prévision et les derniers bulletins.
 // Formes attendues par dossier.js : tests/exemple-dossier.js.
-import { distance, prevue, route, tenirRoute, terrain, ventA } from './monde.js';
+import { borner, distance, prevue, route, tenirRoute, terrain, ventA } from './monde.js';
 import { REGLES, altitudeDe, avionDe, chargeDe, heureA } from './moteur.js';
 import { bulletins, codeDe } from './bulletin.js';
 import { decoder } from './decoder.js';
@@ -68,6 +68,24 @@ function altitudes(mission) {
 export function prevoir(mission, c) {
   const { total } = naviguer(mission, c);
   return total.min === null || total.reste_l < 0 ? { min: null, autonomie_min: null } : { min: total.min + REGLES.depart_min + REGLES.circuit_min, autonomie_min: total.reste_min };
+}
+
+// Heure prévue à un point de repère, en secondes : là où la route prévue passe au plus près.
+export function prevueA(mission, c, point) {
+  const { branches } = naviguer(mission, c);
+  let ici = terrain(mission, mission.depart);
+  let t = c.retard + REGLES.depart_min;
+  let mieux = { ecart: Infinity, t };
+  for (const [i, b] of branches.entries()) {
+    const vers = i < branches.length - 1 ? mission.points.find((p) => p.id === c.via) : terrain(mission, mission.destination);
+    const [dx, dy] = [vers.x - ici.x, vers.y - ici.y];
+    const f = borner(((point.x - ici.x) * dx + (point.y - ici.y) * dy) / (dx * dx + dy * dy), 0, 1);
+    const ecart = distance(point, { x: ici.x + f * dx, y: ici.y + f * dy });
+    if (ecart < mieux.ecart) mieux = { ecart, t: t + f * b.min };
+    t += b.min;
+    ici = vers;
+  }
+  return Math.round(mieux.t * 60);
 }
 
 export function masse(mission, c) {

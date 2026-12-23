@@ -31,6 +31,8 @@ export const REGLES = { // hypothèses du modèle, à afficher dans l'aide
   givre_min: 12, // en conditions givrantes sans réchauffage : le moteur s'arrête
   degivre_min: 3,
   rechauffage_conso: 1.1,
+  pointage_nm: 3, // on peut noter l'heure à un point de repère
+  arriere_kt: 6, // vent arrière qui allonge l'atterrissage de 20 % : 10 % d'une vitesse d'approche de 60 kt
   pente_max_ft_nm: 250, // au-delà, se poser en campagne finit mal
 };
 
@@ -114,7 +116,7 @@ export function demarrer(mission) {
     s: 0, x: d.x, y: d.y, cap: route(d, terrain(mission, mission.destination)), alt_ft: d.alt_ft, alt_cible_ft: d.alt_ft,
     carburant_l: mission.carburant.defaut_l, puissance: 'croisiere', conso_facteur: 1,
     phase: 'sol', au_sol: d.id, reste_s: 0, cible: null, cap_voulu: null,
-    point: null, a_bord: null, fermes: [], pannes: [], annonces: [], urgence: false, nuage_s: 0, orage_s: 0,
+    point: null, a_bord: null, qfu: null, pointages: [], fermes: [], pannes: [], annonces: [], urgence: false, nuage_s: 0, orage_s: 0,
     parcouru_nm: 0, mesures: [], givre: 0, rechauffage: false,
     faits: [], observations: {}, messages: [], journal: [], fin: null,
   }, mission), mission);
@@ -193,9 +195,19 @@ export function empechement(etat, mission, id) {
   return null;
 }
 
+export const sensDe = (lieu) => (lieu.piste.qfu ? lieu.piste.qfu.split('/') : []);
+// Vent arrière (positif) sur un sens de piste.
+export const arriere = (qfu, vent) => -vent.kt * Math.cos(((vent.dir - Number.parseInt(qfu, 10) * 10) * Math.PI) / 180);
+// Le sens le plus face au vent ; par vent presque nul, le premier.
+export function pisteFace(lieu, vent) {
+  const sens = sensDe(lieu);
+  return vent.kt < 3 ? sens[0] : [...sens].sort((a, b) => arriere(a, vent) - arriere(b, vent))[0];
+}
+const longueurUtile = (e, mission, lieu) => avionDe(mission).piste_min_m * (e.qfu ? 1 + (0.2 * Math.max(0, arriere(e.qfu, ventSol(mission, lieu, e.s / 60)))) / REGLES.arriere_kt : 1);
+
 // À la verticale du terrain visé, l'avion s'intègre et se pose seul.
 const integrer = (e, lieu) => dire({
-  ...e, phase: 'approche', point: null, cible: lieu.id, mesures: [], reste_s: (e.urgence ? REGLES.circuit_urgence_min : REGLES.circuit_min) * 60,
+  ...e, phase: 'approche', point: null, qfu: null, cible: lieu.id, mesures: [], reste_s: (e.urgence ? REGLES.circuit_urgence_min : REGLES.circuit_min) * 60,
 }, 'info', 'integration', `Tu t'intègres pour te poser à ${lieu.nom}.`, { terrain: lieu.id });
 
 function toucher(etat, mission) {
@@ -211,7 +223,7 @@ function toucher(etat, mission) {
     return dire({ ...etat, phase: 'attente', reste_s: 0, observations: { ...etat.observations, [id]: vu } }, 'alerte', `remise_de_gaz:${obstacle}`,
       { ferme: `La piste est ${etat.fermes.includes(id) ? 'occupée' : 'fermée'}. Tu remets les gaz.`, meteo: 'Tu ne vois pas assez la piste. Tu remets les gaz.', nuit: 'Il fait nuit et la piste n\'est pas éclairée. Tu remets les gaz.', vent: 'Le vent de travers est trop fort pour cet avion. Tu remets les gaz.' }[obstacle], { pause: true, terrain: id });
   }
-  if (lieu.piste.long_m < avionDe(mission).piste_min_m) return finir(base, 'sortie_de_piste', 'mauvaise', { terrain: id });
+  if (lieu.piste.long_m < longueurUtile(etat, mission, lieu)) return finir(base, 'sortie_de_piste', 'mauvaise', { terrain: id });
   if (id === mission.destination) return finir(base, 'arrivee', 'bonne', { terrain: id });
   return dire({ ...base, phase: 'sol', au_sol: id, cible: null, reste_s: 0, urgence: false, nuage_s: 0, orage_s: 0, givre: 0, rechauffage: false },
     'info', 'pose', `Tu es posé à ${lieu.nom}.`, { pause: true, terrain: id });
@@ -234,7 +246,7 @@ function pas(etat, mission) {
   if (e.phase === 'vol') {
     const vent = ventA(mission.monde, t, e.alt_ft);
     let cap = e.cap_voulu;
-    if (e.cible) {
+    if (e.point || e.cible) {
       const r = route(e, e.point ?? terrain(mission, e.cible));
       cap = tenirRoute(r, p.vp_kt, vent)?.cap ?? r;
     }
@@ -264,7 +276,7 @@ const SEUILS = [ // un message à l'entrée, puis plus rien tant que la situatio
   ['couche', (e) => e.meteo.couche, 'info', 'Une couche blanche cache le sol sous toi.'],
   ['givre', (e) => e.givre >= 0.35, 'alerte', 'Le régime du moteur baisse sans que tu touches aux gaz.'],
   ['nuit', (e) => e.nuit >= 1, 'alerte', 'Il fait nuit.'],
-  ['bord', (e, m) => !e.cible && bord(e, m) < REGLES.bord_nm, 'alerte', 'Tu approches du bord de la carte.'],
+  ['bord', (e, m) => !e.cible && !e.point && bord(e, m) < REGLES.bord_nm, 'alerte', 'Tu approches du bord de la carte.'],
 ];
 
 function consequences(etat, mission) {
@@ -286,7 +298,11 @@ function consequences(etat, mission) {
     e = { ...e, faits: actif ? [...e.faits, `seuil:${code}`] : e.faits.filter((f) => f !== `seuil:${code}`) };
     if (actif) e = dire(e, type, code, texte, { pause: true });
   }
-  if (e.phase === 'vol' && e.point && distance(e, e.point) < 0.1) e = dire({ ...e, point: null }, 'info', 'point', `Tu passes ${e.point.nom}. Tu continues vers ${terrain(mission, e.cible).nom}.`);
+  if (e.phase === 'vol' && e.point && distance(e, e.point) < 0.1) {
+    const passe = e.point.nom ? `Tu passes ${e.point.nom}.` : 'Tu es au point choisi.';
+    e = e.cible ? dire({ ...e, point: null }, 'info', 'point', `${passe} Tu continues vers ${terrain(mission, e.cible).nom}.`)
+      : dire({ ...e, point: null, phase: 'attente', cap_voulu: e.cap }, 'info', 'point', `${passe} Tu tournes sur place.`, { pause: true });
+  }
   if (e.phase === 'vol' && e.cible && distance(e, terrain(mission, e.cible)) < 0.1) {
     const lieu = terrain(mission, e.cible);
     e = estFerme(e, mission, lieu.id)
@@ -315,6 +331,9 @@ export function avancer(etat, mission, secondes) {
 
 // ---------- Actions du pilote ----------
 const verticale = (e, m) => m.monde.terrains.find((t) => distance(e, t) <= REGLES.verticale_nm);
+const OBJETS = { observation: 'Tu demandes la météo.', piste: 'Tu demandes l\'état de la piste.', position: 'Tu annonces ta position.', difficulte: 'PAN PAN, PAN PAN, PAN PAN', urgence: 'MAYDAY, MAYDAY, MAYDAY' };
+const NATURES = ['meteo', 'carburant', 'moteur', 'electrique', 'perdu'];
+export const pointProche = (e, m) => (['vol', 'attente'].includes(e.phase) && m.points?.find((p) => distance(e, p) <= REGLES.pointage_nm && !e.pointages.some((x) => x.id === p.id))) || null;
 const entier = (v, min, max) => Number.isFinite(v) && v >= min && v <= max;
 
 // Chaque action : quand elle est possible, puis son effet. Un effet renvoie l'état, ou un texte de refus.
@@ -373,7 +392,12 @@ const ACTIONS = {
   },
   aller: {
     si: (e) => ['vol', 'attente'].includes(e.phase),
-    faire(e, m, { terrain: id }) {
+    faire(e, m, { terrain: id, x, y }) {
+      if (id === undefined && x !== undefined) { // un point de la carte, pour contourner : la cible ne change pas
+        if (!entier(x, 0, m.monde.largeur_nm) || !entier(y, 0, m.monde.hauteur_nm)) return 'Choisis un point sur la carte.';
+        const suite = e.cible ? ` Ensuite, ${terrain(m, e.cible).nom}.` : '';
+        return dire({ ...e, phase: 'vol', point: { x, y }, cap_voulu: null }, 'action', 'aller', `Tu vas vers le point choisi.${suite}`);
+      }
       const lieu = terrain(m, id);
       if (!lieu) return 'Terrain inconnu.';
       return dire({ ...e, phase: 'vol', cible: id, point: null, cap_voulu: null }, 'action', 'aller', `Tu vas vers ${lieu.nom}.`, { terrain: id });
@@ -416,7 +440,7 @@ const ACTIONS = {
   },
   reprendre: {
     si: (e) => e.phase === 'attente',
-    faire: (e) => (e.cible || e.cap_voulu !== null ? dire({ ...e, phase: 'vol' }, 'action', 'reprendre', 'Tu reprends ta route.') : 'Choisis où aller.'),
+    faire: (e) => (e.point || e.cible || e.cap_voulu !== null ? dire({ ...e, phase: 'vol' }, 'action', 'reprendre', 'Tu reprends ta route.') : 'Choisis où aller.'),
   },
   observer: {
     si: (e) => e.phase !== 'fini' && !sansRadio(e),
@@ -431,6 +455,44 @@ const ACTIONS = {
   urgence: {
     si: (e) => enVol(e) && !e.urgence && !e.pannes.includes('electrique'), // sans électricité, ni radio ni transpondeur
     faire: (e) => dire({ ...e, urgence: true }, 'action', 'urgence', 'Tu déclares une urgence. Tu as la priorité.'),
+  },
+  // Le message part toujours ; il ne reçoit de réponse que si la radio marche et si quelqu'un écoute. Les phrases : radio.js.
+  radio: {
+    si: (e) => e.phase !== 'fini',
+    faire(e, m, { a, objet, nature, intentions = 'cible' }) {
+      const suite = (etat, plus) => dire(etat, 'radio', `radio:${objet}`, OBJETS[objet], { a, pause: true, ...plus });
+      const marche = !sansRadio(e);
+      if (objet === 'observation' || objet === 'piste') {
+        const lieu = terrain(m, a);
+        if (!lieu) return 'Terrain inconnu.';
+        const o = derniereObservation(lieu, e.t);
+        const recu = marche && Boolean(o);
+        if (objet === 'observation') return suite(recu ? { ...e, observations: { ...e.observations, [a]: o } } : e, recu ? { recu, observation: o } : { recu });
+        return suite(e, { recu, etat: e.fermes.includes(a) ? 'bloquee' : estFerme(e, m, a) ? 'notam' : 'libre' });
+      }
+      if (objet === 'position') return suite(e, { recu: marche });
+      if (!['difficulte', 'urgence'].includes(objet) || !NATURES.includes(nature)) return 'Dis quel est le problème.';
+      return suite(objet === 'urgence' && marche && enVol(e) ? { ...e, urgence: true } : e, { recu: marche, nature, intentions });
+    },
+  },
+  pointer: {
+    si: (e, m) => Boolean(pointProche(e, m)),
+    faire(e, m) {
+      const p = pointProche(e, m);
+      return dire({ ...e, pointages: [...e.pointages, { id: p.id, s: e.s }] }, 'action', 'pointer', `Tu notes l'heure à ${p.nom} : ${heureA(m, e.s)}.`);
+    },
+  },
+  verifier: {
+    si: (e) => enVol(e),
+    faire: (e) => dire(e, 'action', 'verifier', 'Tu as fait tes vérifications.'),
+  },
+  piste: {
+    si: (e, m) => e.phase === 'approche' && sensDe(terrain(m, e.cible)).length > 1,
+    faire: (e, m, { qfu }) => (sensDe(terrain(m, e.cible)).includes(qfu) ? dire({ ...e, qfu }, 'action', 'piste', `Tu prends la piste ${qfu}.`) : 'Piste inconnue.'),
+  },
+  remise_de_gaz: {
+    si: (e) => e.phase === 'approche',
+    faire: (e, m) => dire({ ...e, phase: 'attente', reste_s: 0, qfu: null, alt_cible_ft: Math.max(e.alt_cible_ft, terrain(m, e.cible).alt_ft + 1000) }, 'action', 'remise_de_gaz', 'Tu remets les gaz. Tu tournes au-dessus du terrain.'),
   },
   se_poser: {
     si: (e, m) => ['vol', 'attente'].includes(e.phase) && Boolean(verticale(e, m)),

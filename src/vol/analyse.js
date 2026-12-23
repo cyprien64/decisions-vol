@@ -2,7 +2,7 @@
 import {
   derniereObservation, distance, masseA, meteoA, obscurite, prevue, route, solA, tenirRoute, terrain, travers, ventA, ventSol,
 } from './monde.js';
-import { notamActif } from './notam.js';
+import { EFFETS, actif, notamActif } from './notam.js';
 import { REGLES, avionDe, enVol, puissanceDe, rejouer } from './moteur.js';
 
 const PAS_MIN = 0.5;
@@ -39,7 +39,7 @@ export function versTerrain(mission, etat, id) {
   const p = puissanceDe(mission, etat);
   const nm = distance(etat, lieu);
   const v = tenirRoute(route(etat, lieu), p.vp_kt, croyance(mission, etat, lieu).vent(etat.t));
-  const base = { terrain: id, nm, route: Math.round(route(etat, lieu)) };
+  const base = { terrain: id, nm, route: Math.round(route(etat, lieu)), cap: v?.cap ?? null };
   if (!v) return { ...base, min: null, autonomie_min: null };
   const vol_min = (nm / v.vsol_kt) * 60;
   const conso = ((p.conso_l_h * vol_min + avion.puissances[0].conso_l_h * REGLES.circuit_min) / 60) * etat.conso_facteur;
@@ -148,9 +148,11 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
     if (n < 0) return { s: null, motif: options[0]?.[cle][id].motif ?? null, encore: false };
     return { s: options[n].s, motif: options[n + 1]?.[cle][id].motif ?? null, encore: n === options.length - 1 };
   };
-  // NOTAM qui fermait ce terrain à une minute du vol : le dossier le disait avant le départ.
-  const ferme = (id) => etats.map((e) => notamActif(mission, id, 'ferme', e.t)).find(Boolean)?.id ?? null;
-  const terrains = mission.monde.terrains.map((t) => ({ id: t.id, nom: t.nom, reel: derniere(t.id, 'reel'), su: derniere(t.id, 'su'), notam: ferme(t.id) }));
+  // NOTAM en vigueur pendant le vol qui changeaient ce terrain : le dossier le disait avant le départ. Le balisage ne compte que de nuit.
+  const annonces = (id) => (mission.notams ?? []).filter((n) => n.lieu === id && EFFETS[n.code_q] && etats.some((e) => actif(mission, n, e.t) && (EFFETS[n.code_q] !== 'sans_balisage' || e.nuit >= 1)))
+    .map((n) => ({ id: n.id, effet: EFFETS[n.code_q] }));
+  const terrains = mission.monde.terrains.map((t) => ({ id: t.id, nom: t.nom, reel: derniere(t.id, 'reel'), su: derniere(t.id, 'su'), notams: annonces(t.id) }))
+    .map((t) => ({ ...t, notam: t.notams.find((n) => n.effet === 'ferme')?.id ?? null }));
 
   const sans = options.filter((o) => possibles(o).length === 0).length;
   const seule = options.filter((o) => possibles(o).length === 1).length;
@@ -203,7 +205,12 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
     points,
     options: options.map((o) => ({ s: o.s, su: possibles(o), reel: ids.filter((id) => o.reel[id].ok) })),
     limites: limites(mission, limitesChoisies, points, fin.fin),
-    urgence: { declaree_s: journal.find((a) => a.type === 'urgence')?.s ?? null, utile_s: utile?.s ?? null },
+    urgence: { declaree_s: fin.messages.find((m) => m.code === 'urgence' || (m.code === 'radio:urgence' && m.recu))?.s ?? null, utile_s: utile?.s ?? null },
+    // Réserve : première minute où l'autonomie est passée dessous. mayday_s : MAYDAY CARBURANT dit, même sans réponse.
+    carburant: {
+      reserve_s: etats.find((e) => e.autonomie_min < reserveDe(mission))?.s ?? null,
+      mayday_s: fin.messages.find((m) => m.code === 'radio:urgence' && m.nature === 'carburant')?.s ?? null,
+    },
     messages: fin.messages,
   };
 }

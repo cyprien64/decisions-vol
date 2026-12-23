@@ -65,11 +65,12 @@ async function jouer(format, { defaultBrowserType, ...options }) {
     const limite = Date.now() + 150000;
     while (!await page.locator(s).count()) {
       assert.ok(Date.now() < limite, `${s} n'arrive pas ; heure du vol ${await valeur('heure').catch(() => '?')}`);
-      await page.evaluate(() => {
+      await page.evaluate((voulu) => {
+        if (document.querySelector(voulu)) return; // apparu entre-temps
         const lu = document.querySelector('#message:not([hidden]) [data-do="lu"]');
         if (lu) lu.click();
         document.querySelector('[data-temps="60"][aria-pressed="false"]')?.click();
-      });
+      }, s);
       await page.waitForTimeout(200);
     }
   };
@@ -141,6 +142,34 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   assert.equal(await page.locator('dialog .brut').count(), 1, 'le NOTAM gardé se relit en vol');
   await photo('4-notes');
   await faire('fermer');
+  // Radio : une observation, puis un PAN PAN ; le temps reste arrêté pendant l'échange
+  await faire('radio');
+  await controler('radio');
+  await photo('4-radio');
+  await page.click('[data-radio="sableval"][data-objet="observation"]');
+  assert.match(await page.locator('.echange').innerText(), /École 21, demande vent[\s\S]*PISTE \d\d, VENT/);
+  await controler('échange');
+  await photo('4-echange');
+  await faire('lu');
+  await faire('radio');
+  await faire('difficulte');
+  await controler('appel');
+  await page.click('[data-nature="carburant"]');
+  assert.match(await page.locator('.echange').innerText(), /PAN PAN reçu/);
+  await faire('lu');
+  // Contourner : le point se choisit sur la carte
+  await faire('aller');
+  await controler('aller');
+  await faire('point');
+  await controler('choisir un point');
+  const toile = await page.locator('#carte-vol').boundingBox();
+  const libre = await page.evaluate(([x, y, l, h]) => { // un endroit de la carte que rien ne couvre
+    for (let b = y + 20; b < y + h; b += 25) for (let a = x + 20; a < x + l; a += 25) if (document.elementFromPoint(a, b)?.id === 'carte-vol') return [a, b];
+    return null;
+  }, [toile.x, toile.y, toile.width, toile.height]);
+  await page.mouse.click(...libre);
+  assert.match(await page.locator('#reponse').innerText(), /point choisi/);
+  await faire('annuler');
 
   await faire('aller');
   await vu('dialog[open]');
@@ -174,6 +203,14 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await faire('repartir');
   await page.click('[data-repartir="sableval"]');
   await page.click('[data-temps="60"]');
+  await volerJusqua('#arrivee:not([hidden]) [data-piste]');
+  await controler('arrivée');
+  await photo('6-arrivee');
+  await page.click('[data-piste="27"]');
+  await volerJusqua('#arrivee:not([hidden]) [data-do="remise_de_gaz"]');
+  await controler('finale');
+  await photo('6-finale');
+  await faire('continuer');
   await volerJusqua('.debrief');
   assert.match(await page.locator('h1').innerText(), /Posé à Sableval/);
   await page.waitForTimeout(300);
