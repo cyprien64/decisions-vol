@@ -6,6 +6,8 @@ import { ico } from './facteurs.js';
 const NBSP = '\u00a0';
 const kg = (n) => `${nombre(n)}${NBSP}kg`;
 const degres = (c) => `${String(Math.round(c) % 360 || 360).padStart(3, '0')}°`;
+// Un nombre ne se coupe ni en son milieu, ni avant son unité.
+const phrase = (t) => html(t).replace(/(\d) (?=\d{3}(?!\d)|(?:ft|kt|kg|NM|km|m|h|min|hPa|°C|%|l)(?![\p{L}\d]))/gu, `$1${NBSP}`).replace(/(\d\u00a0h) (?=\d)/g, `$1${NBSP}`);
 const pluriel = (n, mot) => `${n}${NBSP}${mot}${n > 1 ? 's' : ''}`;
 
 // d : { meteo, notams, terrains, navigation, masse } ; un volet sans données n'est pas proposé.
@@ -30,7 +32,7 @@ export function refusMasse({ total_kg, max_kg, charge_kg = 0, charge_max_kg = In
 }
 
 // groupes : [{ groupe, sens }], dans l'ordre du message
-const decoder = (groupes) => (groupes?.length ? `<details class="decoder"><summary>Décoder</summary><dl class="decode">${groupes.map((g) => `<div><dt>${html(g.groupe)}</dt><dd>${html(g.sens)}</dd></div>`).join('')}</dl></details>` : '');
+const decoder = (groupes) => (groupes?.length ? `<details class="decoder"><summary>Décoder</summary><dl class="decode">${groupes.map((g) => `<div><dt>${html(g.groupe)}</dt><dd>${phrase(g.sens)}</dd></div>`).join('')}</dl></details>` : '');
 const brut = (texte) => `<p class="brut">${String(texte).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</p>`;
 
 // ---------- Météo ----------
@@ -57,7 +59,7 @@ const fiche = (t) => `<article class="bloc fiche"><h2>${html(t.nom)} <span class
     ['Balisage de nuit', t.eclaire ? 'Oui' : 'Non'],
     ['Fréquence', 'Non donnée, terrain fictif'],
   ].filter(Boolean).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
-  ${t.consignes?.length ? `<h3>Consignes</h3><ul>${t.consignes.map((c) => `<li>${html(c)}</li>`).join('')}</ul>` : ''}</article>`;
+  ${t.consignes?.length ? `<h3>Consignes</h3><ul>${t.consignes.map((c) => `<li>${phrase(c)}</li>`).join('')}</ul>` : ''}</article>`;
 const terrains = ({ terrains: liste }) => liste.map(fiche).join('');
 
 // ---------- Navigation ----------

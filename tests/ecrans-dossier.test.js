@@ -54,3 +54,8 @@ test('préparer : le sommaire remplace Météo et Terrains, sinon rien ne change
   assert.match(t, /Ton dossier de vol/);
   assert.doesNotMatch(t, /<h2>Terrains<\/h2>|id="refus"[^>]* hidden/);
 });
+
+test('décodage : les nombres ne se coupent pas', () => {
+  const d = { ...DOSSIER, notams: [{ id: 'A', brut: 'A', retenu: false, groupes: [{ groupe: 'E)', sens: 'Base à 2 500 ft, de 13 h 30 à 15 h, 2 grues' }] }] };
+  assert.match(page('notam', d), /2\u00a0500\u00a0ft, de 13\u00a0h\u00a030 à 15\u00a0h, 2 grues/);
+});

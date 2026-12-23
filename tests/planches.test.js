@@ -39,6 +39,7 @@ test('festons : bombés vers l’extérieur dans les deux sens de tracé', () =>
 
 test('carte du temps : une seule heure à la fois, jamais le vrai monde', () => {
   const m = mission('vent-de-face');
+  delete m.prevision.couches;
   assert.equal(carteTemps(m), '');
   m.prevision.couches = [couche(), couche({ t_min: 60, quantite: 'OVC', temps: 'RA' })];
   assert.deepEqual([0, 59, 60].map((t) => couchesA(m, t).map((c) => c.quantite).join()), ['BKN', 'BKN', 'OVC']);

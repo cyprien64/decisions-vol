@@ -266,30 +266,6 @@ select{width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--bord
   .page:has(.barre-depart){padding-bottom:0}
 }
 
-/* Dossier de vol (structure UX, habillage à Graphisme) */
+/* Dossier de vol : le reste est dans dossier.css, chargée à son ouverture */
 .preparer>.filtre,.preparer>.bloc,.preparer>.rang{min-width:0}
-.onglets{margin-bottom:12px}
-.onglets [aria-current]{background:var(--action-pale);border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action)}
-.notam,.fiche,.bulletin{position:relative}
-.sur-ciel{color:#fff;margin:0 0 12px}
-.brut{white-space:pre-line}
-.code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.02em}
-h2 .code{font-size:.875rem;font-weight:600;color:var(--encre-2)}
-.decoder{border:0;margin:0}
-.decode,.donnees{display:grid;gap:8px;margin:0 0 8px}.donnees{margin-top:12px}
-.decode div,.donnees div{display:grid;grid-template-columns:minmax(0,9.5em) 1fr;gap:12px}
-.decode dt{font:600 .8125rem/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
-.donnees dt{color:var(--encre-2)}.donnees dd{font-weight:600}
-.bloc h3{font-size:1rem;margin:14px 0 6px}
-.tableau{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.tableau caption{text-align:left;color:var(--encre-2);font-size:.875rem;padding-bottom:6px}
-.tableau :is(th,td){padding:8px 4px;text-align:right;border-top:1px solid var(--trait);vertical-align:top}
-.tableau thead :is(th,td){border:0;font-size:.8125rem;color:var(--encre-2)}
-.tableau :is(th,td):first-child{text-align:left;padding-left:0}
-.tableau th small{display:block;font-weight:500;color:var(--encre-2)}
-.tableau abbr{text-decoration:none}
-.choix-libre{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
-.choix small{display:block;font-weight:500;color:var(--encre-2)}
-.impose{margin:0;padding:8px;font-weight:600}
 .refus{margin-top:10px;font-weight:600}
-@media(max-width:374px){.tableau :is(th,td){padding:8px 2px;font-size:.875rem}.journal tbody th{overflow-wrap:anywhere;hyphens:auto}.dossier .bloc{padding:16px 14px}}
