@@ -33,6 +33,19 @@ test('astuce au premier vol seulement', () => {
   assert.doesNotMatch(vol({ terrains: [] }), /astuce/);
 });
 
+test('débriefing : revenir au départ après un vol n\'est pas « rester au sol »', () => {
+  let e = avancer(agir(demarrer(mission), mission, { type: 'partir', carburant_l: 62 }), mission, 1500);
+  e = agir(e, mission, { type: 'aller', terrain: mission.depart });
+  while (e.phase !== 'sol') e = avancer(e, mission, 60);
+  e = agir(e, mission, { type: 'renoncer' });
+  assert.equal(e.fin.code, 'reste_au_sol');
+  const t = debriefer({ mission, b: analyser(mission, e.journal, e.s, { reserve_min: 45 }), hA: () => '10:00', nomDe: () => 'Montbrun', reserve_min: 30, limite_min: 45, ciel: undefined });
+  assert.match(t, /De retour à Montbrun.*autonomie restante/s);
+  assert.doesNotMatch(t, /resté au sol/);
+  assert.equal(titreFin(e.fin, 'Montbrun', true), 'De retour à Montbrun');
+  assert.equal(titreFin(e.fin, 'Montbrun', false), 'Tu es resté au sol');
+});
+
 test('débriefing : un accident parle de sa cause, pas de l\'autonomie', () => {
   const s = 3000;
   const nuages = JSON.parse(JSON.stringify(mission));
