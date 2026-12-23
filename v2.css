@@ -254,20 +254,14 @@ fieldset{border:0;min-width:0}
 legend{float:left;width:100%;padding:0;margin-bottom:8px;font-size:1.25rem;font-weight:700}
 legend+*{clear:both}
 select{width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--bord);border-radius:var(--rayon-m);background:var(--panneau);color:inherit;font:inherit;font-weight:600}
-.cases{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
 .cases-une{grid-template-columns:1fr;margin-top:8px}.cases-trois{grid-template-columns:repeat(3,1fr)}
-.case{position:relative;min-height:52px;display:flex;align-items:center;gap:8px;padding:6px 12px;font-weight:600}
-.cases-trois .case{justify-content:center;padding:6px 4px}
-.case input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;border:1.5px solid var(--bord);border-radius:var(--rayon-m);cursor:pointer}
-.case input:checked{background:var(--action-pale);border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action)}
-.case>:not(input){position:relative;pointer-events:none}
-.case .icone{color:var(--action)}
-.case:has([type=checkbox])::after{content:"";position:relative;pointer-events:none;flex:none;margin-left:auto;width:20px;height:20px;border:1.5px solid var(--bord);border-radius:6px}
-.case:has([type=checkbox]:checked)::after{background:var(--action);border-color:var(--action);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,18% 52%,42% 76%,84% 30%,74% 21%,41% 58%,27% 43%,18% 52%,0 0)}
+.cases-trois label{justify-content:center}.cases-trois input{position:absolute;opacity:0}
+.discret+:is(.cases,.missions,.choix){margin-top:10px}
 .barre-une{grid-template-columns:1fr}
 @media(min-width:820px){.filtre{flex-wrap:wrap;margin:0;padding:0}}
-/* Sur téléphone, la barre de départ prend la place des rubriques : rien ne passe dessous à moitié caché. */
-@media(max-width:819px){
+/* iPhone à l'horizontale : la barre Partir prend la place des rubriques, sinon elles cachent un tiers de l'écran. */
+@media(max-height:480px) and (max-width:819px){
   body:has(.barre-depart) .barre{display:none}
-  .barre-depart{position:fixed;inset:auto 0 0;border-radius:0;box-shadow:none;border-top:1px solid var(--trait);padding:8px 16px calc(var(--bas) + 8px)}
+  .barre-depart{bottom:0;padding-bottom:calc(var(--bas) + 10px)}
+  .page:has(.barre-depart){padding-bottom:0}
 }

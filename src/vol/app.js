@@ -83,7 +83,7 @@ const RENDU = {
       missions, faites: new Set(carnet.debriefings.map((d) => d.mission)),
       enCours: v && { titre: titreDe(v.mission), heure: v.heure ?? '' }, filtre: facteur,
     });
-    if (facteur) filtrer(facteur);
+    if (facteur) { filtrer(facteur); $('[data-filtre][aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }
   },
   async libre() {
     const cartes = await Promise.all(missions.map((m) => chargerMission(m.id)));
@@ -180,6 +180,7 @@ function aller(ou, remplacer = false) {
 }
 const suivreAdresse = () => { // « Précédent », « Suivant », ou adresse tapée
   const voulue = location.hash.slice(1) || 'voler';
+  if (!missions.length) { adresse = voulue; return; } // le site se charge encore : il ouvrira cette adresse
   if (voulue !== adresse) { adresse = voulue; montrer(); }
 };
 addEventListener('popstate', suivreAdresse);

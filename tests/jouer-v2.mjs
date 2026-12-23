@@ -77,7 +77,7 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   const controler = async (ou) => {
     const r = await page.evaluate(() => ({
       large: document.documentElement.scrollWidth - innerWidth,
-      petits: [...document.querySelectorAll('button,summary,input,.barre a')].filter((b) => b.checkVisibility() && (b.offsetHeight ?? 44) < 44).map((b) => b.textContent.trim() || b.id),
+      petits: [...document.querySelectorAll('button,summary,input,.barre a')].filter((b) => b.checkVisibility() && ((b.closest('label') ?? b).offsetHeight ?? 44) < 44).map((b) => b.textContent.trim() || b.id),
       dehors: document.querySelector('.vol') ? [...document.querySelectorAll('.haut>*,.bas>*')].filter((b) => { const q = b.getBoundingClientRect(); return b.checkVisibility() && (q.top < 0 || q.bottom > innerHeight + 1 || q.right > innerWidth + 1); }).map((b) => b.className) : [],
       cache: (() => { const [h, b] = [document.querySelector('.haut'), document.querySelector('.bas')].map((x) => x?.getBoundingClientRect()); return h && b && h.right > b.left && h.bottom > b.top; })(),
     }));
@@ -164,6 +164,19 @@ async function jouer(format, { defaultBrowserType, ...options }) {
     await controler(r);
     await photo(`9-${r}`);
   }
+  // Filtre par facteur, puis vol libre : la mission fabriquée survit à un rechargement
+  await page.click('.barre a[href="#voler"]');
+  await page.click('[data-filtre="orage"]');
+  assert.ok(await page.locator('[data-facteurs]:visible').count() < await page.locator('[data-facteurs]').count(), 'le filtre cache des vols');
+  await page.click('[data-aller-a="libre"]');
+  await vu('#form-libre');
+  await page.check('[value="vent"]');
+  await controler('vol libre');
+  await photo('10-libre');
+  await page.click('#form-libre .principal');
+  await vu('#litres');
+  await page.reload();
+  await vu('#litres');
   // Fluidité : durée entre deux images à ×60
   await page.click('.barre a[href="#voler"]');
   await page.click('[data-aller-a="vol"]');
