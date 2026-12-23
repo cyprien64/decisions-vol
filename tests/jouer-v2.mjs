@@ -202,8 +202,9 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await photo('11-refus');
   await page.locator('#litres').fill('60');
   assert.ok(await page.locator('#refus').isHidden());
+  await page.click('.preparer [data-aller-a="voler"]'); // en paysage, la barre laisse sa place à « Partir »
   // Filtre par facteur, puis vol libre : la mission fabriquée survit à un rechargement
-  await page.click('.barre a[href="#voler"]');
+  await vu('[data-filtre="orage"]');
   await page.click('[data-filtre="orage"]');
   assert.ok(await page.locator('[data-facteurs]:visible').count() < await page.locator('[data-facteurs]').count(), 'le filtre cache des vols');
   await page.click('[data-aller-a="libre"]');
