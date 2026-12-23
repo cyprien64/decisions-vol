@@ -1,6 +1,6 @@
 // Débriefing d'un vol : tout se recalcule à partir du journal. Fonctions pures.
 import {
-  derniereObservation, distance, meteoA, obscurite, prevue, route, solA, tenirRoute, terrain, travers, ventA, ventSol,
+  derniereObservation, distance, masseA, meteoA, obscurite, prevue, route, solA, tenirRoute, terrain, travers, ventA, ventSol,
 } from './monde.js';
 import { REGLES, avionDe, enVol, puissanceDe, rejouer } from './moteur.js';
 
@@ -114,6 +114,19 @@ function limites(mission, choisies, points, fin) {
   return sortie;
 }
 
+// Une masse se voit quand elle entre dans le cercle de visibilité, ou quand on l'a annoncée : la même règle que la carte.
+const voit = (e, m, test) => (m.monde.masses ?? []).some((x) => {
+  const q = masseA(x, e.t);
+  return test(x) && (e.annonces.includes(x.id) || (q.force > 0 && distance(e, q) - x.rayon_nm < e.meteo.visi_m / 1852));
+});
+// Pour chaque accident : le message qui marque l'entrée dans le danger, et ce que le pilote voyait avant.
+const DANGERS = {
+  perte_de_controle: { code: 'nuage', signe: (e, m) => e.meteo.base_ft - e.alt_ft < 1000 || e.meteo.visi_m < 5000 || voit(e, m, (x) => x.plafond_ft < e.alt_ft && !(x.sommet_ft < e.alt_ft)) },
+  orage: { code: 'orage', signe: (e, m) => voit(e, m, (x) => x.type === 'orage') },
+  relief: { code: 'bas', debut: (e) => e.alt_ft > e.alt_cible_ft + 50, signe: (e) => e.hauteur_ft < 1000 },
+  panne_moteur: { code: 'givre', debut: (e) => e.givre > 0 }, // le givre se forme avant le premier signe
+};
+
 export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
   const etats = [];
   const fin = rejouer(mission, journal, jusqua_s, (e) => { if (enVol(e)) etats.push(e); });
@@ -155,17 +168,36 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
   if (seule >= 5) marge = 'reduite';
   if (sans > 0 || accident || sousReserve) marge = 'perdue';
 
-  // Moment clé : dernière minute où il restait une solution, si le vol s'est ensuite retrouvé sans solution.
+  // Terrains où le pilote pouvait croire se poser, et où il se serait vraiment posé. Le mieux garni en carburant d'abord.
+  const solutions = (o) => ids.filter((id) => o.su[id].ok && o.reel[id].ok).map((id) => ({ terrain: id, pose_s: o.reel[id].pose_s, autonomie_min: o.reel[id].autonomie_min }))
+    .sort((a, b) => b.autonomie_min - a.autonomie_min);
+  const derniereSolution = (liste) => liste.findLast((o) => solutions(o).length > 0) ?? null;
+
+  // Moment clé : dernière minute où il restait une vraie solution, si la marge s'est ensuite perdue.
   let moment_cle = null;
+  const danger_s = DANGERS[fin.fin?.code] ? fin.messages.findLast((m) => m.code === DANGERS[fin.fin.code].code)?.s ?? fin.s : Infinity;
   if (marge === 'perdue') {
     const premierSans = options.findIndex((o) => possibles(o).length === 0);
-    const n = premierSans < 0 ? options.length - 1 : premierSans - 1;
-    if (n >= 0) {
-      const o = options[n];
-      const choix = possibles(o).map((id) => ({ terrain: id, ...o.reel[id] })).filter((c) => c.autonomie_min !== undefined)
-        .sort((a, b) => b.ok - a.ok || b.autonomie_min - a.autonomie_min);
-      moment_cle = { s: o.s, alternative: choix[0] ?? null };
-    }
+    const o = derniereSolution((premierSans < 0 ? options : options.slice(0, premierSans)).filter((x) => x.s < danger_s)); // une fois dans le danger, c'est trop tard
+    if (o) moment_cle = { s: o.s, alternative: solutions(o)[0] };
+  }
+
+  // Cause d'un accident : quand le danger a commencé, et le premier signe que le pilote pouvait voir.
+  function causeDe() {
+    const danger = DANGERS[fin.fin?.code];
+    if (!danger) return null;
+    const entree = danger_s;
+    const avant = etats.filter((e) => e.s <= entree);
+    let debut_s = entree;
+    if (danger.debut) for (let i = avant.length - 1; i >= 0 && danger.debut(avant[i]); i--) debut_s = avant[i].s;
+    let alerte_s = danger.debut ? entree : debut_s;
+    if (danger.signe) for (let i = avant.length - 1; i >= 0 && danger.signe(avant[i], mission); i--) alerte_s = avant[i].s;
+    const alors = options.findLast((o) => o.s <= alerte_s);
+    return {
+      debut_s, alerte_s,
+      alternative: (alors && solutions(alors)[0]) ?? null,
+      derniere_s: derniereSolution(options.filter((o) => o.s < entree))?.s ?? null, // dernière minute où se dérouter suffisait
+    };
   }
   const utile = options.find((o) => possibles(o).length === 0);
   return {
@@ -173,6 +205,7 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
     marge, // qualité des décisions, jugée sur ce que le pilote pouvait savoir ; fin.issue est le résultat
     chance: marge === 'perdue' && fin.fin?.issue === 'bonne',
     moment_cle,
+    cause: causeDe(),
     terrains,
     points,
     options: options.map((o) => ({ s: o.s, su: possibles(o), reel: ids.filter((id) => o.reel[id].ok) })),
