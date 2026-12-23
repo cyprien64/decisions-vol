@@ -9,7 +9,7 @@
   "carburant"
  ],
  "resume": "Tout va bien, jusqu’au moment où ta destination ferme.",
- "briefing": "Tu vas d’Orsonne à Marvance avec peu de carburant en trop. Champlay est proche de l’arrivée et vend du carburant. Bois-Renard est tout près aussi, mais sa piste ne fait que 420 m et ton avion en demande 500.",
+ "briefing": "Tu vas d’Orsonne à Marvance avec un peu de marge en carburant. Champlay est proche de l’arrivée et vend du carburant. Bois-Renard est tout près aussi, mais sa piste ne fait que 420 m et ton avion en demande 500.",
  "depart": "orsonne",
  "destination": "marvance",
  "heure": "14:00",
@@ -21,7 +21,7 @@
   "montee_ft_min": 500
  },
  "carburant": {
-  "defaut_l": 45,
+  "defaut_l": 50,
   "max_l": 75,
   "reserve_min": 30
  },

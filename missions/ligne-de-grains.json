@@ -610,7 +610,8 @@
  ],
  "lecons": [
   "Une ligne d’orages ne se traverse pas. Pose-toi avant elle, attends qu’elle passe, puis repars.",
-  "Un orage qui avance vers toi se rapproche à la somme des deux vitesses."
+  "Un orage qui avance vers toi se rapproche à la somme des deux vitesses.",
+  "Avant de repartir, redemande l’observation : attendre ne suffit pas, il faut savoir que la ligne est passée."
  ],
  "sources": {
   "SERA5001": {
