@@ -33,6 +33,17 @@ test('astuce au premier vol seulement', () => {
   assert.doesNotMatch(vol({ terrains: [] }), /astuce/);
 });
 
+test('débriefing : un accident parle de sa cause, pas de l\'autonomie', () => {
+  const s = 3000;
+  const nuages = JSON.parse(JSON.stringify(mission));
+  nuages.monde.masses = [{ type: 'plafond', x: 60, y: 30, rayon_nm: 200, dx: 0, dy: 0, debut_min: 5, plafond_ft: 700 }];
+  const b = analyser(nuages, [{ s: 0, type: 'partir', carburant_l: 62 }], 40000, { reserve_min: 45 });
+  assert.equal(b.fin.code, 'perte_de_controle');
+  const dire = (cause) => debriefer({ mission, b: { ...b, cause }, hA: (x) => (x === s ? '10:50' : '10:00'), nomDe: () => 'Les Ormes', reserve_min: 30, limite_min: 45, ciel: undefined });
+  for (const t of [dire(null), dire({ debut_s: s, alerte_s: 2400, alternative: { terrain: 'ormes', pose_s: s, autonomie_min: 60 } })]) assert.doesNotMatch(t, /undefined|NaN|autonomie restante|jusqu’au bout/);
+  assert.match(dire({ debut_s: s, alerte_s: null, alternative: null }), /10.h.50<\/p><p>Entrée dans les nuages/);
+});
+
 test('débriefing : sans intervenir et en campagne', () => {
   for (const campagne of [false, true]) {
     let e = agir(demarrer(mission), mission, { type: 'partir', carburant_l: 62 });

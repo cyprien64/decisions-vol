@@ -77,7 +77,7 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   const controler = async (ou) => {
     const r = await page.evaluate(() => ({
       large: document.documentElement.scrollWidth - innerWidth,
-      petits: [...document.querySelectorAll('button,summary,input,.barre a')].filter((b) => b.checkVisibility() && ((b.closest('label') ?? b).offsetHeight ?? 44) < 44).map((b) => b.textContent.trim() || b.id),
+      petits: [...document.querySelectorAll('button,summary,input:not([type=checkbox],[type=radio]),.cases label,.barre a')].filter((b) => b.checkVisibility() && (b.offsetHeight ?? 44) < 44).map((b) => b.textContent.trim() || b.id),
       dehors: document.querySelector('.vol') ? [...document.querySelectorAll('.haut>*,.bas>*')].filter((b) => { const q = b.getBoundingClientRect(); return b.checkVisibility() && (q.top < 0 || q.bottom > innerHeight + 1 || q.right > innerWidth + 1); }).map((b) => b.className) : [],
       cache: (() => { const [h, b] = [document.querySelector('.haut'), document.querySelector('.bas')].map((x) => x?.getBoundingClientRect()); return h && b && h.right > b.left && h.bottom > b.top; })(),
     }));
@@ -175,10 +175,13 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await photo('10-libre');
   await page.click('#form-libre .principal');
   await vu('#litres');
+  await faire('partir');
+  await vu('.vol');
   await page.reload();
-  await vu('#litres');
+  await vu('.vol [data-do="aller"]');
+  await page.evaluate(() => { location.hash = 'voler'; });
+  await vu('[data-aller-a="vol"]');
   // Fluidité : durée entre deux images à ×60
-  await page.click('.barre a[href="#voler"]');
   await page.click('[data-aller-a="vol"]');
   await page.click('[data-temps="60"]');
   const ecarts = await page.evaluate(() => new Promise((ok) => {

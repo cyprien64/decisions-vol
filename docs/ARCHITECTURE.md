@@ -45,6 +45,8 @@ p = rejouerDepuis(p, 1);           // garde la décision 0, rejoue à partir de 
 | `src/vol/app.js` | navigation (`#voler`, `#preparer/<id>`, `#vol`, `#debriefing/<n>`), boucle de temps, gestes, pause au verrouillage |
 | `src/vol/ecrans.js` | HTML et textes, à partir de données (Expérience utilisateur) |
 | `src/vol/carte.js` | cadrage, gestes, ce que le pilote voit ; le dessin est dans `src/carte-rendu.js` (Graphisme) |
+| `src/vol/facteurs.js` | noms, pastilles et cases des facteurs |
+| `src/vol/progression.js` | progression par facteur ; identifiant d'un vol libre, `libre:<carte>:<facteurs>:<force>:<sens>` : il suffit à refaire la mission |
 | `src/vol/libre.js` | `creerVolLibre(carte, { depart, destination, heure, facteurs, force })` : mission fabriquée, sans hasard |
 | `src/vol/carnet.js` | sauvegarde, clé `simulateur-decisions:v2` |
 | `missions/index.json` | menu des missions |

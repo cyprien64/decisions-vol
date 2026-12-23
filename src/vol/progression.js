@@ -1,5 +1,7 @@
 // Ce que le pilote a déjà travaillé, facteur par facteur, et l'identifiant d'un vol libre. Aucun HTML, aucune note.
-export const FACTEURS = ['vent', 'carburant', 'plafond', 'visibilite', 'brouillard', 'orage', 'nuit', 'panne', 'passagers', 'fatigue', 'piste', 'orientation'];
+import { NOMS_FACTEURS } from './facteurs.js';
+
+export const FACTEURS = Object.keys(NOMS_FACTEURS);
 
 // Un vol libre tient dans son identifiant : libre:<carte>:<facteurs>:<force>:<aller|retour>. Le carnet le retrouve donc sans rien garder d'autre.
 export const idLibre = ({ carte, facteurs = [], force = 2, retour = false }) => ['libre', carte, facteurs.join('+'), force, retour ? 'retour' : 'aller'].join(':');
