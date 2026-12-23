@@ -148,7 +148,8 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
 
   const sans = options.filter((o) => possibles(o).length === 0).length;
   const seule = options.filter((o) => possibles(o).length === 1).length;
-  const accident = fin.fin?.issue === 'mauvaise';
+  // Une panne de moteur ou de carburant se voyait venir : même bien posé en campagne, la marge est perdue.
+  const accident = fin.fin?.issue === 'mauvaise' || ['panne_seche', 'panne_moteur'].includes(fin.fin?.code);
   const sousReserve = Boolean(fin.fin) && etats.length > 0 && fin.autonomie_min < reserveDe(mission);
   let marge = 'conservee';
   if (seule >= 5) marge = 'reduite';
