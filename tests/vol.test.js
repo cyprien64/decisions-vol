@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { meteoA, solA, tenirRoute, ventA, vitesseSol } from '../src/vol/monde.js';
 import { REGLES, actionsPossibles, agir, avancer, demarrer, estimer, rejouer } from '../src/vol/moteur.js';
-import { accessible, analyser, prevoir, versTerrain } from '../src/vol/analyse.js';
+import { choixDe, prevoir } from '../src/vol/preparation.js';
+import { accessible, analyser, versTerrain } from '../src/vol/analyse.js';
 import { metar, taf } from '../src/vol/bulletin.js';
 
 const vent = JSON.parse(readFileSync(new URL('../missions/vent-de-face.json', import.meta.url)));
@@ -179,11 +180,11 @@ test('METAR et TAF bruts', () => {
     { de_min: 0, a_min: 120, vent: { dir: 270, kt: 10 }, visi_m: 10000, plafond_ft: null },
     { de_min: 120, a_min: 480, vent: { dir: 0, kt: 5 }, visi_m: 4000, plafond_ft: 1200, temps: 'BR' }] };
   assert.equal(metar(vent, lieu, { t_min: -30, vent: { dir: 280, kt: 25, raf_kt: 36 }, visi_m: 10000, plafond_ft: null }), 'METAR LESORMES 150930Z 28025G36KT CAVOK=');
-  assert.equal(taf(vent, lieu), 'TAF LESORMES 151000Z 1510/1518 27010KT CAVOK FM151200 36005KT 4000 BR BKN012=');
+  assert.equal(taf(vent, lieu), 'TAF LESORMES 150920Z 1510/1518 27010KT CAVOK FM151200 36005KT 4000 BR BKN012=');
 });
 
 test('prévision au départ et estimation vers un terrain', () => {
-  const p = prevoir(vent, demarrer(vent), 62);
+  const p = prevoir(vent, choixDe(vent));
   proche(p.min, 3 + (110 / 90) * 60 + 5, 0.5); // 110 NM à 90 kt, roulage et circuit
   proche(p.autonomie_min, 124 - 3 - 73.3 - 3.75, 1);
   const e = rejouer(vent, [partir], 3000);

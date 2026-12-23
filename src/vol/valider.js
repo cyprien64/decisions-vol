@@ -1,4 +1,5 @@
 // Contrôle d'une mission : forme et liens. Le contenu se juge en jouant (tests/missions.test.js).
+import { CRENEAUX } from './notam.js';
 import { NOMS_VARIABLES, OPERATEURS } from './moteur.js';
 
 const texte = (v) => typeof v === 'string' && v.trim() !== '';
@@ -16,6 +17,7 @@ export function valider(m, { publication = true } = {}) {
   const exiger = (ok, message) => { if (!ok) erreurs.push(message); return Boolean(ok); };
   exiger(m.format === 1, 'format : doit valoir 1');
   exiger(/^[a-z0-9-]+$/.test(m.id ?? ''), 'id : minuscules, chiffres et tirets');
+  exiger(m.mois === undefined || (Number.isInteger(m.mois) && m.mois >= 1 && m.mois <= 12), 'mois : de 1 à 12');
   for (const c of ['titre', 'theme', 'resume', 'briefing']) exiger(texte(m[c]), `${c} : texte manquant`);
   exiger(/^([01]\d|2[0-3]):[0-5]\d$/.test(m.heure ?? ''), 'heure : format HH:MM');
   exiger(m.avion?.fictif === true && m.avion.tas_kt > 0 && m.avion.conso_l_h > 0, 'avion : fictif = true, tas_kt et conso_l_h');
@@ -118,10 +120,10 @@ function verifierDossier(m, { exiger, dedans, ids }) {
     exiger(/^[A-Z]\d{4}\/\d{2}$/.test(n.id ?? '') && !numeros.has(n.id), `${ou} : id comme A0123/26, sans doublon`);
     numeros.add(n.id);
     exiger(/^Q[A-Z]{4}$/.test(n.code_q ?? ''), `${ou}.code_q : Q suivi de 4 lettres`);
-    exiger(['A', 'E', 'W'].includes(n.portee), `${ou}.portee : A, E ou W`);
+    exiger(['A', 'E', 'W', 'AE', 'AW'].includes(n.portee), `${ou}.portee : A, E, W, AE ou AW`);
     exiger(n.lieu === 'region' || ids.has(n.lieu), `${ou}.lieu : un terrain, ou region`);
     exiger(nombre(n.de_min) && (n.a_min === null || n.a_min > n.de_min), `${ou} : de_min avant a_min (null : permanent)`);
-    exiger(texte(n.texte) && texte(n.decode) && (n.creneaux === undefined || texte(n.creneaux)), `${ou} : texte et decode`);
+    exiger(texte(n.texte) && texte(n.decode) && (n.creneaux === undefined || CRENEAUX.test(n.creneaux)), `${ou} : texte, decode, et creneaux comme 0700-1200 ou SAT SUN 0800-1800`);
     exiger((n.bas === undefined) === (n.haut === undefined) && !(n.bas >= n.haut), `${ou} : bas sous haut, en ft, ou aucun des deux`);
     const place = [n.x, n.y, n.rayon_nm].filter((v) => v !== undefined).length;
     exiger(place === 0 || (place === 3 && dedans(n.x, n.y) && n.rayon_nm > 0), `${ou} : x, y et rayon_nm ensemble`);

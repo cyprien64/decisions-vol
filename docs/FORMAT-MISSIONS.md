@@ -11,7 +11,7 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 | `format` | `1` |
 | `id`, `titre`, `theme`, `resume`, `briefing` | textes ; `id` est le nom du fichier |
 | `depart`, `destination` | ids de terrains |
-| `heure`, `jour` | `"10:00"` ; `jour` du mois facultatif (15), pour METAR et TAF |
+| `heure`, `jour`, `mois` | `"10:00"` ; `jour` (15) et `mois` (1) facultatifs, pour METAR, TAF et NOTAM ; l'année est 2026 : le jour de la semaine compte pour les créneaux des NOTAM |
 | `altitude_ft` | facultatif : altitude de croisière prise au départ (sinon terrain + 2 000 ft, arrondi à 500) |
 | `avion` | `{ nom, fictif: true, tas_kt, conso_l_h, montee_ft_min }` ; facultatif : `piste_min_m` (500), `alt_max_ft` (9 500), `travers_max_kt` (vent de travers maximum à l'atterrissage, rafales comprises ; `piste.qfu` devient obligatoire) |
 | `facteurs` | facultatif : `vent`, `carburant`, `plafond`, `visibilite`, `orage`, `brouillard`, `nuit`, `panne`, `passagers`, `fatigue`, `piste`, `orientation` |
@@ -28,7 +28,7 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 |---|---|
 | `region` | indicatif inventé de la région d'information de vol, `X` et 3 lettres ; `XFIR` par défaut |
 | `prevision.couches` | carte de temps significatif : `[{ t_min, zone: [[x, y]], base_ft, sommet_ft, quantite, temps }]`, en **altitudes** ; `quantite` : `FEW`, `SCT`, `BKN`, `OVC` ; `temps` facultatif. C'est la prévision, jamais le vrai monde |
-| `notams` | `[{ id: 'A0123/26', code_q: 'QMRLC', portee: 'A' \| 'E' \| 'W', lieu, de_min, a_min, creneaux, texte, decode, bas, haut, x, y, rayon_nm }]` ; `lieu` : id de terrain ou `region` ; `a_min: null` : permanent ; `creneaux`, `bas` et `haut` (ft), `x`, `y` et `rayon_nm` facultatifs, mais la position est obligatoire pour la région |
+| `notams` | `[{ id: 'A0123/26', code_q: 'QMRLC', portee: 'A' \| 'E' \| 'W' \| 'AE' \| 'AW', lieu, de_min, a_min, creneaux, texte, decode, bas, haut, x, y, rayon_nm }]` ; `lieu` : id de terrain ou `region` ; `a_min: null` : permanent ; `creneaux` (`0700-1200`, `SAT SUN 0800-1800`, `MON-FRI 0600-1800`, en UTC), `bas` et `haut` (ft), `x`, `y` et `rayon_nm` facultatifs, mais la position est obligatoire pour la région |
 | `points` | points tournants possibles : `[{ id, nom, x, y }]`, `id` différent de ceux des terrains |
 | `charge` | `{ max_kg, passagers: [{ nom, kg }], bagages_kg, bagages_max_kg }` ; demande `avion.masse_vide_kg` et `avion.masse_max_kg` ; `max_kg` : passagers et bagages ensemble, pilote compris dans `passagers` |
 | `carburant.densite_kg_l` | 0,72 par défaut : hypothèse de l'avion fictif |
@@ -49,6 +49,16 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 
 **Observations** : `[{ t_min, vent: { dir, kt, raf_kt }, visi_m, plafond_ft, temps }]`, dans l'ordre. `plafond_ft` est ici une **hauteur** au-dessus du terrain, comme dans un METAR. `temps` facultatif : `RA`, `BR`, `FG`, `TS`… Le pilote reçoit la dernière émise. Sans observation, le terrain ne répond pas.
 **TAF** : `[{ de_min, a_min, vent, visi_m, plafond_ft, temps }]`, périodes qui se suivent. Dans les deux, facultatif : `temp_c` et `rosee_c` (ensemble), `qnh` (hPa), `couches: [{ quantite, base_ft }]` en hauteurs, de bas en haut. `plafond_ft` reste la valeur du moteur : la première couche `BKN` ou `OVC` doit être à cette hauteur. `FG` demande moins de 1 000 m de visibilité, `BR` de 1 000 à 5 000 m. Le METAR et le TAF bruts en sont tirés (`src/vol/bulletin.js`).
+
+### Effets des NOTAM
+
+Le moteur applique ces codes pendant leur période et leurs créneaux (`src/vol/notam.js`) : `QMRLC` et `QFALC` ferment le terrain, `QFUAU` empêche le plein, `QLEAS` coupe le balisage de nuit. Les autres se lisent seulement. En vol, aucun message ne rappelle un NOTAM : c'est au pilote de s'en souvenir. `notam(mission, n)` (`src/vol/notam-brut.js`) donne `{ id, brut, groupes: [{ groupe, sens }] }`. La position de la ligne Q compte depuis 0° N, 0° E, en pleine mer : la carte est fictive.
+
+### Lire les bulletins
+
+- `bulletins(mission, t)` (`src/vol/bulletin.js`) : dernier METAR et TAF de chaque terrain à la minute `t`, bruts. Donne-lui le retard choisi avant le départ : `[{ id, nom, code, obs, metar, taf }]`.
+- `decoder(message, { XABC: 'Sableval' })` (`src/vol/decoder.js`, à charger avec `import()` au premier « Décoder ») : `{ groupes: [{ groupe, sens }], periodes }`. Il ne lit que le message.
+- Comme en vrai : direction du vent à 10° près, visibilité arrondie vers le bas, nuages au-dessus de 5 000 ft non donnés, `CAVOK` quand les conditions sont réunies.
 
 ## Événements
 
@@ -73,7 +83,7 @@ rejouer(mission, e.journal, e.s);                // retrouve l'état : la sauveg
 
 | Action | Quand | Paramètres |
 |---|---|---|
-| `partir` | au sol | `carburant_l` (premier départ seulement), `vers` (destination par défaut) |
+| `partir` | au sol | `carburant_l` (premier départ seulement), `vers` (destination par défaut) ; facultatifs : `via` (un `points[].id` : l'avion y passe d'abord), `alt_ft`, `degagement`, `passagers` (rangs, le pilote est 0), `bagages_kg`, `notes` (numéros de NOTAM). Refusé si la piste est fermée, ou si la masse ou la charge dépasse. `degagement` et `notes` ne changent pas le vol : ils servent au débriefing |
 | `patienter` | au sol | `minutes` |
 | `ravitailler` | au sol, si carburant | `carburant_l` (plein par défaut) ; prend 20 min |
 | `renoncer` | au sol | reste au sol, ou s'arrête là après un déroutement |
@@ -97,7 +107,7 @@ Fin : `{ code, issue: 'bonne' | 'mitigee' | 'mauvaise', s, terrain }` ; codes : 
 
 `analyser(mission, journal, s, limites)` renvoie :
 - `fin` (résultat) et `marge` (`conservee`, `reduite`, `perdue` : qualité des décisions, sur ce que le pilote pouvait savoir) ; `chance` si le vol finit bien malgré une marge perdue ;
-- `terrains[]` : `reel` et `su`, chacun `{ s, motif, encore }`. `s` est la dernière minute où l'on pouvait s'y poser avec la réserve, `null` si jamais ; `motif` dit pourquoi ensuite (`carburant`, `plafond`, `visibilite`, `orage`, `nuit`, `ferme`, `vent`, `piste`) ; `encore` si c'était possible jusqu'au bout ;
+- `terrains[]` : `reel` et `su`, chacun `{ s, motif, encore }`. `s` est la dernière minute où l'on pouvait s'y poser avec la réserve, `null` si jamais ; `motif` dit pourquoi ensuite (`carburant`, `plafond`, `visibilite`, `orage`, `nuit`, `ferme`, `vent`, `piste`) ; `encore` si c'était possible jusqu'au bout ; `notam` : numéro du NOTAM qui fermait ce terrain pendant le vol, ou `null` ;
 - `moment_cle` : `{ s, alternative: { terrain, pose_s, autonomie_min } }`, ou `null` ; l'alternative est un terrain que le pilote croyait possible et où il se serait vraiment posé ;
 - `cause` : `{ debut_s, alerte_s, alternative, derniere_s }` après un accident (nuages, orage, relief, givre), sinon `null` : début du danger, premier signe visible, terrain encore possible à ce moment (ou `null`), dernière minute où se dérouter suffisait ;
 - `points[]` : une ligne par minute de vol, pour le trajet et les courbes ;
@@ -105,7 +115,7 @@ Fin : `{ code, issue: 'bonne' | 'mitigee' | 'mauvaise', s, terrain }` ; codes : 
 
 La marge est réduite dès 5 minutes avec un seul terrain possible, perdue dès qu'il n'en reste aucun, en cas d'accident ou d'arrivée sous la réserve.
 
-Pour l'écran, sans jugement : `prevoir(mission, etat, carburant_l)` donne le vol prévu avant le départ (`min`, `pose_s`, `autonomie_min`) ; `versTerrain(mission, etat, id)` donne `nm`, `route`, `min` et `autonomie_min` estimés par le pilote.
+Avant le départ (`src/vol/preparation.js`, chargé avec Préparer) : `choixDe(mission)` donne les choix par défaut, `naviguer(mission, choix)` le journal, `prevoir(mission, choix)` la durée et le reste, `masse(mission, choix)` le bilan, `dossierDe(mission, choix)` tout ce qu'affiche `dossier.js`, `actionPartir(mission, choix)` l'action. La masse limite le départ et le plein, elle ne change pas les performances. Sans passager à bord, les événements `passager` ne se produisent pas. En vol, sans jugement : `versTerrain(mission, etat, id)` donne `nm`, `route`, `min` et `autonomie_min` estimés par le pilote.
 
 ## Hypothèses du modèle (à reprendre dans l'aide)
 

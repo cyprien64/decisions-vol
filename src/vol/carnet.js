@@ -30,7 +30,8 @@ export function effacer(stockage) {
 
 // Un journal venu d'un fichier : des nombres et des identifiants simples, dans une durée de vol possible. Sinon null.
 const JOUR_S = 24 * 3600;
-const champSain = (x) => typeof x === 'boolean' || (typeof x === 'number' && Math.abs(x) <= JOUR_S) || (typeof x === 'string' && /^[\w-]{1,40}$/.test(x));
+const simple = (x) => typeof x === 'boolean' || (typeof x === 'number' && Math.abs(x) <= JOUR_S) || (typeof x === 'string' && /^[\w/-]{1,40}$/.test(x));
+const champSain = (x) => simple(x) || (Array.isArray(x) && x.length <= 20 && x.every(simple)); // listes : passagers, notes
 const journalSain = (v) => v.s >= 0 && v.s <= JOUR_S && v.journal.length <= 1000
   && v.journal.every((a, i) => a && Number.isInteger(a.s) && a.s >= (v.journal[i - 1]?.s ?? 0) && a.s <= v.s && typeof a.type === 'string' && Object.values(a).every(champSain));
 

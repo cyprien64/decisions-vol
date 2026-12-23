@@ -95,6 +95,28 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await page.locator('#litres').fill('70');
   assert.match(await page.locator('#litres-valeur').innerText(), /70/);
   await page.click('[data-reserve="30"]');
+  // Le dossier : cinq volets, un choix dans chacun, et rien ne se perd en revenant
+  await page.click('[data-aller-a="dossier/vent-de-face/meteo"]');
+  for (const volet of ['meteo', 'notam', 'terrains', 'navigation', 'masse']) {
+    await vu(`#appli[data-ecran="dossier"] .onglets [data-aller-a$="/${volet}"][aria-current]`);
+    assert.notEqual(await page.evaluate(() => [...document.styleSheets].some((s) => s.href?.endsWith('dossier.css')) || !!globalThis.FICHIERS), false, 'style du dossier chargé');
+    await controler(`dossier, ${volet}`);
+    await photo(`2-dossier-${volet}`);
+    if (volet === 'meteo') { await page.locator('.decoder summary').first().click(); await controler('décodage'); }
+    if (volet === 'notam') { await page.locator('[data-notam]').first().click(); assert.equal(await page.locator('[data-notam][aria-pressed=true]').count(), 1); }
+    if (volet === 'navigation') {
+      const avant = await page.locator('#journal').innerText();
+      await page.click('[data-choix="via"]:not([data-valeur=""])');
+      await page.click('[data-choix="alt_ft"][aria-pressed=false]');
+      assert.notEqual(await page.locator('#journal').innerText(), avant, 'le journal suit les choix');
+    }
+    if (volet === 'masse') { await page.locator('#bagages').fill('45'); assert.match(await page.locator('#bilan-masse').innerText(), /45/); }
+    await page.click('.dossier .principal');
+  }
+  await vu('#calcul');
+  assert.match(await page.locator('#litres-valeur').innerText(), /70/, 'le carburant choisi est gardé');
+  assert.match(await page.locator('.missions').innerText(), /1.dans tes notes[\s\S]*Par /, 'les choix sont gardés');
+  await page.locator('#litres').fill('75');
   await faire('partir');
   await vu('.vol');
   await page.click('[data-temps="60"]');
@@ -113,6 +135,12 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await vu('.vol');
   assert.deepEqual([await valeur('heure'), await valeur('autonomie')], [heure, autonomie], 'le vol reprend au même endroit');
   await faire('lu');
+  await faire('plus');
+  await faire('notes');
+  await vu('dialog .journal');
+  assert.equal(await page.locator('dialog .brut').count(), 1, 'le NOTAM gardé se relit en vol');
+  await photo('4-notes');
+  await faire('fermer');
 
   await faire('aller');
   await vu('dialog[open]');
@@ -164,6 +192,16 @@ async function jouer(format, { defaultBrowserType, ...options }) {
     await controler(r);
     await photo(`9-${r}`);
   }
+  // Trop lourd : on ne part pas, et l'écran dit de combien
+  await page.evaluate(() => { location.hash = 'preparer/passagers-presses'; });
+  await vu('#appli[data-ecran="preparer"] #litres');
+  await page.locator('#litres').fill('75');
+  await faire('partir');
+  assert.match(await page.locator('#refus').innerText(), /9.kg de plus/);
+  await controler('refus');
+  await photo('11-refus');
+  await page.locator('#litres').fill('60');
+  assert.ok(await page.locator('#refus').isHidden());
   // Filtre par facteur, puis vol libre : la mission fabriquée survit à un rechargement
   await page.click('.barre a[href="#voler"]');
   await page.click('[data-filtre="orage"]');
