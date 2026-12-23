@@ -9,7 +9,7 @@
   "carburant"
  ],
  "resume": "Tout va bien, jusqu’au moment où ta destination ferme.",
- "briefing": "Tu vas d’Orsonne à Marvance avec un peu de marge en carburant. Champlay est proche de l’arrivée et vend du carburant. Bois-Renard est tout près aussi, mais sa piste ne fait que 420 m et ton avion en demande 500.",
+ "briefing": "Tu vas d’Orsonne à Marvance avec un peu de marge en carburant. Champlay est proche de l’arrivée. Bois-Renard est tout près aussi, mais sa piste ne fait que 420 m et ton avion en demande 500.",
  "depart": "orsonne",
  "destination": "marvance",
  "heure": "14:00",
@@ -18,12 +18,15 @@
   "fictif": true,
   "tas_kt": 100,
   "conso_l_h": 30,
-  "montee_ft_min": 500
+  "montee_ft_min": 500,
+  "masse_vide_kg": 620,
+  "masse_max_kg": 945
  },
  "carburant": {
   "defaut_l": 50,
   "max_l": 75,
-  "reserve_min": 30
+  "reserve_min": 30,
+  "densite_kg_l": 0.72
  },
  "prevision": {
   "texte": "Vent faible. Ciel dégagé, visibilité supérieure à 10 km.",
@@ -37,7 +40,8 @@
   "ciel": {
    "plafond_ft": null,
    "visi_m": 10000
-  }
+  },
+  "couches": []
  },
  "monde": {
   "largeur_nm": 120,
@@ -66,7 +70,10 @@
        "kt": 4
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 21,
+      "rosee_c": 8,
+      "qnh": 1018
      },
      {
       "t_min": 0,
@@ -75,7 +82,10 @@
        "kt": 4
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 21,
+      "rosee_c": 8,
+      "qnh": 1018
      },
      {
       "t_min": 30,
@@ -84,7 +94,10 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 22,
+      "rosee_c": 9,
+      "qnh": 1018
      },
      {
       "t_min": 60,
@@ -93,7 +106,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 22,
+      "rosee_c": 9,
+      "qnh": 1018
      },
      {
       "t_min": 90,
@@ -102,7 +118,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 23,
+      "rosee_c": 10,
+      "qnh": 1018
      },
      {
       "t_min": 120,
@@ -111,7 +130,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 23,
+      "rosee_c": 10,
+      "qnh": 1018
      },
      {
       "t_min": 150,
@@ -120,7 +142,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 24,
+      "rosee_c": 11,
+      "qnh": 1018
      },
      {
       "t_min": 180,
@@ -129,7 +154,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 24,
+      "rosee_c": 11,
+      "qnh": 1018
      },
      {
       "t_min": 210,
@@ -138,7 +166,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 25,
+      "rosee_c": 12,
+      "qnh": 1018
      },
      {
       "t_min": 240,
@@ -147,7 +178,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 25,
+      "rosee_c": 12,
+      "qnh": 1018
      }
     ],
     "taf": [
@@ -161,6 +195,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XORS",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Éviter le survol du haras à l’ouest."
     ]
    },
    {
@@ -186,7 +228,10 @@
        "kt": 4
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 21,
+      "rosee_c": 8,
+      "qnh": 1018
      },
      {
       "t_min": 0,
@@ -195,7 +240,10 @@
        "kt": 4
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 21,
+      "rosee_c": 8,
+      "qnh": 1018
      },
      {
       "t_min": 30,
@@ -204,7 +252,10 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 22,
+      "rosee_c": 9,
+      "qnh": 1018
      },
      {
       "t_min": 60,
@@ -213,7 +264,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 22,
+      "rosee_c": 9,
+      "qnh": 1018
      },
      {
       "t_min": 90,
@@ -222,7 +276,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 23,
+      "rosee_c": 10,
+      "qnh": 1018
      },
      {
       "t_min": 120,
@@ -231,7 +288,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 23,
+      "rosee_c": 10,
+      "qnh": 1018
      },
      {
       "t_min": 150,
@@ -240,7 +300,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 24,
+      "rosee_c": 11,
+      "qnh": 1018
      },
      {
       "t_min": 180,
@@ -249,7 +312,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 24,
+      "rosee_c": 11,
+      "qnh": 1018
      },
      {
       "t_min": 210,
@@ -258,7 +324,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 25,
+      "rosee_c": 12,
+      "qnh": 1018
      },
      {
       "t_min": 240,
@@ -267,7 +336,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 25,
+      "rosee_c": 12,
+      "qnh": 1018
      }
     ],
     "taf": [
@@ -281,6 +353,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XMVC",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Activité de planeurs."
     ]
    },
    {
@@ -306,7 +386,10 @@
        "kt": 4
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 21,
+      "rosee_c": 8,
+      "qnh": 1018
      },
      {
       "t_min": 0,
@@ -315,7 +398,10 @@
        "kt": 4
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 21,
+      "rosee_c": 8,
+      "qnh": 1018
      },
      {
       "t_min": 30,
@@ -324,7 +410,10 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 22,
+      "rosee_c": 9,
+      "qnh": 1018
      },
      {
       "t_min": 60,
@@ -333,7 +422,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 22,
+      "rosee_c": 9,
+      "qnh": 1018
      },
      {
       "t_min": 90,
@@ -342,7 +434,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 23,
+      "rosee_c": 10,
+      "qnh": 1018
      },
      {
       "t_min": 120,
@@ -351,7 +446,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 23,
+      "rosee_c": 10,
+      "qnh": 1018
      },
      {
       "t_min": 150,
@@ -360,7 +458,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 24,
+      "rosee_c": 11,
+      "qnh": 1018
      },
      {
       "t_min": 180,
@@ -369,7 +470,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 24,
+      "rosee_c": 11,
+      "qnh": 1018
      },
      {
       "t_min": 210,
@@ -378,7 +482,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 25,
+      "rosee_c": 12,
+      "qnh": 1018
      },
      {
       "t_min": 240,
@@ -387,7 +494,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 25,
+      "rosee_c": 12,
+      "qnh": 1018
      }
     ],
     "taf": [
@@ -401,6 +511,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XCPL",
+    "circuit": {
+     "cote": "droite",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Village en finale 28."
     ]
    },
    {
@@ -416,7 +534,15 @@
     },
     "services": [],
     "eclaire": false,
-    "observations": []
+    "observations": [],
+    "code": "XBRN",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Herbe, piste courte : 420 m. Arbres aux deux seuils."
+    ]
    }
   ],
   "relief": [
@@ -586,5 +712,88 @@
    "consulte": "2026-12-23",
    "statut": "verifie"
   }
- }
+ },
+ "jour": 15,
+ "mois": 6,
+ "charge": {
+  "max_kg": 325,
+  "passagers": [
+   {
+    "nom": "Toi",
+    "kg": 80
+   },
+   {
+    "nom": "Ton cousin",
+    "kg": 80
+   },
+   {
+    "nom": "Ta cousine",
+    "kg": 64
+   }
+  ],
+  "bagages_kg": 15,
+  "bagages_max_kg": 45
+ },
+ "points": [
+  {
+   "id": "tournay",
+   "nom": "Tournay-la-Rive",
+   "x": 60,
+   "y": 28
+  },
+  {
+   "id": "marv",
+   "nom": "La Marvance",
+   "x": 74,
+   "y": 40
+  }
+ ],
+ "notams": [
+  {
+   "id": "X0192/26",
+   "code_q": "QFUAU",
+   "portee": "A",
+   "lieu": "champlay",
+   "de_min": -600,
+   "a_min": 720,
+   "texte": "CARBURANT AVGAS NON DISPONIBLE.",
+   "decode": "Il n’y a pas de carburant à Champlay aujourd’hui."
+  },
+  {
+   "id": "X0229/26",
+   "code_q": "QWGLW",
+   "portee": "W",
+   "lieu": "marvance",
+   "de_min": -20160,
+   "a_min": 20160,
+   "creneaux": "0900-1800",
+   "bas": 0,
+   "haut": 3500,
+   "x": 98,
+   "y": 52,
+   "rayon_nm": 3,
+   "texte": "ACTIVITE PLANEURS. TREUILLAGE.",
+   "decode": "Des planeurs sont lancés au treuil sur le terrain."
+  },
+  {
+   "id": "X0266/26",
+   "code_q": "QMXLC",
+   "portee": "A",
+   "lieu": "orsonne",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "TWY C FERME.",
+   "decode": "Une voie de circulation est fermée. La piste reste ouverte."
+  },
+  {
+   "id": "X0303/26",
+   "code_q": "QOBCE",
+   "portee": "A",
+   "lieu": "champlay",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "GRUE ERIGEE 1KM A L’EST DU TERRAIN. HAUTEUR 150FT. BALISEE DE JOUR ET DE NUIT.",
+   "decode": "Une grue de 150 ft a été montée près du terrain. Elle est balisée."
+  }
+ ]
 }

@@ -19,12 +19,15 @@
   "fictif": true,
   "tas_kt": 100,
   "conso_l_h": 30,
-  "montee_ft_min": 500
+  "montee_ft_min": 500,
+  "masse_vide_kg": 620,
+  "masse_max_kg": 945
  },
  "carburant": {
   "defaut_l": 46,
   "max_l": 75,
-  "reserve_min": 30
+  "reserve_min": 30,
+  "densite_kg_l": 0.72
  },
  "prevision": {
   "texte": "Vent calme. Brouillard en vallée, qui se dissipe vers 09 h 00. Ciel dégagé au-dessus.",
@@ -38,7 +41,42 @@
   "ciel": {
    "plafond_ft": null,
    "visi_m": 10000
-  }
+  },
+  "couches": [
+   {
+    "t_min": 0,
+    "zone": [
+     [
+      62,
+      84
+     ],
+     [
+      88,
+      84
+     ],
+     [
+      111.5,
+      52
+     ],
+     [
+      104,
+      38
+     ],
+     [
+      86,
+      44
+     ],
+     [
+      66,
+      64
+     ]
+    ],
+    "quantite": "OVC",
+    "base_ft": 300,
+    "sommet_ft": 700,
+    "temps": "FG"
+   }
+  ]
  },
  "monde": {
   "largeur_nm": 115,
@@ -68,7 +106,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 6,
+      "rosee_c": -1,
+      "qnh": 1026
      },
      {
       "t_min": 0,
@@ -77,7 +118,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 7,
+      "rosee_c": 0,
+      "qnh": 1026
      },
      {
       "t_min": 30,
@@ -86,7 +130,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 7,
+      "rosee_c": 0,
+      "qnh": 1026
      },
      {
       "t_min": 60,
@@ -95,7 +142,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": 1,
+      "qnh": 1026
      },
      {
       "t_min": 90,
@@ -104,7 +154,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": 1,
+      "qnh": 1026
      },
      {
       "t_min": 120,
@@ -113,7 +166,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 2,
+      "qnh": 1026
      },
      {
       "t_min": 150,
@@ -122,7 +178,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 2,
+      "qnh": 1026
      },
      {
       "t_min": 180,
@@ -131,7 +190,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 10,
+      "rosee_c": 3,
+      "qnh": 1026
      },
      {
       "t_min": 210,
@@ -140,7 +202,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 10,
+      "rosee_c": 3,
+      "qnh": 1026
      },
      {
       "t_min": 240,
@@ -149,7 +214,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 11,
+      "rosee_c": 4,
+      "qnh": 1026
      }
     ],
     "taf": [
@@ -163,6 +231,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XRCV",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Terrain au-dessus de la vallée."
     ]
    },
    {
@@ -189,7 +265,16 @@
       },
       "visi_m": 300,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 7,
+      "rosee_c": 7,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 0,
@@ -199,7 +284,16 @@
       },
       "visi_m": 300,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 8,
+      "rosee_c": 8,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 30,
@@ -209,7 +303,16 @@
       },
       "visi_m": 300,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 8,
+      "rosee_c": 8,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 60,
@@ -219,7 +322,16 @@
       },
       "visi_m": 300,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 9,
+      "rosee_c": 9,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 90,
@@ -229,7 +341,16 @@
       },
       "visi_m": 300,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 9,
+      "rosee_c": 9,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 120,
@@ -239,7 +360,16 @@
       },
       "visi_m": 300,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 10,
+      "rosee_c": 10,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 150,
@@ -249,7 +379,16 @@
       },
       "visi_m": 300,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 10,
+      "rosee_c": 10,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 180,
@@ -259,7 +398,16 @@
       },
       "visi_m": 300,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 11,
+      "rosee_c": 11,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 210,
@@ -269,7 +417,16 @@
       },
       "visi_m": 300,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 11,
+      "rosee_c": 11,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 240,
@@ -279,7 +436,16 @@
       },
       "visi_m": 300,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 12,
+      "rosee_c": 12,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      }
     ],
     "taf": [
@@ -304,6 +470,14 @@
       "visi_m": 9000,
       "plafond_ft": null
      }
+    ],
+    "code": "XLGP",
+    "circuit": {
+     "cote": "droite",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Fond de vallée. Brouillard fréquent en automne."
     ]
    },
    {
@@ -330,7 +504,16 @@
       },
       "visi_m": 500,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 7,
+      "rosee_c": 7,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 0,
@@ -340,7 +523,16 @@
       },
       "visi_m": 500,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 8,
+      "rosee_c": 8,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 30,
@@ -350,7 +542,16 @@
       },
       "visi_m": 500,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 8,
+      "rosee_c": 8,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 60,
@@ -360,7 +561,16 @@
       },
       "visi_m": 500,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 9,
+      "rosee_c": 9,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 90,
@@ -370,7 +580,16 @@
       },
       "visi_m": 500,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 9,
+      "rosee_c": 9,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 120,
@@ -380,7 +599,16 @@
       },
       "visi_m": 500,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 10,
+      "rosee_c": 10,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 150,
@@ -390,7 +618,16 @@
       },
       "visi_m": 500,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 10,
+      "rosee_c": 10,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 180,
@@ -400,7 +637,16 @@
       },
       "visi_m": 500,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 11,
+      "rosee_c": 11,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 210,
@@ -410,7 +656,16 @@
       },
       "visi_m": 500,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 11,
+      "rosee_c": 11,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      },
      {
       "t_min": 240,
@@ -420,7 +675,16 @@
       },
       "visi_m": 500,
       "plafond_ft": 200,
-      "temps": "FG"
+      "temps": "FG",
+      "temp_c": 12,
+      "rosee_c": 12,
+      "qnh": 1026,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 200
+       }
+      ]
      }
     ],
     "taf": [
@@ -445,6 +709,14 @@
       "visi_m": 9000,
       "plafond_ft": null
      }
+    ],
+    "code": "XABM",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Fond de vallée. Brouillard fréquent en automne."
     ]
    },
    {
@@ -470,7 +742,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 5,
+      "rosee_c": -2,
+      "qnh": 1026
      },
      {
       "t_min": 0,
@@ -479,7 +754,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 6,
+      "rosee_c": -1,
+      "qnh": 1026
      },
      {
       "t_min": 30,
@@ -488,7 +766,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 6,
+      "rosee_c": -1,
+      "qnh": 1026
      },
      {
       "t_min": 60,
@@ -497,7 +778,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 7,
+      "rosee_c": 0,
+      "qnh": 1026
      },
      {
       "t_min": 90,
@@ -506,7 +790,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 7,
+      "rosee_c": 0,
+      "qnh": 1026
      },
      {
       "t_min": 120,
@@ -515,7 +802,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": 1,
+      "qnh": 1026
      },
      {
       "t_min": 150,
@@ -524,7 +814,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": 1,
+      "qnh": 1026
      },
      {
       "t_min": 180,
@@ -533,7 +826,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 2,
+      "qnh": 1026
      },
      {
       "t_min": 210,
@@ -542,7 +838,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 2,
+      "qnh": 1026
      },
      {
       "t_min": 240,
@@ -551,7 +850,10 @@
        "kt": 2
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 10,
+      "rosee_c": 3,
+      "qnh": 1026
      }
     ],
     "taf": [
@@ -565,6 +867,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XFTB",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Plateau à 1 200 ft. Rarement dans le brouillard."
     ]
    }
   ],
@@ -729,5 +1039,68 @@
    "consulte": "2026-12-23",
    "statut": "verifie"
   }
- }
+ },
+ "jour": 15,
+ "mois": 10,
+ "charge": {
+  "max_kg": 325,
+  "passagers": [
+   {
+    "nom": "Toi",
+    "kg": 80
+   },
+   {
+    "nom": "Ton père",
+    "kg": 76
+   }
+  ],
+  "bagages_kg": 6,
+  "bagages_max_kg": 45
+ },
+ "points": [
+  {
+   "id": "plateau",
+   "nom": "Le plateau",
+   "x": 50,
+   "y": 55
+  },
+  {
+   "id": "longue",
+   "nom": "La Longue",
+   "x": 84,
+   "y": 64
+  }
+ ],
+ "notams": [
+  {
+   "id": "X0220/26",
+   "code_q": "QMRLT",
+   "portee": "A",
+   "lieu": "fontbelle",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "RWY 09/27 LONGUEUR UTILISABLE LIMITEE A 600M CAUSE TRAVAUX SEUIL 27.",
+   "decode": "La piste de Fontbelle ne fait plus que 600 m utilisables. Compare avec ce que demande ton avion."
+  },
+  {
+   "id": "X0257/26",
+   "code_q": "QFUAU",
+   "portee": "A",
+   "lieu": "aubemont",
+   "de_min": -600,
+   "a_min": 720,
+   "texte": "CARBURANT AVGAS NON DISPONIBLE.",
+   "decode": "Il n’y a pas de carburant à Aubemont aujourd’hui."
+  },
+  {
+   "id": "X0294/26",
+   "code_q": "QOBCE",
+   "portee": "A",
+   "lieu": "longpre",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "GRUE ERIGEE 1KM AU SUD-EST DU SEUIL 26. HAUTEUR 150FT. BALISEE DE JOUR ET DE NUIT.",
+   "decode": "Une grue de 150 ft a été montée près du terrain. Elle est balisée."
+  }
+ ]
 }

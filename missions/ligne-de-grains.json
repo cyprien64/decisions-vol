@@ -19,12 +19,15 @@
   "fictif": true,
   "tas_kt": 100,
   "conso_l_h": 30,
-  "montee_ft_min": 500
+  "montee_ft_min": 500,
+  "masse_vide_kg": 620,
+  "masse_max_kg": 945
  },
  "carburant": {
   "defaut_l": 62,
   "max_l": 75,
-  "reserve_min": 30
+  "reserve_min": 30,
+  "densite_kg_l": 0.72
  },
  "prevision": {
   "texte": "Vent de sud-ouest 12 kt. Orages isolés en soirée. Visibilité supérieure à 10 km hors averses.",
@@ -38,7 +41,59 @@
   "ciel": {
    "plafond_ft": 6000,
    "visi_m": 10000
-  }
+  },
+  "couches": [
+   {
+    "t_min": 0,
+    "zone": [
+     [
+      1,
+      1
+     ],
+     [
+      123.5,
+      1
+     ],
+     [
+      123.5,
+      89
+     ],
+     [
+      1,
+      89
+     ]
+    ],
+    "quantite": "SCT",
+    "base_ft": 6000,
+    "sommet_ft": 9000
+   },
+   {
+    "t_min": 180,
+    "zone": [
+     [
+      1,
+      1
+     ],
+     [
+      45,
+      1
+     ],
+     [
+      50,
+      89
+     ],
+     [
+      1,
+      89
+     ]
+    ],
+    "quantite": "BKN",
+    "base_ft": 3000,
+    "sommet_ft": 35000,
+    "temps": "TS",
+    "isole": true
+   }
+  ]
  },
  "monde": {
   "largeur_nm": 125,
@@ -67,7 +122,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 26,
+      "rosee_c": 17,
+      "qnh": 1008
      },
      {
       "t_min": 0,
@@ -76,7 +134,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 26,
+      "rosee_c": 17,
+      "qnh": 1007
      },
      {
       "t_min": 30,
@@ -85,7 +146,10 @@
        "kt": 13
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 27,
+      "rosee_c": 18,
+      "qnh": 1007
      },
      {
       "t_min": 60,
@@ -94,7 +158,10 @@
        "kt": 12
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 27,
+      "rosee_c": 18,
+      "qnh": 1006
      },
      {
       "t_min": 90,
@@ -103,7 +170,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 28,
+      "rosee_c": 19,
+      "qnh": 1006
      },
      {
       "t_min": 120,
@@ -112,7 +182,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 28,
+      "rosee_c": 19,
+      "qnh": 1005
      },
      {
       "t_min": 150,
@@ -121,7 +194,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 29,
+      "rosee_c": 20,
+      "qnh": 1005
      },
      {
       "t_min": 180,
@@ -130,7 +206,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 29,
+      "rosee_c": 20,
+      "qnh": 1004
      },
      {
       "t_min": 210,
@@ -139,7 +218,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 30,
+      "rosee_c": 21,
+      "qnh": 1004
      },
      {
       "t_min": 240,
@@ -148,7 +230,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 30,
+      "rosee_c": 21,
+      "qnh": 1003
      }
     ],
     "taf": [
@@ -162,6 +247,14 @@
       "visi_m": 10000,
       "plafond_ft": 5700
      }
+    ],
+    "code": "XCRC",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Hangar possible pour les avions de passage."
     ]
    },
    {
@@ -189,7 +282,20 @@
       },
       "visi_m": 2500,
       "plafond_ft": 1200,
-      "temps": "TS"
+      "temps": "TS",
+      "temp_c": 26,
+      "rosee_c": 23,
+      "qnh": 1008,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 800
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 1200
+       }
+      ]
      },
      {
       "t_min": 0,
@@ -200,7 +306,20 @@
       },
       "visi_m": 2500,
       "plafond_ft": 1200,
-      "temps": "TS"
+      "temps": "TS",
+      "temp_c": 26,
+      "rosee_c": 23,
+      "qnh": 1007,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 800
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 1200
+       }
+      ]
      },
      {
       "t_min": 30,
@@ -209,7 +328,10 @@
        "kt": 13
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 27,
+      "rosee_c": 18,
+      "qnh": 1007
      },
      {
       "t_min": 60,
@@ -218,7 +340,10 @@
        "kt": 12
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 27,
+      "rosee_c": 18,
+      "qnh": 1006
      },
      {
       "t_min": 90,
@@ -227,7 +352,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 28,
+      "rosee_c": 19,
+      "qnh": 1006
      },
      {
       "t_min": 120,
@@ -236,7 +364,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 28,
+      "rosee_c": 19,
+      "qnh": 1005
      },
      {
       "t_min": 150,
@@ -245,7 +376,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 29,
+      "rosee_c": 20,
+      "qnh": 1005
      },
      {
       "t_min": 180,
@@ -254,7 +388,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 29,
+      "rosee_c": 20,
+      "qnh": 1004
      },
      {
       "t_min": 210,
@@ -263,7 +400,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 30,
+      "rosee_c": 21,
+      "qnh": 1004
      },
      {
       "t_min": 240,
@@ -272,7 +412,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 30,
+      "rosee_c": 21,
+      "qnh": 1003
      }
     ],
     "taf": [
@@ -286,6 +429,14 @@
       "visi_m": 10000,
       "plafond_ft": 5700
      }
+    ],
+    "code": "XSVR",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Éviter le survol du lac au sud."
     ]
    },
    {
@@ -311,7 +462,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 26,
+      "rosee_c": 17,
+      "qnh": 1008
      },
      {
       "t_min": 0,
@@ -320,7 +474,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 26,
+      "rosee_c": 17,
+      "qnh": 1007
      },
      {
       "t_min": 30,
@@ -329,7 +486,10 @@
        "kt": 13
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 27,
+      "rosee_c": 18,
+      "qnh": 1007
      },
      {
       "t_min": 60,
@@ -338,7 +498,10 @@
        "kt": 12
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 27,
+      "rosee_c": 18,
+      "qnh": 1006
      },
      {
       "t_min": 90,
@@ -349,7 +512,20 @@
       },
       "visi_m": 2500,
       "plafond_ft": 1100,
-      "temps": "TS"
+      "temps": "TS",
+      "temp_c": 28,
+      "rosee_c": 25,
+      "qnh": 1006,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 800
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 1100
+       }
+      ]
      },
      {
       "t_min": 120,
@@ -360,7 +536,20 @@
       },
       "visi_m": 3500,
       "plafond_ft": 1900,
-      "temps": "TS"
+      "temps": "TS",
+      "temp_c": 28,
+      "rosee_c": 23,
+      "qnh": 1005,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 1300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 1900
+       }
+      ]
      },
      {
       "t_min": 150,
@@ -369,7 +558,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 29,
+      "rosee_c": 20,
+      "qnh": 1005
      },
      {
       "t_min": 180,
@@ -378,7 +570,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 29,
+      "rosee_c": 20,
+      "qnh": 1004
      },
      {
       "t_min": 210,
@@ -387,7 +582,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 30,
+      "rosee_c": 21,
+      "qnh": 1004
      },
      {
       "t_min": 240,
@@ -396,7 +594,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 30,
+      "rosee_c": 21,
+      "qnh": 1003
      }
     ],
     "taf": [
@@ -410,6 +611,14 @@
       "visi_m": 10000,
       "plafond_ft": 5600
      }
+    ],
+    "code": "XFGV",
+    "circuit": {
+     "cote": "droite",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Ville au nord du terrain."
     ]
    },
    {
@@ -425,7 +634,15 @@
     },
     "services": [],
     "eclaire": false,
-    "observations": []
+    "observations": [],
+    "code": "XLDH",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Herbe. Terrain sans service."
+    ]
    }
   ],
   "relief": [
@@ -632,5 +849,74 @@
    "consulte": "2026-12-23",
    "statut": "verifie"
   }
- }
+ },
+ "jour": 15,
+ "mois": 7,
+ "charge": {
+  "max_kg": 325,
+  "passagers": [
+   {
+    "nom": "Toi",
+    "kg": 80
+   },
+   {
+    "nom": "Ton ami",
+    "kg": 81
+   }
+  ],
+  "bagages_kg": 12,
+  "bagages_max_kg": 45
+ },
+ "points": [
+  {
+   "id": "fgv",
+   "nom": "Fontgrave-Ville",
+   "x": 64,
+   "y": 34
+  },
+  {
+   "id": "voie",
+   "nom": "Voie rapide",
+   "x": 88,
+   "y": 44
+  }
+ ],
+ "notams": [
+  {
+   "id": "X0206/26",
+   "code_q": "QMRLC",
+   "portee": "A",
+   "lieu": "lande",
+   "de_min": -600,
+   "a_min": 720,
+   "texte": "RWY 04/22 FERMEE. TERRAIN DETREMPE.",
+   "decode": "La piste en herbe de La Lande-Haute est fermée aujourd’hui : le sol est trop mouillé."
+  },
+  {
+   "id": "X0243/26",
+   "code_q": "QWPLW",
+   "portee": "W",
+   "lieu": "fontgrave",
+   "de_min": -20160,
+   "a_min": 20160,
+   "creneaux": "SAT SUN 0800-1800",
+   "x": 74,
+   "y": 26,
+   "rayon_nm": 2,
+   "bas": 0,
+   "haut": 9500,
+   "texte": "PARACHUTAGES. RAYON 2NM.",
+   "decode": "Des parachutistes sautent dans un rayon de 2 NM, seulement pendant les créneaux indiqués."
+  },
+  {
+   "id": "X0280/26",
+   "code_q": "QMXLC",
+   "portee": "A",
+   "lieu": "saintevaire",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "TWY B FERME.",
+   "decode": "Une voie de circulation est fermée. La piste reste ouverte."
+  }
+ ]
 }
