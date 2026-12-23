@@ -9,3 +9,14 @@
 
 Les AMC sont des moyens acceptables de conformité, pas le règlement lui-même : le site le dit.
 Minimums VMC, hauteurs et règles de nuit : aucun chiffre réglementaire n'est cité en v1. Les limites proposées sont des choix personnels.
+
+## Missions de la version 2 (relues le 23/12/2026)
+
+| Clé | Document | Ce qui a été contrôlé |
+|---|---|---|
+| SERA5001 | même document DGAC, v2.3, tableau S5-1 et FRA.5001 | espace non contrôlé, bas : hors des nuages, sol en vue, 5 km, ou 1 500 m à 140 kt au plus |
+| SERA5005C | même document, SERA.5005 c) et recommandation française | VFR de nuit : plafond de 1 500 ft au moins |
+| SERA11010, SERA11013 | même document | aide aux aéronefs égarés ; panne à signaler sans retard à l'organisme de contrôle intéressé |
+| NCO125 | EASA, AMC1 NCO.OP.125(b) | 45 min de réserve de nuit |
+
+Orages, fatigue, pression des passagers et panne électrique : les leçons sont des conseils, pas des règles. Avions, terrains et météo sont fictifs.

@@ -1,0 +1,590 @@
+{
+ "format": 1,
+ "id": "piste-bloquee",
+ "titre": "La piste est bloquée",
+ "theme": "Terrain",
+ "difficulte": 2,
+ "facteurs": [
+  "piste",
+  "carburant"
+ ],
+ "resume": "Tout va bien, jusqu’au moment où ta destination ferme.",
+ "briefing": "Tu vas d’Orsonne à Marvance avec peu de carburant en trop. Champlay est proche de l’arrivée et vend du carburant. Bois-Renard est tout près aussi, mais sa piste ne fait que 420 m et ton avion en demande 500.",
+ "depart": "orsonne",
+ "destination": "marvance",
+ "heure": "14:00",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 45,
+  "max_l": 75,
+  "reserve_min": 30
+ },
+ "prevision": {
+  "texte": "Vent faible. Ciel dégagé, visibilité supérieure à 10 km.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 200,
+    "kt": 6
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 120,
+  "hauteur_nm": 80,
+  "terrains": [
+   {
+    "id": "orsonne",
+    "nom": "Orsonne",
+    "x": 14,
+    "y": 22,
+    "alt_ft": 350,
+    "piste": {
+     "long_m": 1000,
+     "revetement": "dur",
+     "qfu": "03/21"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 200,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 200,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 210,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 200,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "marvance",
+    "nom": "Marvance",
+    "x": 98,
+    "y": 52,
+    "alt_ft": 300,
+    "piste": {
+     "long_m": 1200,
+     "revetement": "dur",
+     "qfu": "05/23"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 200,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 200,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 210,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 200,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "champlay",
+    "nom": "Champlay",
+    "x": 82,
+    "y": 27,
+    "alt_ft": 420,
+    "piste": {
+     "long_m": 900,
+     "revetement": "dur",
+     "qfu": "10/28"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 200,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 200,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 210,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 210,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 200,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "boisrenard",
+    "nom": "Bois-Renard",
+    "x": 104,
+    "y": 68,
+    "alt_ft": 380,
+    "piste": {
+     "long_m": 420,
+     "revetement": "herbe",
+     "qfu": "04/22"
+    },
+    "services": [],
+    "eclaire": false,
+    "observations": []
+   }
+  ],
+  "relief": [
+   {
+    "x": 50,
+    "y": 60,
+    "rayon_nm": 13,
+    "sommet_ft": 1600
+   }
+  ],
+  "reperes": [
+   {
+    "type": "riviere",
+    "nom": "La Marvance",
+    "points": [
+     [
+      70,
+      0
+     ],
+     [
+      74,
+      30
+     ],
+     [
+      92,
+      48
+     ],
+     [
+      119.5,
+      56
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Tournay-la-Rive",
+    "points": [
+     [
+      60,
+      28
+     ]
+    ]
+   },
+   {
+    "type": "route",
+    "nom": "Grande route",
+    "points": [
+     [
+      0,
+      30
+     ],
+     [
+      40,
+      32
+     ],
+     [
+      90,
+      44
+     ],
+     [
+      119.5,
+      46
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 200,
+    "kt": 6
+   },
+   {
+    "t_min": 60,
+    "dir": 210,
+    "kt": 10
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 15000
+  },
+  "masses": []
+ },
+ "evenements": [
+  {
+   "id": "planeur",
+   "quand": [
+    [
+     "t",
+     ">=",
+     38
+    ]
+   ],
+   "type": "radio",
+   "texte": "Marvance : un avion est immobilisé sur la piste, train cassé. Piste fermée. Personne ne sait dire pour combien de temps.",
+   "effet": {
+    "fermer": "marvance"
+   }
+  },
+  {
+   "id": "photo",
+   "quand": [
+    [
+     "t",
+     ">=",
+     18
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Tu peux pencher un peu ? Je prends une photo. »",
+   "pause": false
+  },
+  {
+   "id": "ouverte",
+   "quand": [
+    [
+     "t",
+     ">=",
+     95
+    ]
+   ],
+   "type": "radio",
+   "texte": "Marvance : la piste est dégagée.",
+   "effet": {
+    "ouvrir": "marvance"
+   }
+  },
+  {
+   "id": "presque",
+   "quand": [
+    [
+     "fait:planeur",
+     "=",
+     true
+    ],
+    [
+     "distance:marvance",
+     "<=",
+     14
+    ]
+   ],
+   "type": "passager",
+   "texte": "« On est presque arrivés. Ils vont bien le pousser, cet avion ? »"
+  }
+ ],
+ "lecons": [
+  "Tourner en attendant une piste use la réserve sans rien garantir. Choisis d’avance l’heure à laquelle tu pars ailleurs.",
+  "Le terrain le plus proche n’est utile que si sa piste est assez longue."
+ ],
+ "sources": {
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale (30 min de jour, 45 min de nuit)",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA11012": {
+   "titre": "Règlement (UE) 923/2012, SERA.11012 b) : urgence carburant",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}

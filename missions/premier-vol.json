@@ -1,0 +1,451 @@
+{
+ "format": 1,
+ "id": "premier-vol",
+ "titre": "Une averse sur la route",
+ "theme": "Météo",
+ "difficulte": 1,
+ "facteurs": [
+  "plafond",
+  "visibilite"
+ ],
+ "resume": "Un vol court par beau temps. Il y a juste une averse au milieu.",
+ "briefing": "Tu vas de Valmorin à Pontarel, de jour. Le ciel est bien dégagé, avec quelques averses isolées prévues. Les Aulnes, au nord de ta route, est un terrain en herbe que tu connais.",
+ "depart": "valmorin",
+ "destination": "pontarel",
+ "heure": "09:00",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 50,
+  "max_l": 75,
+  "reserve_min": 30
+ },
+ "prevision": {
+  "texte": "Vent de sud-ouest 8 kt. Peu nuageux, averses isolées. Visibilité supérieure à 10 km.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 240,
+    "kt": 8
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 100,
+  "hauteur_nm": 80,
+  "terrains": [
+   {
+    "id": "valmorin",
+    "nom": "Valmorin",
+    "x": 20,
+    "y": 30,
+    "alt_ft": 300,
+    "piste": {
+     "long_m": 1000,
+     "revetement": "dur",
+     "qfu": "07/25"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 240,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 240,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 240,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "pontarel",
+    "nom": "Pontarel",
+    "x": 76,
+    "y": 46,
+    "alt_ft": 250,
+    "piste": {
+     "long_m": 1100,
+     "revetement": "dur",
+     "qfu": "06/24"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 240,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 240,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 240,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 240,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "aulnes",
+    "nom": "Les Aulnes",
+    "x": 47,
+    "y": 60,
+    "alt_ft": 350,
+    "piste": {
+     "long_m": 700,
+     "revetement": "herbe",
+     "qfu": "08/26"
+    },
+    "services": [],
+    "eclaire": false,
+    "observations": []
+   }
+  ],
+  "relief": [
+   {
+    "x": 60,
+    "y": 14,
+    "rayon_nm": 11,
+    "sommet_ft": 1300
+   },
+   {
+    "x": 84,
+    "y": 68,
+    "rayon_nm": 9,
+    "sommet_ft": 1500
+   }
+  ],
+  "reperes": [
+   {
+    "type": "riviere",
+    "nom": "La Doue",
+    "points": [
+     [
+      34,
+      0
+     ],
+     [
+      38,
+      25
+     ],
+     [
+      33,
+      48
+     ],
+     [
+      40,
+      80
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Bourg-le-Haut",
+    "points": [
+     [
+      58,
+      52
+     ]
+    ]
+   },
+   {
+    "type": "route",
+    "nom": "Route de Pontarel",
+    "points": [
+     [
+      0,
+      22
+     ],
+     [
+      30,
+      24
+     ],
+     [
+      62,
+      36
+     ],
+     [
+      100,
+      50
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 240,
+    "kt": 8
+   },
+   {
+    "t_min": 60,
+    "dir": 240,
+    "kt": 12
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 15000
+  },
+  "masses": [
+   {
+    "type": "plafond",
+    "x": 47,
+    "y": 37.5,
+    "rayon_nm": 10,
+    "dx": 4,
+    "dy": 2,
+    "plafond_ft": 1900,
+    "visi_m": 4500
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "averse",
+   "quand": [
+    [
+     "distance:pontarel",
+     "<=",
+     47
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "dehors",
+   "texte": "Un rideau de pluie barre la route. Les nuages y sont plus bas que toi."
+  },
+  {
+   "id": "beau",
+   "quand": [
+    [
+     "distance:pontarel",
+     "<=",
+     12
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Je vois la ville ! C’est là qu’on va ? »",
+   "pause": false
+  }
+ ],
+ "lecons": [
+  "Une averse isolée se contourne ou se passe par-dessous, si la place sous les nuages suffit.",
+  "Plus tu décides tôt, plus le détour est court."
+ ],
+ "sources": {
+  "SERA5001": {
+   "titre": "Règlement (UE) 923/2012, SERA.5001 et FRA.5001 : minimums de visibilité et de distance aux nuages",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}

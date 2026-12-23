@@ -445,5 +445,10 @@
    "statut": "verifie"
   }
  },
- "format": 1
+ "format": 1,
+ "facteurs": [
+  "vent",
+  "carburant",
+  "passagers"
+ ]
 }

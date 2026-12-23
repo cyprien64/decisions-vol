@@ -1,0 +1,722 @@
+{
+ "format": 1,
+ "id": "brouillard-tenace",
+ "titre": "Le brouillard reste",
+ "theme": "Météo",
+ "difficulte": 2,
+ "facteurs": [
+  "brouillard",
+  "visibilite",
+  "carburant"
+ ],
+ "resume": "Il devait se lever à 9 heures.",
+ "briefing": "Tu vas de Rocheval à Longpré, au fond d’une vallée. Le brouillard doit y disparaître vers 09 h 00. Aubemont est dans la même vallée. Fontbelle est sur un plateau, plus haut.",
+ "depart": "rocheval",
+ "destination": "longpre",
+ "heure": "08:30",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 46,
+  "max_l": 75,
+  "reserve_min": 30
+ },
+ "prevision": {
+  "texte": "Vent calme. Brouillard en vallée, qui se dissipe vers 09 h 00. Ciel dégagé au-dessus.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 100,
+    "kt": 3
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 115,
+  "hauteur_nm": 90,
+  "sol_ft": 200,
+  "terrains": [
+   {
+    "id": "rocheval",
+    "nom": "Rocheval",
+    "x": 22,
+    "y": 16,
+    "alt_ft": 700,
+    "piste": {
+     "long_m": 1000,
+     "revetement": "dur",
+     "qfu": "10/28"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 100,
+       "kt": 3
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "longpre",
+    "nom": "Longpré",
+    "x": 78,
+    "y": 70,
+    "alt_ft": 200,
+    "piste": {
+     "long_m": 1100,
+     "revetement": "dur",
+     "qfu": "08/26"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 200,
+      "temps": "FG"
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 30,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 300,
+      "plafond_ft": 100,
+      "temps": "FG"
+     },
+     {
+      "de_min": 30,
+      "a_min": 480,
+      "vent": {
+       "dir": 100,
+       "kt": 4
+      },
+      "visi_m": 9000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "aubemont",
+    "nom": "Aubemont",
+    "x": 96,
+    "y": 52,
+    "alt_ft": 220,
+    "piste": {
+     "long_m": 900,
+     "revetement": "dur",
+     "qfu": "07/25"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 100,
+       "kt": 3
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "fontbelle",
+    "nom": "Fontbelle",
+    "x": 44,
+    "y": 64,
+    "alt_ft": 1200,
+    "piste": {
+     "long_m": 950,
+     "revetement": "dur",
+     "qfu": "09/27"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 100,
+       "kt": 3
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   }
+  ],
+  "relief": [
+   {
+    "x": 44,
+    "y": 64,
+    "rayon_nm": 15,
+    "sommet_ft": 1300
+   },
+   {
+    "x": 22,
+    "y": 16,
+    "rayon_nm": 16,
+    "sommet_ft": 900
+   }
+  ],
+  "reperes": [
+   {
+    "type": "riviere",
+    "nom": "La Longue",
+    "points": [
+     [
+      62,
+      90
+     ],
+     [
+      78,
+      72
+     ],
+     [
+      96,
+      54
+     ],
+     [
+      114.5,
+      36
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Longpré-Ville",
+    "points": [
+     [
+      86,
+      64
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 100,
+    "kt": 3
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 15000
+  },
+  "masses": [
+   {
+    "type": "brouillard",
+    "x": 80,
+    "y": 69,
+    "rayon_nm": 14,
+    "dx": 0,
+    "dy": 0,
+    "plafond_ft": 350,
+    "visi_m": 300,
+    "sommet_ft": 600
+   },
+   {
+    "type": "brouillard",
+    "x": 97,
+    "y": 51,
+    "rayon_nm": 12,
+    "dx": 0,
+    "dy": 0,
+    "plafond_ft": 400,
+    "visi_m": 500,
+    "sommet_ft": 600
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "mer",
+   "quand": [
+    [
+     "distance:longpre",
+     "<=",
+     28
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "dehors",
+   "texte": "La vallée est remplie d’une nappe blanche, bien plate. Le plateau, lui, est au soleil."
+  },
+  {
+   "id": "joli",
+   "quand": [
+    [
+     "t",
+     ">=",
+     14
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "passager",
+   "texte": "« C’est magnifique, cette lumière. »",
+   "pause": false
+  },
+  {
+   "id": "trou",
+   "quand": [
+    [
+     "distance:longpre",
+     "<=",
+     7
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Regarde, un trou ! On voit la route en bas. »"
+  }
+ ],
+ "lecons": [
+  "Une heure de dissipation est une prévision, pas un rendez-vous. Regarde la dernière observation.",
+  "Choisis un dégagement qui n’a pas le même problème que la destination : ici, le plateau et non la vallée."
+ ],
+ "sources": {
+  "SERA5001": {
+   "titre": "Règlement (UE) 923/2012, SERA.5001 et FRA.5001 : minimums de visibilité et de distance aux nuages",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale (30 min de jour, 45 min de nuit)",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}
