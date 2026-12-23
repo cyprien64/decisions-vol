@@ -233,7 +233,7 @@ function regler(champ, valeur) { // un choix du départ, et tout ce qui en dépe
 function commencer(action) {
   const sol = auDepart();
   const suite = agir(sol, mission, action);
-  if (action.type === 'partir' && suite.phase === 'sol') { montrerRefus(suite.messages.at(-1).texte); $('#refus').scrollIntoView({ block: 'center' }); return undefined; }
+  if (action.type === 'partir' && suite.phase === 'sol') { montrerRefus(refus() || suite.messages.at(-1).texte); $('#refus').scrollIntoView({ block: 'center' }); return undefined; }
   limites = { ...carnet.limites };
   trajet = [];
   lus = sol.messages.length;
