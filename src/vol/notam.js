@@ -28,3 +28,9 @@ export const actif = (mission, n, t) => t >= n.de_min && (n.a_min === null || t 
 // Codes qui changent le vol. Les autres se lisent seulement.
 const EFFETS = { QMRLC: 'ferme', QFALC: 'ferme', QFUAU: 'sans_carburant', QLEAS: 'sans_balisage' };
 export const notamActif = (mission, id, effet, t) => (mission.notams ?? []).find((n) => n.lieu === id && EFFETS[n.code_q] === effet && actif(mission, n, t)) ?? null;
+
+// La mission telle qu'un vol l'a connue : avant la version 2.1, « partir » n'avait pas de notes et la mission pas de NOTAM. Sinon un vieux vol se rejouerait autrement.
+export function missionDuVol(mission, journal) {
+  const depart = journal.find((a) => a.type === 'partir');
+  return depart && !depart.notes ? { ...mission, notams: [] } : mission;
+}
