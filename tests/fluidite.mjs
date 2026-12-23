@@ -17,7 +17,7 @@ const serveur = createServer(async (req, res) => {
 await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
 
 const SANS = {
-  rien: [], images: ['drawImage'], textes: ['strokeText', 'fillText', 'measureText'], traits: ['stroke', 'strokeRect'], remplissages: ['fill', 'fillRect'],
+  'rien (échauffement)': [], rien: [], images: ['drawImage'], textes: ['strokeText', 'fillText', 'measureText'], traits: ['stroke', 'strokeRect'], remplissages: ['fill', 'fillRect'],
   dessin: ['drawImage', 'strokeText', 'fillText', 'measureText', 'stroke', 'strokeRect', 'fill', 'fillRect'],
 };
 const navigateur = await navigateurs[nom].launch();

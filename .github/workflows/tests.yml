@@ -24,7 +24,7 @@ jobs:
           node tests/navigateur.mjs chromium webkit & v1=$!
           node tests/captures.mjs captures webkit & images=$!
           code=0; for p in $v1 $images; do wait $p || code=1; done
-          # seul, pour que la mesure de fluidité soit juste
+          # seul : le vol accéléré dépend de la vitesse de la machine
           node tests/jouer-v2.mjs webkit captures || code=1
           exit $code
       - name: Images des écrans dans Safari / WebKit
