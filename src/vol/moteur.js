@@ -65,7 +65,7 @@ function dire(etat, type, code, texte, plus = {}) {
 function completer(etat, mission) {
   const t = etat.s / 60;
   const p = puissanceDe(mission, etat);
-  const meteo = meteoA(mission.monde, etat, t);
+  const meteo = meteoA(mission.monde, etat, t, etat.alt_ft);
   const vent = ventA(mission.monde, t, etat.alt_ft);
   const vole = etat.phase === 'vol';
   return {
@@ -165,7 +165,7 @@ function poserCampagne(etat, mission, panne) {
     solA(mission.monde, { x: etat.x + d, y: etat.y }) - solA(mission.monde, { x: etat.x - d, y: etat.y }),
     solA(mission.monde, { x: etat.x, y: etat.y + d }) - solA(mission.monde, { x: etat.x, y: etat.y - d }),
   );
-  const mal = pente > REGLES.pente_max_ft_nm || (panne && etat.hauteur_ft < REGLES.hauteur_basse_ft) || etat.nuit >= 1 || etat.meteo.visi_m < REGLES.visi_atterrissage_m;
+  const mal = pente > REGLES.pente_max_ft_nm || (panne && etat.hauteur_ft < REGLES.hauteur_basse_ft) || etat.nuit >= 1 || meteoA(mission.monde, etat, etat.s / 60).visi_m < REGLES.visi_atterrissage_m;
   return finir(etat, panne || 'campagne', mal ? 'mauvaise' : 'mitigee', { pente_ft_nm: Math.round(pente) });
 }
 
@@ -243,6 +243,7 @@ const SEUILS = [ // un message à l'entrée, puis plus rien tant que la situatio
   ['nuage', (e) => e.meteo.dans_nuage, 'danger', 'Tu es dans les nuages. Tu ne vois plus ni le sol ni l\'horizon.'],
   ['orage', (e) => e.meteo.orage, 'danger', 'Tu entres dans l\'orage. L\'avion est très secoué.'],
   ['bas', (e) => e.phase === 'vol' && e.hauteur_ft < REGLES.hauteur_basse_ft && e.alt_cible_ft - e.relief_ft < REGLES.hauteur_basse_ft, 'alerte', 'Tu es très bas au-dessus du sol.'],
+  ['couche', (e) => e.meteo.couche, 'info', 'Une couche blanche cache le sol sous toi.'],
   ['givre', (e) => e.givre >= 0.35, 'alerte', 'Le régime du moteur baisse sans que tu touches aux gaz.'],
   ['nuit', (e) => e.nuit >= 1, 'alerte', 'Il fait nuit.'],
   ['bord', (e, m) => !e.cible && bord(e, m) < REGLES.bord_nm, 'alerte', 'Tu approches du bord de la carte.'],

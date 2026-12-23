@@ -62,22 +62,27 @@ export function masseA(m, t) {
   return { x: m.x + ((m.dx ?? 0) * t) / 60, y: m.y + ((m.dy ?? 0) * t) / 60, force };
 }
 
+// alt_ft : altitude de celui qui regarde ; sans elle, la météo est celle du sol (atterrissage, observation).
+// Au-dessus du sommet d'une masse (sommet_ft), on n'est plus dedans : couche = true, elle cache le sol.
 // base_ft : altitude de la base des nuages. plafond_ft : hauteur de cette base au-dessus du sol.
-export function meteoA(monde, p, t) {
+export function meteoA(monde, p, t, alt_ft = -Infinity) {
   const ciel_ft = monde.ciel.plafond_ft ?? Infinity; // null : pas de plafond
   let base_ft = ciel_ft;
   let visi_m = monde.ciel.visi_m;
   let orage = false;
+  let couche = false;
   for (const m of monde.masses ?? []) {
     const c = masseA(m, t);
     const f = c.force * doux((1 - distance(c, p) / m.rayon_nm) / 0.4); // plein effet dans les 60 % du centre
     if (f === 0) continue;
-    if (m.plafond_ft !== undefined) base_ft = Math.min(base_ft, entre(Math.min(ciel_ft, SANS_PLAFOND_FT), m.plafond_ft, f));
+    if (m.sommet_ft !== undefined && alt_ft > m.sommet_ft) { couche ||= f > 0.5; continue; }
+    const base = m.plafond_ft === undefined ? Infinity : entre(Math.min(ciel_ft, SANS_PLAFOND_FT), m.plafond_ft, f);
+    if (base < (m.sommet_ft ?? Infinity)) base_ft = Math.min(base_ft, base); // au bord, la couche s'amincit jusqu'à disparaître
     if (m.visi_m !== undefined) visi_m = Math.min(visi_m, monde.ciel.visi_m * (m.visi_m / monde.ciel.visi_m) ** f);
     if (m.type === 'orage' && f > 0.5) orage = true;
   }
   const sol_ft = solA(monde, p);
-  return { base_ft, plafond_ft: Math.max(0, base_ft - sol_ft), visi_m, orage, sol_ft };
+  return { base_ft, plafond_ft: Math.max(0, base_ft - sol_ft), visi_m, orage, couche, sol_ft };
 }
 
 export function solA(monde, p) {

@@ -59,6 +59,7 @@ export function valider(m, { publication = true } = {}) {
   exiger(ids.has(m.depart) && ids.has(m.destination) && m.depart !== m.destination, 'depart et destination : deux terrains de la carte');
   (w.relief ?? []).forEach((r, i) => exiger(r.rayon_nm > 0 && nombre(r.sommet_ft) && nombre(r.x) && nombre(r.y), `relief[${i}] : x, y, rayon_nm, sommet_ft`));
   (w.masses ?? []).forEach((r, i) => exiger(MASSES.includes(r.type) && r.rayon_nm > 0 && nombre(r.x) && nombre(r.y) && (nombre(r.plafond_ft) || nombre(r.visi_m) || r.type === 'orage'), `masses[${i}] : type, x, y, rayon_nm, et plafond_ft ou visi_m`));
+  (w.masses ?? []).forEach((r, i) => exiger(r.sommet_ft === undefined || r.sommet_ft > (r.plafond_ft ?? -1), `masses[${i}].sommet_ft : au-dessus de plafond_ft`));
   (m.evenements ?? []).forEach((e, i) => {
     exiger(texte(e.texte) || e.effet, `evenements[${i}] : texte ou effet`);
     const liste = Array.isArray(e.quand) ? e.quand : [];

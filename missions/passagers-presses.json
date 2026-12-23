@@ -1,0 +1,604 @@
+{
+ "format": 1,
+ "id": "passagers-presses",
+ "titre": "Ils sont pressés",
+ "theme": "Pression",
+ "difficulte": 2,
+ "facteurs": [
+  "passagers",
+  "plafond",
+  "visibilite"
+ ],
+ "resume": "Un mariage à 11 h 30, et des nuages bas sur la côte.",
+ "briefing": "Tu emmènes deux amis de Villebrune à Port-Sauvage, sur la côte. Ils sont attendus à un mariage à 11 h 30. Des nuages bas couvrent la côte ce matin et doivent se lever « en fin de matinée ». Les Tilleuls est à mi-chemin.",
+ "depart": "villebrune",
+ "destination": "portsauvage",
+ "heure": "08:30",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 60,
+  "max_l": 75,
+  "reserve_min": 30
+ },
+ "prevision": {
+  "texte": "Vent faible. Nuages bas sur la côte, qui se lèvent en fin de matinée. Beau temps dans les terres.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 300,
+    "kt": 6
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 120,
+  "hauteur_nm": 80,
+  "terrains": [
+   {
+    "id": "villebrune",
+    "nom": "Villebrune",
+    "x": 18,
+    "y": 60,
+    "alt_ft": 450,
+    "piste": {
+     "long_m": 1000,
+     "revetement": "dur",
+     "qfu": "12/30"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 300,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "portsauvage",
+    "nom": "Port-Sauvage",
+    "x": 100,
+    "y": 24,
+    "alt_ft": 50,
+    "piste": {
+     "long_m": 1200,
+     "revetement": "dur",
+     "qfu": "12/30"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 3000,
+      "plafond_ft": null,
+      "temps": "BR"
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 120,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400
+     },
+     {
+      "de_min": 120,
+      "a_min": 480,
+      "vent": {
+       "dir": 300,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": 2500
+     }
+    ]
+   },
+   {
+    "id": "tilleuls",
+    "nom": "Les Tilleuls",
+    "x": 62,
+    "y": 46,
+    "alt_ft": 280,
+    "piste": {
+     "long_m": 800,
+     "revetement": "dur",
+     "qfu": "11/29"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 300,
+       "kt": 4
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 300,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   }
+  ],
+  "relief": [
+   {
+    "x": 44,
+    "y": 28,
+    "rayon_nm": 12,
+    "sommet_ft": 1500
+   }
+  ],
+  "reperes": [
+   {
+    "type": "cote",
+    "nom": "",
+    "points": [
+     [
+      112,
+      0
+     ],
+     [
+      108,
+      22
+     ],
+     [
+      109,
+      50
+     ],
+     [
+      109.5,
+      80
+     ]
+    ]
+   },
+   {
+    "type": "riviere",
+    "nom": "La Sauvage",
+    "points": [
+     [
+      50,
+      80
+     ],
+     [
+      70,
+      56
+     ],
+     [
+      88,
+      34
+     ],
+     [
+      108,
+      22
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Les Marais",
+    "points": [
+     [
+      84,
+      42
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 300,
+    "kt": 6
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 15000
+  },
+  "masses": [
+   {
+    "type": "plafond",
+    "x": 106,
+    "y": 26,
+    "rayon_nm": 30,
+    "dx": 0,
+    "dy": 0,
+    "fin_min": 128,
+    "plafond_ft": 420,
+    "visi_m": 1800,
+    "sommet_ft": 1800
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "msg1",
+   "quand": [
+    [
+     "t",
+     ">=",
+     12
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "passager",
+   "texte": "« On sera à l’heure ? La mariée m’a déjà écrit deux fois. »"
+  },
+  {
+   "id": "gris",
+   "quand": [
+    [
+     "distance:portsauvage",
+     "<=",
+     38
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "dehors",
+   "texte": "Une nappe grise couvre tout l’horizon, vers la mer."
+  },
+  {
+   "id": "msg2",
+   "quand": [
+    [
+     "distance:portsauvage",
+     "<=",
+     27
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Tu ne peux pas passer juste dessous ? C’est à dix minutes. »"
+  },
+  {
+   "id": "leve",
+   "quand": [
+    [
+     "t",
+     ">=",
+     130
+    ]
+   ],
+   "type": "radio",
+   "texte": "Port-Sauvage : les nuages se lèvent, le soleil perce.",
+   "pause": false
+  }
+ ],
+ "lecons": [
+  "L’heure du mariage ne change pas la hauteur des nuages. Annonce avant de partir que vous pourriez arriver en retard.",
+  "Attendre au sol coûte du temps. Attendre en vol coûte aussi du carburant."
+ ],
+ "sources": {
+  "SERA5001": {
+   "titre": "Règlement (UE) 923/2012, SERA.5001 et FRA.5001 : minimums de visibilité et de distance aux nuages",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA2015": {
+   "titre": "Règlement (UE) 923/2012, SERA.2015 : autorité du commandant de bord",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "BEA_DEST": {
+   "titre": "BEA, étude « Objectif : destination » (accidents 1991-1996)",
+   "url": "https://bea.aero/fileadmin//uploads/tx_scalaetudessecurite/objectifdestination_01.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}

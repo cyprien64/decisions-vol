@@ -73,3 +73,24 @@ test('vol libre : chaque facteur donne une mission valable, toujours la même, q
     assert.ok(analyser(m, [partir], 6 * 3600).points.every((p) => Number.isFinite(p.vsol_kt)));
   }
 });
+
+test('couche basse avec un sommet : on passe au-dessus, on ne s\'y pose pas', () => {
+  const nappe = (x, y, rayon_nm) => ({ type: 'brouillard', x, y, rayon_nm, plafond_ft: 300, sommet_ft: 1200, visi_m: 400 });
+  // sur la route seulement : le vol passe, sans nuage
+  const enRoute = copie((x) => { x.monde.masses = [nappe(85, 40, 12)]; });
+  assert.deepEqual(valider(enRoute), []);
+  const b = analyser(enRoute, [partir], 4 * 3600);
+  assert.equal(b.fin.code, 'arrivee');
+  assert.ok(b.messages.some((m) => m.code === 'couche'));
+  assert.ok(!b.messages.some((m) => m.code === 'nuage'));
+  assert.ok(b.terrains.find((t) => t.id === 'sableval').reel.s !== null);
+  // sur la destination : pas d'arrivée, et le débriefing le sait
+  const dessus = copie((x) => { x.monde.masses = [nappe(15, 40, 15)]; });
+  const d = analyser(dessus, [partir], 4 * 3600);
+  assert.notEqual(d.fin.code, 'arrivee');
+  assert.equal(d.terrains.find((t) => t.id === 'sableval').reel.s, null);
+  // à travers : dans les nuages
+  const bas = rejouer(enRoute, [partir, { s: 600, type: 'altitude', alt_ft: 1000 }], 4 * 3600);
+  assert.equal(bas.fin.code, 'perte_de_controle');
+  assert.equal(valider(copie((x) => { x.monde.masses = [{ ...nappe(1, 1, 5), sommet_ft: 100 }]; })).length, 1);
+});

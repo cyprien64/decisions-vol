@@ -1,0 +1,584 @@
+{
+ "format": 1,
+ "id": "vent-de-travers",
+ "titre": "Le vent souffle en travers",
+ "theme": "Vent",
+ "difficulte": 2,
+ "facteurs": [
+  "vent",
+  "piste"
+ ],
+ "resume": "La piste est ouverte, le ciel est bleu, et pourtant.",
+ "briefing": "Tu vas de Charmeval à Beaulieu-la-Plaine, dont la piste est orientée est-ouest. Ton avion fictif accepte 17 kt de vent de travers, rafales comprises. Noirlac a une piste nord-sud et du carburant.",
+ "depart": "charmeval",
+ "destination": "beaulieu",
+ "heure": "10:30",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500,
+  "travers_max_kt": 17
+ },
+ "carburant": {
+  "defaut_l": 55,
+  "max_l": 75,
+  "reserve_min": 30
+ },
+ "prevision": {
+  "texte": "Vent de nord 10 kt, qui se renforce dans l’après-midi. Ciel dégagé, visibilité supérieure à 10 km.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 350,
+    "kt": 10
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 115,
+  "hauteur_nm": 80,
+  "terrains": [
+   {
+    "id": "charmeval",
+    "nom": "Charmeval",
+    "x": 14,
+    "y": 38,
+    "alt_ft": 300,
+    "piste": {
+     "long_m": 1100,
+     "revetement": "dur",
+     "qfu": "01/19"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 350,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 350,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 350,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 350,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "beaulieu",
+    "nom": "Beaulieu-la-Plaine",
+    "x": 96,
+    "y": 44,
+    "alt_ft": 250,
+    "piste": {
+     "long_m": 1000,
+     "revetement": "dur",
+     "qfu": "09/27"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 350,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 350,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 350,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 350,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "noirlac",
+    "nom": "Noirlac",
+    "x": 74,
+    "y": 62,
+    "alt_ft": 400,
+    "piste": {
+     "long_m": 950,
+     "revetement": "dur",
+     "qfu": "18/36"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 350,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 350,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 350,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 360,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 350,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "hautemare",
+    "nom": "Hautemare",
+    "x": 66,
+    "y": 20,
+    "alt_ft": 320,
+    "piste": {
+     "long_m": 800,
+     "revetement": "herbe",
+     "qfu": "10/28"
+    },
+    "services": [],
+    "eclaire": false,
+    "observations": []
+   }
+  ],
+  "relief": [
+   {
+    "x": 44,
+    "y": 60,
+    "rayon_nm": 13,
+    "sommet_ft": 1700
+   }
+  ],
+  "reperes": [
+   {
+    "type": "riviere",
+    "nom": "La Noire",
+    "points": [
+     [
+      60,
+      80
+     ],
+     [
+      72,
+      58
+     ],
+     [
+      80,
+      40
+     ],
+     [
+      78,
+      0
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Beaulieu",
+    "points": [
+     [
+      88,
+      36
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 350,
+    "kt": 12
+   },
+   {
+    "t_min": 25,
+    "dir": 352,
+    "kt": 30
+   },
+   {
+    "t_min": 60,
+    "dir": 355,
+    "kt": 38
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 15000
+  },
+  "masses": []
+ },
+ "evenements": [
+  {
+   "id": "secousses",
+   "quand": [
+    [
+     "t",
+     ">=",
+     22
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "dehors",
+   "texte": "L’avion est secoué. Les fumées au sol sont couchées vers le sud."
+  },
+  {
+   "id": "bleu",
+   "quand": [
+    [
+     "t",
+     ">=",
+     34
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Au moins, il fait beau ! »",
+   "pause": false
+  },
+  {
+   "id": "manche",
+   "quand": [
+    [
+     "distance:beaulieu",
+     "<=",
+     8
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "dehors",
+   "texte": "La manche à air de Beaulieu est tendue, perpendiculaire à la piste."
+  }
+ ],
+ "lecons": [
+  "Un beau ciel ne dit rien du vent au sol. Demande l’observation et compare-la à l’axe de la piste.",
+  "Choisis un terrain dont la piste est face au vent, même s’il est moins pratique."
+ ],
+ "sources": {
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA2015": {
+   "titre": "Règlement (UE) 923/2012, SERA.2015 : autorité du commandant de bord",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}

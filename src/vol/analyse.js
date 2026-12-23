@@ -19,10 +19,12 @@ function croyance(mission, etat, lieu) {
   return {
     vent: (t) => vent ?? ventA(plan, t, etat.alt_ft),
     sol: (t) => recue?.vent ?? ventA(plan, t, 0),
-    meteo(p, t) {
-      if (distance(p, etat) < PROCHE_NM) return etat.meteo;
+    meteo(p, t, auSol) {
+      if (distance(p, etat) < PROCHE_NM) return auSol ? meteoA(mission.monde, p, etat.t) : etat.meteo;
       const m = meteoA(plan, p, t);
       if (!recue || distance(p, lieu) > LOCAL_NM) return m;
+      // En route, bien au-dessus de la base annoncée et hors des nuages : le pilote passe par-dessus.
+      if (!auSol && recue.temps !== 'TS' && recue.plafond_ft !== null && !etat.meteo.dans_nuage && etat.alt_ft > lieu.alt_ft + recue.plafond_ft + 1000) return m;
       return { ...m, visi_m: recue.visi_m, base_ft: recue.plafond_ft === null ? Infinity : lieu.alt_ft + recue.plafond_ft, orage: recue.temps === 'TS' };
     },
   };
@@ -59,7 +61,7 @@ export function accessible(mission, etat, id, { su = false, fermetures = {} } = 
   const lieu = terrain(mission, id);
   const avion = avionDe(mission);
   const p = puissanceDe(mission, etat);
-  const vrai = { vent: (t) => ventA(mission.monde, t, etat.alt_ft), meteo: (q, t) => meteoA(mission.monde, q, t), sol: (t) => ventSol(mission, lieu, t) };
+  const vrai = { vent: (t) => ventA(mission.monde, t, etat.alt_ft), meteo: (q, t, auSol) => meteoA(mission.monde, q, t, auSol ? undefined : etat.alt_cible_ft), sol: (t) => ventSol(mission, lieu, t) };
   const sait = su ? croyance(mission, etat, lieu) : vrai;
   const non = (motif) => ({ ok: false, motif });
   if (lieu.piste.long_m < avion.piste_min_m) return non('piste');
@@ -67,7 +69,7 @@ export function accessible(mission, etat, id, { su = false, fermetures = {} } = 
   let { x, y, t } = etat;
   for (;;) {
     const reste = distance({ x, y }, lieu);
-    const m = sait.meteo({ x, y }, t);
+    const m = sait.meteo({ x, y }, t, reste < 0.01); // en route à son altitude, puis au sol pour se poser
     if (m.orage) return non('orage');
     if (m.visi_m < REGLES.visi_atterrissage_m) return non('visibilite');
     if (m.base_ft < solA(mission.monde, { x, y }) + REGLES.hauteur_atterrissage_ft) return non('plafond');

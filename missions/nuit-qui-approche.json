@@ -1,0 +1,597 @@
+{
+ "format": 1,
+ "id": "nuit-qui-approche",
+ "titre": "La nuit approche",
+ "theme": "Nuit",
+ "difficulte": 3,
+ "facteurs": [
+  "nuit",
+  "vent",
+  "passagers"
+ ],
+ "resume": "Tu dois arriver avant la nuit. Le vent n’est pas d’accord.",
+ "briefing": "Tu rentres de Corvenne à Tressac-le-Vieux, dont la piste n’est pas éclairée. Le soleil se couche à 17 h 00 et la nuit commence à 17 h 30. Castelnoir a des feux de piste et du carburant.",
+ "depart": "corvenne",
+ "destination": "tressac",
+ "heure": "16:00",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 65,
+  "max_l": 75,
+  "reserve_min": 45
+ },
+ "prevision": {
+  "texte": "Vent d’ouest 10 kt. Ciel dégagé, visibilité supérieure à 10 km.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 270,
+    "kt": 10
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 125,
+  "hauteur_nm": 80,
+  "terrains": [
+   {
+    "id": "corvenne",
+    "nom": "Corvenne",
+    "x": 112,
+    "y": 32,
+    "alt_ft": 300,
+    "piste": {
+     "long_m": 1100,
+     "revetement": "dur",
+     "qfu": "09/27"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "tressac",
+    "nom": "Tressac-le-Vieux",
+    "x": 20,
+    "y": 38,
+    "alt_ft": 350,
+    "piste": {
+     "long_m": 850,
+     "revetement": "dur",
+     "qfu": "08/26"
+    },
+    "services": [],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "castelnoir",
+    "nom": "Castelnoir",
+    "x": 56,
+    "y": 54,
+    "alt_ft": 400,
+    "piste": {
+     "long_m": 1300,
+     "revetement": "dur",
+     "qfu": "09/27"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 270,
+       "kt": 27,
+       "raf_kt": 39
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ]
+   },
+   {
+    "id": "laval",
+    "nom": "Val-Joyeux",
+    "x": 76,
+    "y": 20,
+    "alt_ft": 280,
+    "piste": {
+     "long_m": 700,
+     "revetement": "herbe",
+     "qfu": "11/29"
+    },
+    "services": [],
+    "eclaire": false,
+    "observations": []
+   }
+  ],
+  "relief": [
+   {
+    "x": 38,
+    "y": 16,
+    "rayon_nm": 12,
+    "sommet_ft": 1700
+   },
+   {
+    "x": 92,
+    "y": 64,
+    "rayon_nm": 12,
+    "sommet_ft": 1500
+   }
+  ],
+  "reperes": [
+   {
+    "type": "riviere",
+    "nom": "La Corve",
+    "points": [
+     [
+      100,
+      0
+     ],
+     [
+      96,
+      30
+     ],
+     [
+      102,
+      80
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Grand-Tressac",
+    "points": [
+     [
+      34,
+      42
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Bourgneuf-la-Plaine",
+    "points": [
+     [
+      68,
+      40
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 270,
+    "kt": 14
+   },
+   {
+    "t_min": 20,
+    "dir": 270,
+    "kt": 30
+   },
+   {
+    "t_min": 60,
+    "dir": 265,
+    "kt": 38
+   }
+  ],
+  "ciel": {
+   "plafond_ft": null,
+   "visi_m": 15000
+  },
+  "masses": [],
+  "coucher_min": 60,
+  "nuit_min": 90
+ },
+ "evenements": [
+  {
+   "id": "beau",
+   "quand": [
+    [
+     "t",
+     ">=",
+     15
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Quelle lumière ! On a bien fait de partir tard. »",
+   "pause": false
+  },
+  {
+   "id": "soleil",
+   "quand": [
+    [
+     "t",
+     ">=",
+     45
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "dehors",
+   "texte": "Le soleil est bas et te gêne. Les vallées sont déjà dans l’ombre."
+  },
+  {
+   "id": "voiture",
+   "quand": [
+    [
+     "t",
+     ">=",
+     55
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Ma voiture est à Tressac. Si on se pose ailleurs, je fais comment ? »"
+  }
+ ],
+ "lecons": [
+  "L’heure de nuit est une limite fixe. Recalcule ton arrivée dès que la vitesse sol change.",
+  "Une piste sans feux n’est plus une option après la nuit, même si tu la connais."
+ ],
+ "sources": {
+  "SERA5005C": {
+   "titre": "Règlement (UE) 923/2012, SERA.5005 c) : conditions du VFR de nuit",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale (30 min de jour, 45 min de nuit)",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}

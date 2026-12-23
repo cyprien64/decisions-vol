@@ -1,0 +1,607 @@
+{
+ "format": 1,
+ "id": "voyant-alternateur",
+ "titre": "Un voyant s’allume",
+ "theme": "Panne",
+ "difficulte": 3,
+ "facteurs": [
+  "panne",
+  "nuit",
+  "plafond"
+ ],
+ "resume": "Le moteur tourne bien. L’électricité, elle, s’en va.",
+ "briefing": "Tu rentres de Vaucreuse à Port-Lannec en fin de journée. Le soleil se couche à 16 h 45 et la nuit commence à 17 h 15. Mortefontaine-le-Pré est sur le chemin, avec un atelier.",
+ "depart": "vaucreuse",
+ "destination": "portlannec",
+ "heure": "15:30",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 62,
+  "max_l": 75,
+  "reserve_min": 45
+ },
+ "prevision": {
+  "texte": "Vent de sud-ouest 10 kt. Nuages vers 4 500 ft. Visibilité supérieure à 10 km.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 230,
+    "kt": 10
+   }
+  ],
+  "ciel": {
+   "plafond_ft": 4500,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 125,
+  "hauteur_nm": 85,
+  "terrains": [
+   {
+    "id": "vaucreuse",
+    "nom": "Vaucreuse",
+    "x": 108,
+    "y": 22,
+    "alt_ft": 400,
+    "piste": {
+     "long_m": 1000,
+     "revetement": "dur",
+     "qfu": "08/26"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 230,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 230,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 240,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 230,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4100
+     }
+    ]
+   },
+   {
+    "id": "portlannec",
+    "nom": "Port-Lannec",
+    "x": 18,
+    "y": 56,
+    "alt_ft": 100,
+    "piste": {
+     "long_m": 1200,
+     "revetement": "dur",
+     "qfu": "07/25"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 230,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 230,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 240,
+       "kt": 10
+      },
+      "visi_m": 6500,
+      "plafond_ft": 2400
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 3000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 3000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 3000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 3000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 3000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 3000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 5500,
+      "plafond_ft": 1900
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 230,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     }
+    ]
+   },
+   {
+    "id": "mortefontaine",
+    "nom": "Mortefontaine-le-Pré",
+    "x": 64,
+    "y": 50,
+    "alt_ft": 350,
+    "piste": {
+     "long_m": 1000,
+     "revetement": "dur",
+     "qfu": "06/24"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 230,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4200
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 230,
+       "kt": 7
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4200
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 240,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4200
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4200
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4200
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4200
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4200
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": 3900
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 6000,
+      "plafond_ft": 1900
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 240,
+       "kt": 13
+      },
+      "visi_m": 3000,
+      "plafond_ft": 200,
+      "temps": "BR"
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 230,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4200
+     }
+    ]
+   },
+   {
+    "id": "grange",
+    "nom": "La Grange-aux-Bois",
+    "x": 48,
+    "y": 26,
+    "alt_ft": 300,
+    "piste": {
+     "long_m": 700,
+     "revetement": "herbe",
+     "qfu": "09/27"
+    },
+    "services": [],
+    "eclaire": false,
+    "observations": []
+   }
+  ],
+  "relief": [
+   {
+    "x": 84,
+    "y": 60,
+    "rayon_nm": 13,
+    "sommet_ft": 1700
+   }
+  ],
+  "reperes": [
+   {
+    "type": "cote",
+    "nom": "",
+    "points": [
+     [
+      8,
+      0
+     ],
+     [
+      10,
+      40
+     ],
+     [
+      6,
+      60
+     ],
+     [
+      10,
+      85
+     ]
+    ]
+   },
+   {
+    "type": "riviere",
+    "nom": "Le Lannec",
+    "points": [
+     [
+      90,
+      0
+     ],
+     [
+      76,
+      30
+     ],
+     [
+      44,
+      46
+     ],
+     [
+      8,
+      54
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Lannec",
+    "points": [
+     [
+      30,
+      48
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 230,
+    "kt": 10
+   },
+   {
+    "t_min": 50,
+    "dir": 240,
+    "kt": 18
+   }
+  ],
+  "ciel": {
+   "plafond_ft": 4500,
+   "visi_m": 15000
+  },
+  "masses": [
+   {
+    "type": "plafond",
+    "x": 0,
+    "y": 58,
+    "rayon_nm": 34,
+    "dx": 11,
+    "dy": 0,
+    "debut_min": 25,
+    "plafond_ft": 500,
+    "visi_m": 3000
+   }
+  ],
+  "coucher_min": 75,
+  "nuit_min": 105
+ },
+ "evenements": [
+  {
+   "id": "voyant",
+   "quand": [
+    [
+     "t",
+     ">=",
+     18
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "instruments",
+   "texte": "Le voyant de l’alternateur s’allume. La batterie alimente encore la radio et les feux, pour un temps limité."
+  },
+  {
+   "id": "bruit",
+   "quand": [
+    [
+     "t",
+     ">=",
+     26
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "passager",
+   "texte": "« C’est quoi, la lumière rouge ? Le moteur fait le même bruit. »",
+   "pause": false
+  },
+  {
+   "id": "radio",
+   "quand": [
+    [
+     "t",
+     ">=",
+     44
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "instruments",
+   "texte": "La radio grésille, puis plus rien. Tu ne reçois plus rien et tes feux sont éteints.",
+   "effet": {
+    "panne": "electrique"
+   }
+  }
+ ],
+ "lecons": [
+  "Une panne électrique n’arrête pas le moteur, mais elle fixe un délai. Utilise-le pour te poser près d’un atelier.",
+  "Demande la météo tant que la radio marche encore."
+ ],
+ "sources": {
+  "SERA11013": {
+   "titre": "Règlement (UE) 923/2012, SERA.11013 a) : panne d’un système de l’avion",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA2015": {
+   "titre": "Règlement (UE) 923/2012, SERA.2015 : autorité du commandant de bord",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale (30 min de jour, 45 min de nuit)",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}
