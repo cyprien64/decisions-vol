@@ -220,7 +220,14 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temps": "SHRA",
+      "couches": [
+       {
+        "quantite": "SCT",
+        "base_ft": 3000
+       }
+      ]
      }
     ],
     "code": "XVMR",
@@ -378,7 +385,14 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temps": "SHRA",
+      "couches": [
+       {
+        "quantite": "SCT",
+        "base_ft": 3000
+       }
+      ]
      }
     ],
     "code": "XPTR",
