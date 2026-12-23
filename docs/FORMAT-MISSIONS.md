@@ -53,7 +53,7 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 ### Lire les bulletins
 
 - `bulletins(mission, t)` (`src/vol/bulletin.js`) : dernier METAR et TAF de chaque terrain à la minute `t`, bruts. Donne-lui le retard choisi avant le départ : `[{ id, nom, code, obs, metar, taf }]`.
-- `decoder(message, { XABC: 'Sableval' })` (`src/vol/decoder.js`, à charger avec `import()` au premier « Décoder ») : `{ groupes: [{ brut, dit }], periodes }`. Il ne lit que le message.
+- `decoder(message, { XABC: 'Sableval' })` (`src/vol/decoder.js`, à charger avec `import()` au premier « Décoder ») : `{ groupes: [{ groupe, sens }], periodes }`. Il ne lit que le message.
 - Comme en vrai : direction du vent à 10° près, visibilité arrondie vers le bas, nuages au-dessus de 5 000 ft non donnés, `CAVOK` quand les conditions sont réunies.
 
 ## Événements

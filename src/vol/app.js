@@ -4,7 +4,7 @@ import { creerCarte, preparerFond } from './carte.js';
 import { ciel } from '../ciel.js';
 import { REGLES, actionsPossibles, agir, avancer, avionDe, demarrer, enVol, estimer, heureA, puissanceDe, rejouer } from './moteur.js';
 import { analyser, prevoir, reserveDe, versTerrain } from './analyse.js';
-import { derniereObservation, distance, solA, terrain } from './monde.js';
+import { distance, solA, terrain } from './monde.js';
 import { effacer, ecrire, fusionner, lire, ranger } from './carnet.js';
 import { creerVolLibre } from './libre.js';
 import { facteursDe, idLibre, lireLibre, progression, proposes } from './progression.js';

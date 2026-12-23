@@ -37,11 +37,11 @@ const REGLES = [
   [/^Q(\d{4})$/, ([, q]) => [`QNH${NBSP}: ${Number(q)}${NBSP}hPa.`, { qnh: Number(q) }]],
 ];
 
-// noms : { XABC: 'Sableval' }. Renvoie { groupes: [{ brut, dit }], periodes: [valeurs] } ; dit vaut null pour un groupe inconnu.
+// noms : { XABC: 'Sableval' }. Renvoie { groupes: [{ groupe, sens }], periodes: [valeurs] } ; sens vaut null pour un groupe inconnu.
 export function decoder(message, noms = {}) {
   const periodes = [{ couches: [] }];
   const groupes = message.replace(/=$/, '').split(' ').map((brut, i) => {
-    if (i === 1) { periodes[0].code = brut; return { brut, dit: `${noms[brut] ?? 'Terrain'}. Indicatif fictif.` }; }
+    if (i === 1) { periodes[0].code = brut; return { groupe: brut, sens: `${noms[brut] ?? 'Terrain'}. Indicatif fictif.` }; }
     for (const [forme, dire] of REGLES) {
       const m = brut.match(forme);
       if (!m) continue;
@@ -49,11 +49,11 @@ export function decoder(message, noms = {}) {
       if (valeurs.depuis) periodes.push({ couches: [] });
       Object.assign(periodes.at(-1), valeurs);
       if (couche) periodes.at(-1).couches.push(couche);
-      return { brut, dit };
+      return { groupe: brut, sens: dit };
     }
     const dit = temps(brut);
     if (dit) periodes.at(-1).temps = brut;
-    return { brut, dit: dit && `${dit}.` };
+    return { groupe: brut, sens: dit && `${dit}.` };
   });
   return { groupes, periodes };
 }

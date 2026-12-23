@@ -34,13 +34,13 @@ test('METAR complet : codes, couches, température, QNH', () => {
 
 test('décodeur : une phrase par groupe, et un groupe inconnu reste sans explication', () => {
   const d = decoder('METAR XORM 151000Z 28025G36KT 4000 +TSRA SCT040CB 02/M01 Q1009=', { XORM: 'Les Ormes' });
-  const dit = d.groupes.map((g) => g.dit.replace(/[\u00a0\u202f]/g, ' '));
+  const dit = d.groupes.map((g) => g.sens.replace(/[\u00a0\u202f]/g, ' '));
   assert.equal(dit[1], 'Les Ormes. Indicatif fictif.');
   assert.equal(dit[2], 'Observé le 15 à 10 h 00 UTC.');
   assert.equal(dit[3], 'Vent venant du 280°, 25 kt, rafales à 36 kt.');
   assert.equal(dit[5], 'Orage, pluie, fort.');
   assert.equal(dit[7], 'Température 2 °C, point de rosée −1 °C.');
-  assert.equal(decoder('METAR XORM ZZZ9').groupes[2].dit, null);
+  assert.equal(decoder('METAR XORM ZZZ9').groupes[2].sens, null);
 });
 
 test('toutes les missions : brut, décodé et moteur disent la même chose', () => {
@@ -49,14 +49,14 @@ test('toutes les missions : brut, décodé et moteur disent la même chose', () 
     for (const t of mission.monde.terrains) {
       for (const o of t.observations ?? []) {
         const { groupes, periodes } = decoder(metar(mission, t, o));
-        assert.ok(groupes.every((g) => g.dit), `${mission.id}, ${t.id} : ${JSON.stringify(groupes.filter((g) => !g.dit))}`);
+        assert.ok(groupes.every((g) => g.sens), `${mission.id}, ${t.id} : ${JSON.stringify(groupes.filter((g) => !g.sens))}`);
         comparer(periodes[0], o, `${mission.id}, ${t.id}, ${o.t_min} min`);
         n++;
       }
     }
     for (const b of bulletins(mission, 0).filter((x) => x.taf)) {
       const { groupes, periodes } = decoder(b.taf);
-      assert.ok(groupes.every((g) => g.dit), b.taf);
+      assert.ok(groupes.every((g) => g.sens), b.taf);
       const vraies = mission.monde.terrains.find((t) => t.id === b.id).taf;
       assert.equal(periodes.length, vraies.length);
       periodes.forEach((p, i) => comparer(p, vraies[i], `${mission.id}, TAF ${b.id}, période ${i}`));
