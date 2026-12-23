@@ -209,7 +209,6 @@ function courbe(points, champ, { nom, format, reference }) {
 }
 const sources = (s) => `<details><summary>Ce que disent les textes officiels</summary><ul>${Object.values(s).map((x) => `<li><a href="${html(x.url)}" target="_blank" rel="noopener">${html(x.titre)}</a></li>`).join('')}</ul></details>`;
 
-// b : analyser() ; hA(s) : heure "HH:MM" ; nomDe(id) ; reserve_min : réserve de la mission ; siParti : fin du vol sans intervenir, si le pilote a renoncé
 // Ce que le pilote avait décidé avant de partir, face à ce qui s'est passé. Des faits, pas de note.
 // journal : les actions du pilote ; un vol enregistré avant la version 2.1 n'a pas de notes, donc pas de bloc
 // b.terrains[].notams : [{ id, effet }], actifs pendant le vol ; à défaut, notam : celui qui fermait la piste
@@ -227,6 +226,7 @@ export function preparation({ mission, b, nomDe, journal = [] }) {
     ...cites.map((n) => `Le NOTAM ${html(n.id)} ${EFFETS[n.effet](html(n.nom))}. ${notes.includes(n.id) ? 'Il était dans tes notes.' : 'Il n’était pas dans tes notes.'}`),
   ].map((l) => `<li>${l}</li>`).join('')}</ul></section>`;
 }
+// b : analyser() ; hA(s) : heure "HH:MM" ; nomDe(id) ; reserve_min : réserve de la mission ; siParti : fin du vol sans intervenir, si le pilote a renoncé
 export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel, journal }) {
   const code = codeFin(b.fin, b.points.length > 1);
   const [t, texte] = FINS[code](nomDe(b.fin.terrain), b.fin.issue);
@@ -243,15 +243,13 @@ export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siPa
   const occasion = !dest.su.encore && dest.su.s !== null ? `Après ${h(dest.su.s)}, ${html(dest.nom)} n’était plus accessible avec ${reserve_min}${NBSP}min de réserve.`
     : dest.su.s === null ? `Dès le départ, ${html(dest.nom)} n’était pas accessible avec ${reserve_min}${NBSP}min de réserve.` : `${html(dest.nom)} est resté accessible avec ${reserve_min}${NBSP}min de réserve jusqu’au bout.`;
   const accident = b.fin.code in CAUSES;
-  // On peut toucher le relief sans jamais descendre : la cause ne parle de descente que s'il y en a eu une.
-  const enPalier = b.fin.code === 'relief' && Math.max(...b.points.map((p) => p.alt_ft)) - arrivee.alt_ft < 200;
   const { debut_s = null, alerte_s = null, derniere_s = null, alternative = null } = b.cause ?? {};
   const possible = (s, a) => `<p>À ${h(s)}, tu pouvais encore aller à ${html(nomDe(a.terrain))}${NBSP}: posé à ${h(a.pose_s)}, avec ${duree(a.autonomie_min)} d’autonomie.</p>`;
   const [debut, finVol] = [b.points[0].s, arrivee.s];
   const part = (x) => (x.encore ? 100 : x.s === null ? 0 : Math.max(2, ((x.s - debut) / (finVol - debut)) * 100));
   const dit = (x) => (x.encore ? 'jusqu’à la fin' : x.s === null ? 'jamais' : `jusqu’à ${h(x.s)}`);
   return `${fond(ciel)}<div class="page"><div class="debrief">
-  <div class="entete large">${titre(t)}<p>${html(texte)}</p>${POSE.includes(code) ? `<p class="gros">${duree(arrivee.autonomie_min)}</p><p>d’autonomie restante. Ta réserve de ${limite_min}${NBSP}min est ${arrivee.autonomie_min >= limite_min ? 'respectée' : 'entamée'}.</p>` : ''}${accident && CAUSES[b.fin.code] && debut_s !== null ? `<p class="gros">${h(debut_s)}</p><p>${enPalier ? 'Vol trop bas vers le relief' : CAUSES[b.fin.code]}.</p>` : ''}</div>
+  <div class="entete large">${titre(t)}<p>${html(texte)}</p>${POSE.includes(code) ? `<p class="gros">${duree(arrivee.autonomie_min)}</p><p>d’autonomie restante. Ta réserve de ${limite_min}${NBSP}min est ${arrivee.autonomie_min >= limite_min ? 'respectée' : 'entamée'}.</p>` : ''}${accident && CAUSES[b.fin.code] && debut_s !== null ? `<p class="gros">${h(debut_s)}</p><p>${b.fin.code === 'relief' && !b.cause.descente ? 'Vol trop bas vers le relief' : CAUSES[b.fin.code]}.</p>` : ''}</div>
   <section class="bloc"><h2>${accident ? 'Ce qui restait possible' : 'La dernière occasion sûre'}</h2><p>${badge(b.marge)}</p>${accident ? '' : `<p><strong>${occasion}</strong></p>`}
     ${accident && alerte_s !== null ? `<p><strong>Premier signe visible à ${h(alerte_s)}.</strong></p>` : ''}${accident ? (alternative && alerte_s !== null ? possible(alerte_s, alternative) : '') + (derniere_s !== null ? `<p>Te dérouter suffisait jusqu’à ${h(derniere_s)}.</p>` : '') : alt ? possible(b.moment_cle.s, alt) : ''}
     ${b.chance ? '<p>Tu es arrivé, mais la chance a compté autant que tes décisions.</p>' : ''}
