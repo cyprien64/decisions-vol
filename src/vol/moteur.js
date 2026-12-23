@@ -1,7 +1,7 @@
 // Moteur du vol continu : fonctions pures. Format des missions et actions : docs/FORMAT-MISSIONS.md
 // Le temps avance par pas fixes d'une seconde : mêmes actions aux mêmes secondes, même vol, quel que soit l'affichage.
 import {
-  angle, borner, derniereObservation, distance, ecartAngle, meteoA, obscurite, route, solA, tenirRoute, terrain, ventA, vitesseSol,
+  angle, borner, derniereObservation, distance, ecartAngle, meteoA, obscurite, route, solA, tenirRoute, terrain, travers, ventA, ventSol, vitesseSol,
 } from './monde.js';
 
 // Avion fictif : aucune valeur ne vient d'un manuel réel. La mission donne la croisière, le reste s'en déduit.
@@ -27,6 +27,9 @@ export const REGLES = { // hypothèses du modèle, à afficher dans l'aide
   mesure_s: 300, // la vitesse sol affichée est mesurée sur 5 minutes
   visi_atterrissage_m: 1500,
   hauteur_atterrissage_ft: 500,
+  givre_min: 12, // en conditions givrantes sans réchauffage : le moteur s'arrête
+  degivre_min: 3,
+  rechauffage_conso: 1.1,
   pente_max_ft_nm: 250, // au-delà, se poser en campagne finit mal
 };
 
@@ -37,7 +40,14 @@ export const avionDe = (mission) => ({
     id: p.id, nom: p.nom, vp_kt: Math.round(mission.avion.tas_kt * p.vitesse), conso_l_h: mission.avion.conso_l_h * p.conso,
   })),
 });
-export const puissanceDe = (mission, etat) => avionDe(mission).puissances.find((p) => p.id === etat.puissance);
+// Le givre du carburateur fait perdre jusqu'à 25 % de vitesse ; le réchauffage consomme un peu plus.
+export const puissanceDe = (mission, etat) => {
+  const p = avionDe(mission).puissances.find((x) => x.id === etat.puissance);
+  if (!etat.givre && !etat.rechauffage) return p;
+  return { ...p, vp_kt: p.vp_kt * (1 - 0.25 * (etat.givre ?? 0)), conso_l_h: p.conso_l_h * (etat.rechauffage ? REGLES.rechauffage_conso : 1) };
+};
+export const givrant = (monde, t) => (monde.givrage ?? []).some((g) => t >= g.de_min && t < g.a_min);
+const sansRadio = (etat) => etat.pannes.some((p) => p === 'radio' || p === 'electrique');
 const VOL = ['vol', 'attente', 'approche', 'campagne'];
 export const enVol = (etat) => VOL.includes(etat.phase);
 
@@ -55,7 +65,7 @@ function dire(etat, type, code, texte, plus = {}) {
 function completer(etat, mission) {
   const t = etat.s / 60;
   const p = puissanceDe(mission, etat);
-  const meteo = meteoA(mission.monde, etat, t);
+  const meteo = meteoA(mission.monde, etat, t, etat.alt_ft);
   const vent = ventA(mission.monde, t, etat.alt_ft);
   const vole = etat.phase === 'vol';
   return {
@@ -94,8 +104,8 @@ export function demarrer(mission) {
     s: 0, x: d.x, y: d.y, cap: route(d, terrain(mission, mission.destination)), alt_ft: d.alt_ft, alt_cible_ft: d.alt_ft,
     carburant_l: mission.carburant.defaut_l, puissance: 'croisiere', conso_facteur: 1,
     phase: 'sol', au_sol: d.id, reste_s: 0, cible: null, cap_voulu: null,
-    fermes: [], pannes: [], urgence: false, nuage_s: 0, orage_s: 0,
-    parcouru_nm: 0, mesures: [],
+    fermes: [], pannes: [], annonces: [], urgence: false, nuage_s: 0, orage_s: 0,
+    parcouru_nm: 0, mesures: [], givre: 0, rechauffage: false,
     faits: [], observations: {}, messages: [], journal: [], fin: null,
   }, mission), mission);
 }
@@ -125,6 +135,7 @@ function appliquer(etat, effet = {}) {
   const e = { ...etat };
   if (effet.fermer) e.fermes = [...e.fermes, effet.fermer];
   if (effet.ouvrir) e.fermes = e.fermes.filter((id) => id !== effet.ouvrir);
+  if (effet.annoncer) e.annonces = [...e.annonces, effet.annoncer];
   if (effet.panne) e.pannes = [...e.pannes, effet.panne];
   if (effet.conso_facteur) e.conso_facteur = effet.conso_facteur;
   if (effet.carburant_l) e.carburant_l = Math.max(0, e.carburant_l + effet.carburant_l);
@@ -154,8 +165,8 @@ function poserCampagne(etat, mission, panne) {
     solA(mission.monde, { x: etat.x + d, y: etat.y }) - solA(mission.monde, { x: etat.x - d, y: etat.y }),
     solA(mission.monde, { x: etat.x, y: etat.y + d }) - solA(mission.monde, { x: etat.x, y: etat.y - d }),
   );
-  const mal = pente > REGLES.pente_max_ft_nm || (panne && etat.hauteur_ft < REGLES.hauteur_basse_ft) || etat.nuit >= 1 || etat.meteo.visi_m < REGLES.visi_atterrissage_m;
-  return finir(etat, panne ? 'panne_seche' : 'campagne', mal ? 'mauvaise' : 'mitigee', { pente_ft_nm: Math.round(pente) });
+  const mal = pente > REGLES.pente_max_ft_nm || (panne && etat.hauteur_ft < REGLES.hauteur_basse_ft) || etat.nuit >= 1 || meteoA(mission.monde, etat, etat.s / 60).visi_m < REGLES.visi_atterrissage_m;
+  return finir(etat, panne || 'campagne', mal ? 'mauvaise' : 'mitigee', { pente_ft_nm: Math.round(pente) });
 }
 
 export function empechement(etat, mission, id) {
@@ -164,6 +175,7 @@ export function empechement(etat, mission, id) {
   if (etat.fermes.includes(id)) return 'ferme';
   if (m.visi_m < REGLES.visi_atterrissage_m || m.plafond_ft < REGLES.hauteur_atterrissage_ft) return 'meteo';
   if (obscurite(mission.monde, etat.s / 60) >= 1 && !lieu.eclaire) return 'nuit';
+  if (travers(lieu, ventSol(mission, lieu, etat.s / 60)) > (mission.avion.travers_max_kt ?? Infinity)) return 'vent';
   return null;
 }
 
@@ -179,11 +191,11 @@ function toucher(etat, mission) {
   const base = { ...etat, x: lieu.x, y: lieu.y, alt_ft: lieu.alt_ft, alt_cible_ft: lieu.alt_ft };
   if (obstacle) { // remise de gaz : l'état a changé pendant l'approche
     return dire({ ...etat, phase: 'attente', reste_s: 0 }, 'alerte', `remise_de_gaz:${obstacle}`,
-      { ferme: 'La piste est occupée. Tu remets les gaz.', meteo: 'Tu ne vois pas assez la piste. Tu remets les gaz.', nuit: 'Il fait nuit et la piste n\'est pas éclairée. Tu remets les gaz.' }[obstacle], { pause: true });
+      { ferme: 'La piste est occupée. Tu remets les gaz.', meteo: 'Tu ne vois pas assez la piste. Tu remets les gaz.', nuit: 'Il fait nuit et la piste n\'est pas éclairée. Tu remets les gaz.', vent: 'Le vent de travers est trop fort pour cet avion. Tu remets les gaz.' }[obstacle], { pause: true });
   }
   if (lieu.piste.long_m < avionDe(mission).piste_min_m) return finir(base, 'sortie_de_piste', 'mauvaise', { terrain: id });
   if (id === mission.destination) return finir(base, 'arrivee', 'bonne', { terrain: id });
-  return dire({ ...base, phase: 'sol', au_sol: id, cible: null, reste_s: 0, urgence: false, nuage_s: 0, orage_s: 0 },
+  return dire({ ...base, phase: 'sol', au_sol: id, cible: null, reste_s: 0, urgence: false, nuage_s: 0, orage_s: 0, givre: 0, rechauffage: false },
     'info', 'pose', `Tu es posé à ${lieu.nom}.`, { pause: true, terrain: id });
 }
 
@@ -195,6 +207,11 @@ function pas(etat, mission) {
   const avion = avionDe(mission);
   const p = e.phase === 'vol' ? puissanceDe(mission, e) : avion.puissances[0];
   e.carburant_l = Math.max(0, e.carburant_l - (p.conso_l_h * e.conso_facteur) / 3600);
+
+  if (mission.monde.givrage) {
+    const monte = givrant(mission.monde, t) && !e.rechauffage;
+    e.givre = borner(e.givre + (monte ? 1 / (REGLES.givre_min * 60) : e.rechauffage ? -1 / (REGLES.degivre_min * 60) : 0), 0, 1);
+  }
 
   if (e.phase === 'vol') {
     const vent = ventA(mission.monde, t, e.alt_ft);
@@ -226,6 +243,8 @@ const SEUILS = [ // un message à l'entrée, puis plus rien tant que la situatio
   ['nuage', (e) => e.meteo.dans_nuage, 'danger', 'Tu es dans les nuages. Tu ne vois plus ni le sol ni l\'horizon.'],
   ['orage', (e) => e.meteo.orage, 'danger', 'Tu entres dans l\'orage. L\'avion est très secoué.'],
   ['bas', (e) => e.phase === 'vol' && e.hauteur_ft < REGLES.hauteur_basse_ft && e.alt_cible_ft - e.relief_ft < REGLES.hauteur_basse_ft, 'alerte', 'Tu es très bas au-dessus du sol.'],
+  ['couche', (e) => e.meteo.couche, 'info', 'Une couche blanche cache le sol sous toi.'],
+  ['givre', (e) => e.givre >= 0.35, 'alerte', 'Le régime du moteur baisse sans que tu touches aux gaz.'],
   ['nuit', (e) => e.nuit >= 1, 'alerte', 'Il fait nuit.'],
   ['bord', (e, m) => !e.cible && bord(e, m) < REGLES.bord_nm, 'alerte', 'Tu approches du bord de la carte.'],
 ];
@@ -236,8 +255,9 @@ function consequences(etat, mission) {
   e.nuage_s = e.meteo.dans_nuage ? e.nuage_s + 1 : 0;
   e.orage_s = e.meteo.orage ? e.orage_s + 1 : 0;
   if (e.phase === 'approche' && e.reste_s <= 0) return completer(toucher(e, mission), mission);
-  if (e.phase === 'campagne' && e.reste_s <= 0) return poserCampagne(e, mission, false);
-  if (e.carburant_l <= 0) return poserCampagne(e, mission, true);
+  if (e.phase === 'campagne' && e.reste_s <= 0) return poserCampagne(e, mission, null);
+  if (e.carburant_l <= 0) return poserCampagne(e, mission, 'panne_seche');
+  if (e.givre >= 1) return poserCampagne(e, mission, 'panne_moteur');
   if (e.phase !== 'approche' && e.phase !== 'campagne' && e.hauteur_ft <= 0) return finir(e, 'relief', 'mauvaise');
   if (e.nuage_s >= REGLES.nuage_max_s) return finir(e, 'perte_de_controle', 'mauvaise');
   if (e.orage_s >= REGLES.orage_max_s) return finir(e, 'orage', 'mauvaise');
@@ -351,6 +371,10 @@ const ACTIONS = {
       return p ? dire({ ...e, puissance }, 'action', 'puissance', `Puissance : ${p.nom.toLowerCase()}.`) : 'Puissance inconnue.';
     },
   },
+  rechauffage: {
+    si: (e) => enVol(e),
+    faire: (e) => dire({ ...e, rechauffage: !e.rechauffage }, 'action', 'rechauffage', e.rechauffage ? 'Tu coupes le réchauffage du carburateur.' : 'Tu mets le réchauffage du carburateur.'),
+  },
   attendre: {
     si: (e) => e.phase === 'vol',
     faire: (e) => dire({ ...e, phase: 'attente', mesures: [], cap_voulu: e.cap_voulu ?? e.cap }, 'action', 'attendre', 'Tu tournes sur place.'),
@@ -360,7 +384,7 @@ const ACTIONS = {
     faire: (e) => (e.cible || e.cap_voulu !== null ? dire({ ...e, phase: 'vol' }, 'action', 'reprendre', 'Tu reprends ta route.') : 'Choisis où aller.'),
   },
   observer: {
-    si: (e) => e.phase !== 'fini' && !e.pannes.includes('radio'),
+    si: (e) => e.phase !== 'fini' && !sansRadio(e),
     faire(e, m, { terrain: id }) {
       const lieu = terrain(m, id);
       if (!lieu) return 'Terrain inconnu.';
@@ -370,7 +394,7 @@ const ACTIONS = {
     },
   },
   urgence: {
-    si: (e) => enVol(e) && !e.urgence,
+    si: (e) => enVol(e) && !e.urgence && !e.pannes.includes('electrique'), // sans électricité, ni radio ni transpondeur
     faire: (e) => dire({ ...e, urgence: true }, 'action', 'urgence', 'Tu déclares une urgence. Tu as la priorité.'),
   },
   se_poser: {

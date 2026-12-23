@@ -136,8 +136,9 @@ const RENDU = {
 };
 const RUBRIQUE = { preparer: 'voler', debriefing: 'debriefings' };
 
+let adresse = location.hash.slice(1) || 'voler';
 async function montrer() {
-  const [nom, id] = (location.hash.slice(1) || 'voler').split('/');
+  const [nom, id] = adresse.split('/');
   const voulu = RENDU[nom] ? nom : 'voler';
   if (ecran === 'vol') { temps(0); garder(); }
   carte?.detruire();
@@ -152,12 +153,19 @@ async function montrer() {
   appli.querySelector('h1')?.focus({ preventScroll: true });
 }
 function aller(ou, remplacer = false) {
-  if (location.hash === `#${ou}`) return montrer();
-  if (remplacer) { history.replaceState(null, '', `#${ou}`); return montrer(); }
-  location.hash = ou; // l'affichage se fait dans hashchange
-  return undefined;
+  adresse = ou;
+  try { // une page isolée (aperçu) peut refuser l'historique : l'écran s'affiche quand même
+    if (remplacer) history.replaceState(null, '', `#${ou}`);
+    else if (location.hash !== `#${ou}`) history.pushState(null, '', `#${ou}`);
+  } catch { /* sans « Précédent » */ }
+  return montrer();
 }
-addEventListener('hashchange', montrer);
+const suivreAdresse = () => { // « Précédent », « Suivant », ou adresse tapée
+  const voulue = location.hash.slice(1) || 'voler';
+  if (voulue !== adresse) { adresse = voulue; montrer(); }
+};
+addEventListener('popstate', suivreAdresse);
+addEventListener('hashchange', suivreAdresse);
 
 // ---------- Préparer ----------
 const auDepart = () => (prep.retard ? agir(demarrer(mission), mission, { type: 'patienter', minutes: prep.retard }) : demarrer(mission));
@@ -290,7 +298,7 @@ function ordre(action) {
   garder();
 }
 const lignes = () => mission.monde.terrains.filter((t) => t.id !== e.au_sol).map(ligneDe).sort((a, b) => a.nm - b.nm);
-const ligneDe = (t) => ({ id: t.id, nom: t.nom, ...versTerrain(mission, e, t.id), carburant: t.services?.includes('carburant'), revetement: t.piste.revetement, ferme: e.fermes.includes(t.id) });
+const ligneDe = (t) => ({ id: t.id, nom: t.nom, ...versTerrain(mission, e, t.id), carburant: t.services?.includes('carburant'), revetement: t.piste.revetement, qfu: t.piste.qfu, ferme: e.fermes.includes(t.id) });
 function ouvrir(contenu) { // le temps s'arrête pendant qu'on lit
   temps(0);
   feuille.innerHTML = contenu;
@@ -322,7 +330,7 @@ const FAIRE = {
     const choix = [1500, 2500, 3500, 4500, 5500, 6500].filter((ft) => ft > sol + 300 && ft <= avionDe(mission).alt_max_ft).map((ft) => ({ ft, hauteur_ft: Math.round((ft - sol) / 100) * 100 }));
     ouvrir(ecrans.feuilleAltitude({ choix, actuelle: e.alt_cible_ft }));
   },
-  plus: () => ouvrir(ecrans.feuillePlus({ possibles: actionsPossibles(e, mission), puissance: puissanceDe(mission, e).nom, cap: e.cap })),
+  plus: () => ouvrir(ecrans.feuillePlus({ possibles: actionsPossibles(e, mission), puissance: puissanceDe(mission, e).nom, cap: e.cap, rechauffage: e.rechauffage })),
   observer: () => ouvrir(ecrans.feuilleObserver(lignes())),
   puissance: () => ouvrir(ecrans.feuillePuissance({ puissances: avionDe(mission).puissances, actuelle: e.puissance })),
   cap: () => ouvrir(ecrans.feuilleCap(e.cap)),
@@ -346,6 +354,8 @@ function relire(i) {
 
 document.addEventListener('click', (ev) => {
   if (ev.target === feuille) { feuille.close(); return; } // touché à côté
+  const lien = ev.target.closest('.barre a');
+  if (lien) { ev.preventDefault(); aller(lien.hash.slice(1)); return; }
   const b = ev.target.closest('button');
   if (!b) return;
   const d = b.dataset;

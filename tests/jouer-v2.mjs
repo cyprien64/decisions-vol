@@ -3,7 +3,7 @@
 // FORMAT=iphone ne joue qu'un format.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { createRequire } from 'node:module';
@@ -30,6 +30,22 @@ const FORMATS = {
 const ACCELERE = 6;
 const navigateur = await navigateurs[nom].launch();
 const erreurs = [];
+// L'aperçu peut s'ouvrir dans une page isolée, sans adresse ni stockage : on renonce au vol et le débriefing s'affiche.
+async function isole() {
+  const page = await (await navigateur.newContext(devices['iPhone 15'])).newPage();
+  page.on('pageerror', (e) => erreurs.push(`page isolée : ${e.message}`));
+  const source = await readFile(new URL('apercu.html', SITE), 'utf8');
+  await page.setContent('<iframe sandbox="allow-scripts" style="width:100%;height:700px;border:0"></iframe>');
+  await page.locator('iframe').evaluate((f, s) => { f.srcdoc = s; }, source);
+  const f = page.frameLocator('iframe');
+  await f.locator('.barre a[href="#aide"]').click();
+  await f.locator('#appli[data-ecran="aide"] h1').waitFor();
+  await f.locator('.barre a[href="#voler"]').click();
+  await f.locator('[data-aller-a="preparer/vent-de-face"]').click();
+  await f.locator('[data-do="renoncer"]').click();
+  await f.locator('.debrief h1').waitFor({ timeout: 10000 });
+  console.log(`OK ${nom} : aperçu dans une page isolée`);
+}
 async function jouer(format, { defaultBrowserType, ...options }) {
   const page = await (await navigateur.newContext(options)).newPage();
   page.setDefaultTimeout(20000);
@@ -44,6 +60,19 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   const valeur = (n) => page.locator(`[data-valeur=${n}]`).innerText();
   const faire = (n) => page.click(`[data-do="${n}"]`);
   const vu = (s) => page.waitForSelector(s);
+  // Laisse passer le temps, en lisant les messages, jusqu'à voir un élément.
+  const volerJusqua = async (s) => {
+    const limite = Date.now() + 150000;
+    while (!await page.locator(s).count()) {
+      assert.ok(Date.now() < limite, `${s} n'arrive pas ; heure du vol ${await valeur('heure').catch(() => '?')}`);
+      await page.evaluate(() => {
+        const lu = document.querySelector('#message:not([hidden]) [data-do="lu"]');
+        if (lu) lu.click();
+        document.querySelector('[data-temps="60"][aria-pressed="false"]')?.click();
+      });
+      await page.waitForTimeout(200);
+    }
+  };
   // Rien ne dépasse, et tout ce qu'on touche fait au moins 44 px.
   const controler = async (ou) => {
     const r = await page.evaluate(() => ({
@@ -69,7 +98,8 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await faire('partir');
   await vu('.vol');
   await page.click('[data-temps="60"]');
-  await vu('#message:not([hidden])'); // le passager parle près de la rivière
+  await page.waitForSelector('#message:not([hidden])', { timeout: 90000 }) // le passager parle près de la rivière
+    .catch(async (e) => { throw new Error(`aucun message, heure du vol ${await valeur('heure')}\n${e.message}`); });
   await controler('vol, message');
   await photo('3-vol-message');
   assert.equal(await page.locator('[data-temps="0"]').getAttribute('aria-pressed'), 'true', 'un message arrête le temps');
@@ -98,13 +128,17 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await page.click('[data-alt="1500"]');
   await faire('cadrer');
   await page.waitForTimeout(300);
+  const teintes = await page.evaluate(() => { // la carte est vraiment dessinée
+    const c = document.querySelector('#carte-vol');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    const vues = new Set();
+    for (let i = 0; i < d.length; i += 4 * 997) vues.add(d[i + 3] === 255 ? `${d[i] >> 3},${d[i + 1] >> 3},${d[i + 2] >> 3}` : 'trou');
+    return { nombre: vues.size, trou: vues.has('trou') };
+  });
+  assert.ok(teintes.nombre > 20 && !teintes.trou, `carte mal dessinée : ${JSON.stringify(teintes)}`);
   await photo('5-route');
   await page.click('[data-temps="60"]');
-  while (!await page.locator('[data-do="ravitailler"]').count()) { // jusqu'à l'escale
-    await page.waitForTimeout(150);
-    if (await page.locator('[data-do="lu"]').isVisible().catch(() => false)) await faire('lu').catch(() => {});
-    if (await page.locator('[data-temps="60"]').isVisible().catch(() => false)) await page.click('[data-temps="60"]').catch(() => {});
-  }
+  await volerJusqua('[data-do="ravitailler"]');
   if (await page.locator('[data-do="lu"]').isVisible()) await faire('lu');
   await controler('escale');
   await photo('6-escale');
@@ -112,11 +146,7 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await faire('repartir');
   await page.click('[data-repartir="sableval"]');
   await page.click('[data-temps="60"]');
-  while (!await page.locator('.debrief').count()) {
-    await page.waitForTimeout(150);
-    if (await page.locator('[data-do="lu"]').isVisible().catch(() => false)) await faire('lu').catch(() => {});
-    if (await page.locator('[data-temps="60"][aria-pressed="false"]').isVisible().catch(() => false)) await page.click('[data-temps="60"]').catch(() => {});
-  }
+  await volerJusqua('.debrief');
   assert.match(await page.locator('h1').innerText(), /Posé à Sableval/);
   await page.waitForTimeout(300);
   await controler('débriefing');
@@ -146,7 +176,10 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   console.log(`OK ${nom} ${format} : une image toutes les ${(ecarts[42] / ACCELERE).toFixed(0)} ms, 95 % sous ${(ecarts[80] / ACCELERE).toFixed(0)} ms`);
 }
 const choisis = Object.entries(FORMATS).filter(([f]) => !process.env.FORMAT || f === process.env.FORMAT);
-for (const [format, options] of choisis) await jouer(format, options).catch((e) => erreurs.push(`${format} : ${e.stack}`));
+// Deux formats à la fois : assez rapide, sans fausser la mesure de fluidité par la surcharge.
+const file = [...choisis];
+await Promise.all([0, 1].map(async () => { while (file.length) { const [format, options] = file.shift(); await jouer(format, options).catch((e) => erreurs.push(`${format} : ${e.stack}`)); } }));
+if (existsSync(new URL('apercu.html', SITE))) await isole().catch((e) => erreurs.push(`page isolée : ${e.message}`));
 await navigateur.close();
 serveur.close();
 for (const e of erreurs) console.error(`ERREUR ${e}`);

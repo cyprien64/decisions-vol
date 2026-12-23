@@ -18,12 +18,15 @@ jobs:
       - name: Test dans de vrais navigateurs (Chrome, Safari / WebKit)
         shell: bash
         run: |
-          npm i --silent --ignore-scripts --no-save --no-package-lock playwright@1.65.1
+          npm i --silent --ignore-scripts --no-save --no-package-lock playwright@1.65.1 esbuild@0.28.2
           node outils/publier.js
+          node outils/apercu.js _site/apercu.html
           node tests/navigateur.mjs chromium webkit & v1=$!
           node tests/captures.mjs captures webkit & images=$!
-          node tests/jouer-v2.mjs webkit captures & v2=$!
-          code=0; for p in $v1 $images $v2; do wait $p || code=1; done; exit $code
+          code=0; for p in $v1 $images; do wait $p || code=1; done
+          # seul, pour que la mesure de fluidité soit juste
+          node tests/jouer-v2.mjs webkit captures || code=1
+          exit $code
       - name: Images des écrans dans Safari / WebKit
         if: always() && hashFiles('captures/*.png') != ''
         uses: actions/upload-artifact@v7

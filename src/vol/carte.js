@@ -22,10 +22,16 @@ export function preparerFond(mission) {
   return fonds.get(cle);
 }
 
-// En vol, une masse apparaît quand elle entre dans le champ de vision ; au débriefing, on les voit toutes.
-export function masseVue(masse, position, etat, visi_m) {
-  const portee_nm = borner((visi_m / 1852) * 2.5, 6, 25);
-  return borner((portee_nm - (distance(position, etat) - masse.rayon_nm)) / 4, 0, 1);
+// En vol, on ne voit que les masses dans le cercle de visibilité, plus celles qu'un bulletin reçu ou la radio a annoncées.
+// Renvoie 0 à 1 : la masse apparaît peu à peu, sur 2 NM. Au débriefing, on les voit toutes.
+const LOCAL_NM = 10; // une observation vaut autour de son terrain
+export function masseVue(masse, position, etat, visi_m, terrains = []) {
+  if (etat.annonces?.includes(masse.id)) return 1;
+  const signalee = terrains.some((t) => {
+    const o = etat.observations?.[t.id];
+    return o && (o.plafond_ft !== null || o.visi_m < 10000 || o.temps) && distance(position, t) < LOCAL_NM + masse.rayon_nm;
+  });
+  return signalee ? 1 : borner((visi_m / 1852 - (distance(position, etat) - masse.rayon_nm)) / 2, 0, 1);
 }
 
 export function creerCarte(canvas, mission, { boutons = [], toutVoir = false, auGeste = () => {} } = {}) {
@@ -80,7 +86,7 @@ export function creerCarte(canvas, mission, { boutons = [], toutVoir = false, au
       avion: perdu ? null : etat,
       masses: sprites.map((sprite, i) => {
         const m = masseA(monde.masses[i], etat.t);
-        return { sprite, ...m, force: toutVoir ? m.force : m.force * masseVue(monde.masses[i], m, etat, visi_m) };
+        return { sprite, ...m, force: toutVoir ? m.force : m.force * masseVue(monde.masses[i], m, etat, visi_m, monde.terrains) };
       }).filter((m) => m.force > 0),
     });
     for (const id of etat.fermes ?? []) { // croix : piste annoncée fermée
