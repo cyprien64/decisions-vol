@@ -14,6 +14,10 @@ for (const f of readdirSync(DOSSIER).filter((n) => n.endsWith('.json') && n !== 
     const partir = { s: 0, type: 'partir', carburant_l: m.carburant.max_l };
     const vols = [[{ s: 0, type: 'renoncer' }], [{ ...partir, carburant_l: m.carburant.defaut_l }], [partir]];
     for (const t of m.monde.terrains) for (const s of [900, 1800, 3000]) vols.push([partir, { s, type: 'aller', terrain: t.id }]);
+    if (m.monde.givrage) { // le pilote attentif met le réchauffage dès le début du givrage
+      const chaud = { s: Math.max(600, m.monde.givrage[0].de_min * 60 + 60), type: 'rechauffage' };
+      vols.push(...vols.slice(2).map((j) => [...j, chaud].sort((a, b) => a.s - b.s)));
+    }
     const bilans = vols.map((j) => analyser(m, j, 12 * 3600));
     for (const p of bilans.flatMap((b) => b.points)) {
       for (const cle of ['x', 'y', 'cap', 'alt_ft', 'relief_ft', 'visi_m', 'carburant_l', 'autonomie_min', 'vsol_kt']) assert.ok(Number.isFinite(p[cle]), `${cle} n'est pas un nombre`);
