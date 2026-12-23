@@ -159,7 +159,7 @@ const RENDU = {
     const essai = auSol && rejouer(mission, [{ s: vol.s, type: 'partir', carburant_l: vol.litres ?? mission.carburant.defaut_l }], vol.s + 12 * 3600);
     const p = b.points.at(-1);
     appli.innerHTML = ecrans.debriefer({
-      mission, b, hA, nomDe, reserve_min: A.reserveDe(mission), limite_min: vol.limites.reserve_min,
+      mission, b, hA, nomDe, reserve_min: A.reserveDe(mission), limite_min: vol.limites.reserve_min, journal: vol.journal,
       siParti: essai?.fin && essai, ciel: cielDe(p.s / 60, { plafond_ft: p.plafond_ft, visi_m: p.visi_m }),
     });
     if (b.points.length > 1) {

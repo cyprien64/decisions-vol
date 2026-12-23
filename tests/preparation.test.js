@@ -109,7 +109,7 @@ test('vol d\'avant la 2.1 : rejoué sans les NOTAM ajoutés depuis', () => {
 
 test('relief : le point le plus haut de la route, et un palier n\'est pas une descente', () => {
   const m = lire('plafond-qui-descend');
-  assert.equal(naviguer(m, choixDe(m)).relief_ft, 1900);
+  assert.equal(naviguer(m, choixDe(m)).relief_max_ft, 1900);
   const journal = [{ s: 0, ...actionPartir(m, { ...choixDe(m), alt_ft: 1500 }) }];
   const b = analyser(m, journal, 4 * 3600);
   assert.deepEqual([b.fin.code, b.cause.descente], ['relief', false]);

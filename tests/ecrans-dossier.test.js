@@ -49,6 +49,7 @@ test('préparer : le sommaire et le refus de masse', async () => {
   const mission = JSON.parse(readFileSync(new URL('../missions/vent-de-face.json', import.meta.url)));
   const base = { mission, depart: 'A', destination: 'B', nm: 70, litres: 60, reserve_min: 45, plan: { depart: '10:00', prevu: { min: 50, autonomie_min: 70 } }, dossier: '' };
   assert.match(preparer(base), /id="refus"[^>]* hidden/);
+  assert.doesNotMatch(preparer({ ...base, mission: { ...base.mission, facteurs: ['orage'] } }), /class="facteurs"/); // ils donneraient la réponse avant le dossier
   const t = preparer({ ...base, dossier: sommaire({ id: 'x', d: DOSSIER, ouverts: new Set() }), refus: refusMasse({ total_kg: 932, max_kg: 900 }) });
   assert.match(t, /Ton dossier de vol/);
   assert.doesNotMatch(t, /<h2>Terrains<\/h2>|id="refus"[^>]* hidden/);

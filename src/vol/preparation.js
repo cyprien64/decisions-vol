@@ -52,7 +52,7 @@ export function naviguer(mission, c) {
   const reste_l = c.litres - somme('carburant_l') - (conso_l_h * REGLES.depart_min) / 60 - circuit_l;
   const vent = ventA(plan, debut, c.alt_ft);
   return {
-    branches, relief_ft: Math.ceil(relief_ft / 50) * 50, alt_ft: c.alt_ft, vent: { dir: dix(vent.dir), kt: Math.round(vent.kt) },
+    branches, relief_max_ft: Math.ceil(relief_ft / 50) * 50, alt_ft: c.alt_ft, vent: { dir: dix(vent.dir), kt: Math.round(vent.kt) },
     total: { nm: somme('nm'), min: possible ? somme('min') : null, carburant_l: somme('carburant_l'), reste_l, reste_min: (reste_l / conso_l_h) * 60 },
     choix: {
       via: c.via, points: points.map(({ id, nom }) => ({ id, nom })), alt_ft: c.alt_ft, altitudes: altitudes(mission), degagement: c.degagement,
