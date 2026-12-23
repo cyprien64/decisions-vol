@@ -56,7 +56,7 @@ export function creerVolLibre(carte, { depart = carte.depart, destination = cart
     const reel = connue.temp_c === undefined ? {} : { temp_c: connue.temp_c, rosee_c: m.visi_m < 5000 ? connue.temp_c - (m.visi_m < 1000 ? 0 : 1) : connue.rosee_c, qnh: connue.qnh };
     return { t_min, ...reel, vent: { dir: (Math.round(v.dir / 10) * 10) % 360 || 360, kt: Math.round(v.kt) }, visi_m: Math.min(10000, Math.round(m.visi_m / 100) * 100), plafond_ft, ...(temps && { temps }) };
   });
-  monde.terrains = carte.monde.terrains.map((t) => ({ ...t, taf: t.taf?.length ? [{ de_min: -60, a_min: 480, vent: { dir: (Math.round(face / 10) * 10) % 360 || 360, kt: 8 }, visi_m: 10000, plafond_ft: null }] : undefined, // la prévision est calme : les facteurs sont des surprises
+  monde.terrains = carte.monde.terrains.map((t) => ({ ...t, taf: t.taf?.length ? [{ de_min: -60, a_min: Math.min(480, 23 * 60 - Number(heure.slice(0, 2)) * 60 - Number(heure.slice(3))), vent: { dir: (Math.round(face / 10) * 10) % 360 || 360, kt: 8 }, visi_m: 10000, plafond_ft: null }] : undefined, // la prévision est calme : les facteurs sont des surprises
       observations: t.observations?.length ? observer(t) : [] }));
 
   const liste = facteurs.map((x) => NOMS[x]).join(', ');

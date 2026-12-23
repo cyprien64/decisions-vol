@@ -119,4 +119,6 @@ test('vol libre : METAR complet et TAF', () => {
   const d = dossierDe(creerVolLibre(lire('vent-de-face'), { facteurs: ['brouillard'] }), choixDe(lire('vent-de-face')));
   assert.ok(d.meteo.bulletins.every((b) => / \d\d\/\d\d Q\d{4}=$/.test(b.metar)));
   assert.ok(d.meteo.bulletins.some((b) => b.taf));
+  const nuit = dossierDe(creerVolLibre(lire('vent-de-face'), { facteurs: ['nuit'] }), choixDe(lire('vent-de-face')));
+  assert.match(nuit.meteo.bulletins.find((b) => b.taf).taf, / 1515\/1523 /); // jamais de fin à minuit
 });
