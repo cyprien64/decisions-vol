@@ -48,6 +48,8 @@ dessinerCarte(ctx, { x, y, echelle, largeur, hauteur }, {             // à chaq
 
 ## Dossier de vol
 
+`dossier.css` habille tout le dossier. Elle se charge à son ouverture, après `v2.css`, et doit être dans la liste `SITE` de `outils/publier.js`.
+
 `src/vol/planches.js` rend du HTML prêt à poser dans un `.bloc`. Les couleurs suivent le thème toutes seules.
 
 - `planTerrain(terrain)` : piste orientée selon `piste.qfu`, à la même échelle pour tous les terrains, seuils, balisage si `eclaire`, circuit si `circuit.cote`. Le côté vaut pour les deux sens : « gauche » donne donc un circuit de chaque côté de la piste. Le circuit n'est pas à l'échelle. Un NOTAM n'apparaît jamais sur le plan : c'est au pilote de le lire.
