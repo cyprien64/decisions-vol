@@ -181,18 +181,13 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await vu('.vol [data-do="aller"]');
   await page.evaluate(() => { location.hash = 'voler'; });
   await vu('[data-aller-a="vol"]');
-  // Fluidité : durée entre deux images à ×60
+  // La fluidité se mesure à part, sans horloge accélérée : tests/fluidite.mjs
   await page.click('[data-aller-a="vol"]');
-  await page.click('[data-temps="60"]');
-  const ecarts = await page.evaluate(() => new Promise((ok) => {
-    const d = []; let t = performance.now();
-    const f = (n) => { d.push(n - t); t = n; if (d.length < 90) requestAnimationFrame(f); else ok(d.slice(5).sort((a, b) => a - b)); };
-    requestAnimationFrame(f);
-  }));
-  console.log(`OK ${nom} ${format} : une image toutes les ${(ecarts[42] / ACCELERE).toFixed(0)} ms, 95 % sous ${(ecarts[80] / ACCELERE).toFixed(0)} ms`);
+  await vu('.vol [data-do="aller"]');
+  console.log(`OK ${nom} ${format}`);
 }
 const choisis = Object.entries(FORMATS).filter(([f]) => !process.env.FORMAT || f === process.env.FORMAT);
-// Deux formats à la fois : assez rapide, sans fausser la mesure de fluidité par la surcharge.
+// Deux formats à la fois : au-delà, la machine de test ne suit plus.
 const file = [...choisis];
 await Promise.all([0, 1].map(async () => { while (file.length) { const [format, options] = file.shift(); await jouer(format, options).catch((e) => erreurs.push(`${format} : ${e.stack}`)); } }));
 if (existsSync(new URL('apercu.html', SITE))) await isole().catch((e) => erreurs.push(`page isolée : ${e.message}`));
