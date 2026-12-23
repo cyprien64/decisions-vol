@@ -50,6 +50,12 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 **Observations** : `[{ t_min, vent: { dir, kt, raf_kt }, visi_m, plafond_ft, temps }]`, dans l'ordre. `plafond_ft` est ici une **hauteur** au-dessus du terrain, comme dans un METAR. `temps` facultatif : `RA`, `BR`, `FG`, `TS`… Le pilote reçoit la dernière émise. Sans observation, le terrain ne répond pas.
 **TAF** : `[{ de_min, a_min, vent, visi_m, plafond_ft, temps }]`, périodes qui se suivent. Dans les deux, facultatif : `temp_c` et `rosee_c` (ensemble), `qnh` (hPa), `couches: [{ quantite, base_ft }]` en hauteurs, de bas en haut. `plafond_ft` reste la valeur du moteur : la première couche `BKN` ou `OVC` doit être à cette hauteur. `FG` demande moins de 1 000 m de visibilité, `BR` de 1 000 à 5 000 m. Le METAR et le TAF bruts en sont tirés (`src/vol/bulletin.js`).
 
+### Lire les bulletins
+
+- `bulletins(mission, t)` (`src/vol/bulletin.js`) : dernier METAR et TAF de chaque terrain à la minute `t`, bruts. Donne-lui le retard choisi avant le départ : `[{ id, nom, code, obs, metar, taf }]`.
+- `decoder(message, { XABC: 'Sableval' })` (`src/vol/decoder.js`, à charger avec `import()` au premier « Décoder ») : `{ groupes: [{ brut, dit }], periodes }`. Il ne lit que le message.
+- Comme en vrai : direction du vent à 10° près, visibilité arrondie vers le bas, nuages au-dessus de 5 000 ft non donnés, `CAVOK` quand les conditions sont réunies.
+
 ## Événements
 
 `{ id, quand: [[variable, opérateur, valeur]], type, texte, effet, pause }`. Toutes les conditions doivent être vraies ; un événement n'arrive qu'une fois.

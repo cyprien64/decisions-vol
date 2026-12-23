@@ -4,7 +4,6 @@ import { creerCarte, preparerFond } from './carte.js';
 import { ciel } from '../ciel.js';
 import { REGLES, actionsPossibles, agir, avancer, avionDe, demarrer, enVol, estimer, heureA, puissanceDe, rejouer } from './moteur.js';
 import { analyser, prevoir, reserveDe, versTerrain } from './analyse.js';
-import { metar, taf } from './bulletin.js';
 import { derniereObservation, distance, solA, terrain } from './monde.js';
 import { effacer, ecrire, fusionner, lire, ranger } from './carnet.js';
 import { creerVolLibre } from './libre.js';
@@ -94,15 +93,13 @@ const RENDU = {
   },
   async preparer(id) {
     mission = await chargerMission(id);
+    const { bulletins } = await import('./bulletin.js'); // utile seulement ici : l'accueil s'ouvre plus vite
     prep = { litres: mission.carburant.defaut_l, retard: 0 };
     const m = mission;
     const [d, a] = [terrain(m, m.depart), terrain(m, m.destination)];
     appli.innerHTML = ecrans.preparer({
       mission: m, depart: d.nom, destination: a.nom, nm: distance(d, a), litres: prep.litres, reserve_min: carnet.limites.reserve_min, plan: plan(),
-      bulletins: m.monde.terrains.filter((t) => derniereObservation(t, 0)).map((t) => {
-        const obs = derniereObservation(t, 0);
-        return { nom: t.nom, obs, heure: hA(obs.t_min * 60), metar: metar(m, t, obs), taf: taf(m, t) };
-      }),
+      bulletins: bulletins(m, 0).map((b) => ({ ...b, heure: hA(b.obs.t_min * 60) })),
       terrains: m.monde.terrains.filter((t) => t !== d).map((t) => ({ nom: t.nom, nm: distance(d, t), ...t.piste, carburant: t.services?.includes('carburant'), eclaire: t.eclaire })),
       coucher: m.monde.coucher_min === undefined ? null : hA(m.monde.coucher_min * 60),
       remplace: carnet.vol && titreDe(carnet.vol.mission),

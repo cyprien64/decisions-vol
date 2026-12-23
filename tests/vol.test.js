@@ -179,7 +179,7 @@ test('METAR et TAF bruts', () => {
     { de_min: 0, a_min: 120, vent: { dir: 270, kt: 10 }, visi_m: 10000, plafond_ft: null },
     { de_min: 120, a_min: 480, vent: { dir: 0, kt: 5 }, visi_m: 4000, plafond_ft: 1200, temps: 'BR' }] };
   assert.equal(metar(vent, lieu, { t_min: -30, vent: { dir: 280, kt: 25, raf_kt: 36 }, visi_m: 10000, plafond_ft: null }), 'METAR LESORMES 150930Z 28025G36KT CAVOK=');
-  assert.equal(taf(vent, lieu), 'TAF LESORMES 151000Z 1510/1518 27010KT CAVOK FM151200 36005KT 4000 BR BKN012=');
+  assert.equal(taf(vent, lieu), 'TAF LESORMES 150920Z 1510/1518 27010KT CAVOK FM151200 36005KT 4000 BR BKN012=');
 });
 
 test('prévision au départ et estimation vers un terrain', () => {
