@@ -45,3 +45,12 @@ dessinerCarte(ctx, { x, y, echelle, largeur, hauteur }, {             // à chaq
 - Facteurs du vol libre : `<div class="cases"><label><input type="checkbox">icône<span>mot</span></label></div>`.
 - Icônes des facteurs : `i-vent`, `i-carburant`, `i-plafond`, `i-visibilite`, `i-orage`, `i-brouillard`, `i-nuit`, `i-panne`, `i-passagers`, `i-fatigue`, `i-piste`, `i-orientation`.
 - Sur la carte, les noms de terrains passent avant les villes et les sommets, qui se décalent ou s'effacent.
+
+## Dossier de vol
+
+`src/vol/planches.js` rend du HTML prêt à poser dans un `.bloc`. Les couleurs suivent le thème toutes seules.
+
+- `planTerrain(terrain)` : piste orientée selon `piste.qfu`, à la même échelle pour tous les terrains, seuils, balisage si `eclaire`, circuit si `circuit.cote`. Le côté vaut pour les deux sens : « gauche » donne donc un circuit de chaque côté de la piste. Le circuit n'est pas à l'échelle. Un NOTAM n'apparaît jamais sur le plan : c'est au pilote de le lire.
+- `carteTemps(mission, t)` : zones de `prevision.couches`, route et vent de `prevision.vent`. Elle ne lit ni les masses ni le vent réels. Le tableau dessous garde les codes bruts, à décoder par l'écran.
+- `heuresCartes(mission)` : les heures qui ont une carte. Toutes les couches d'un même `t_min` forment une carte complète, qui remplace la précédente. Une zone qui dure doit être répétée à chaque heure.
+- `prevision.couches` absent : pas de carte (`''`). Liste vide : « Aucune couche de nuages prévue ».
