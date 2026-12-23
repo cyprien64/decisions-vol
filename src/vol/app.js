@@ -136,8 +136,9 @@ const RENDU = {
 };
 const RUBRIQUE = { preparer: 'voler', debriefing: 'debriefings' };
 
+let adresse = location.hash.slice(1) || 'voler';
 async function montrer() {
-  const [nom, id] = (location.hash.slice(1) || 'voler').split('/');
+  const [nom, id] = adresse.split('/');
   const voulu = RENDU[nom] ? nom : 'voler';
   if (ecran === 'vol') { temps(0); garder(); }
   carte?.detruire();
@@ -152,12 +153,19 @@ async function montrer() {
   appli.querySelector('h1')?.focus({ preventScroll: true });
 }
 function aller(ou, remplacer = false) {
-  if (location.hash === `#${ou}`) return montrer();
-  if (remplacer) { history.replaceState(null, '', `#${ou}`); return montrer(); }
-  location.hash = ou; // l'affichage se fait dans hashchange
-  return undefined;
+  adresse = ou;
+  try { // une page isolée (aperçu) peut refuser l'historique : l'écran s'affiche quand même
+    if (remplacer) history.replaceState(null, '', `#${ou}`);
+    else if (location.hash !== `#${ou}`) history.pushState(null, '', `#${ou}`);
+  } catch { /* sans « Précédent » */ }
+  return montrer();
 }
-addEventListener('hashchange', montrer);
+const suivreAdresse = () => { // « Précédent », « Suivant », ou adresse tapée
+  const voulue = location.hash.slice(1) || 'voler';
+  if (voulue !== adresse) { adresse = voulue; montrer(); }
+};
+addEventListener('popstate', suivreAdresse);
+addEventListener('hashchange', suivreAdresse);
 
 // ---------- Préparer ----------
 const auDepart = () => (prep.retard ? agir(demarrer(mission), mission, { type: 'patienter', minutes: prep.retard }) : demarrer(mission));
@@ -346,6 +354,8 @@ function relire(i) {
 
 document.addEventListener('click', (ev) => {
   if (ev.target === feuille) { feuille.close(); return; } // touché à côté
+  const lien = ev.target.closest('.barre a');
+  if (lien) { ev.preventDefault(); aller(lien.hash.slice(1)); return; }
   const b = ev.target.closest('button');
   if (!b) return;
   const d = b.dataset;

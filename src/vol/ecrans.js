@@ -16,8 +16,10 @@ export const duree = (min) => {
 const pieds = (n) => `${nombre(n)}${NBSP}ft`;
 const CARDINAUX = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'];
 export const direction = (deg) => CARDINAUX[Math.round(deg / 45) % 8];
-const de = (mot) => (/^[aeo]/.test(mot) ? `d’${mot}` : `de ${mot}`);
-const ventTexte = (v) => `vent ${de(direction(v.dir))} ${v.kt}${NBSP}kt${v.raf_kt ? `, rafales ${v.raf_kt}${NBSP}kt` : ''}`;
+const voyelle = (d) => /^[eo]/.test(d);
+const deDirection = (deg) => { const d = direction(deg); return voyelle(d) ? `d’${d}` : `de ${d}`; };
+export const versDirection = (deg) => { const d = direction(deg); return voyelle(d) ? `à l’${d}` : `au ${d}`; };
+const ventTexte = (v) => `vent ${deDirection(v.dir)} ${v.kt}${NBSP}kt${v.raf_kt ? `, rafales ${v.raf_kt}${NBSP}kt` : ''}`;
 const visiTexte = (m) => (m >= 10000 ? `plus de 10${NBSP}km de visibilité` : `${m >= 5000 ? Math.round(m / 1000) : String(m / 1000).replace('.', ',')}${NBSP}km de visibilité`);
 const plafondTexte = (ft) => (ft === null ? 'pas de plafond' : `plafond à ${pieds(ft)}`);
 const TEMPS = { RA: 'pluie', BR: 'brume', FG: 'brouillard', TS: 'orage', SH: 'averses', DZ: 'bruine' };
@@ -114,7 +116,7 @@ export const resumeVol = ({ hhmm, est, cible, cap, hauteur_ft, lieux }) => {
     `Hauteur ${nombre(Math.round(hauteur_ft / 50) * 50)} pieds`,
     p === null ? 'Pas de plafond' : p.max === null ? `Plafond estimé à plus de ${nombre(p.min)} pieds` : `Plafond estimé entre ${nombre(p.min)} et ${nombre(p.max)} pieds`,
     est.visi_m.max === null ? `Visibilité de plus de ${est.visi_m.min / 1000} kilomètres` : `Visibilité entre ${String(est.visi_m.min / 1000).replace('.', ',')} et ${String(est.visi_m.max / 1000).replace('.', ',')} kilomètres`,
-    ...lieux.map((l) => `${l.nom} : ${Math.round(l.nm)} milles nautiques vers le ${direction(l.route)}`.replace(/le (?=[eo])/, 'l’')),
+    ...lieux.map((l) => `${l.nom} : ${Math.round(l.nm)} milles nautiques ${versDirection(l.route)}`),
   ].filter(Boolean).join('. ') + '.');
 };
 
@@ -123,7 +125,7 @@ export const feuille = (nom, contenu) => `<div class="feuille"><div class="feuil
 const ligne = (attributs, nom, detail, valeur = '', actif = null) => `<button class="ligne" ${attributs}${actif === null ? '' : ` aria-pressed="${actif}"`}><strong>${html(nom)}</strong><small>${detail}</small>${valeur ? `<b>${valeur}</b>` : ''}</button>`;
 // l : { id, nom, nm, route, min, autonomie_min, carburant, revetement, ferme }
 export const ligneTerrain = (l, action = 'vers', nom = l.nom) => ligne(`data-${action}="${l.id}"`, nom,
-  `${l.ferme ? 'Piste annoncée fermée · ' : ''}Piste en ${l.revetement}${l.carburant ? ', carburant' : ''} · ${Math.round(l.nm)}${NBSP}NM ${direction(l.route)}`,
+  `${l.ferme ? 'Piste annoncée fermée · ' : ''}Piste en ${l.revetement}${l.carburant ? ', carburant' : ''} · ${Math.round(l.nm)}${NBSP}NM ${versDirection(l.route)}`,
   l.min === null ? 'Vent trop fort' : `${duree(l.min)}<br><small>reste ${duree(l.autonomie_min)}</small>`);
 export const feuilleAller = (lieux, action) => feuille('Aller à', `${lieux.map((l) => ligneTerrain(l, action)).join('')}<p class="discret">Temps et autonomie restante à l’arrivée, estimés avec le vent que tu mesures.</p>`);
 export const feuilleTerrain = (l, { action, radio }) => feuille(l.nom, `${action ? ligneTerrain(l, action, 'Y aller') : ''}${radio ? ligne(`data-observer="${l.id}"`, 'Demander la météo', 'Dernière observation émise par ce terrain') : ''}`);

@@ -25,7 +25,7 @@ test('aide : valeurs du moteur, aucun trou', () => {
 test('résumé pour VoiceOver', () => {
   const t = resumeVol({ hhmm: '10:24', cap: 90, hauteur_ft: 2510, lieux: [{ nom: 'Les Ormes', nm: 60.6, route: 270 }],
     est: { autonomie_min: 95, vsol_kt: 69, plafond_ft: { min: 1500, max: 2000 }, visi_m: { min: 5000, max: 8000 } } });
-  assert.match(t, /cap 090°.*Plafond estimé entre.*Les Ormes.*61 milles nautiques vers l’ouest\.$/);
+  assert.match(t, /cap 090°.*Plafond estimé entre.*Les Ormes.*61 milles nautiques à l’ouest\.$/);
 });
 
 test('astuce au premier vol seulement', () => {

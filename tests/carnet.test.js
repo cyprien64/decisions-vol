@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MAX_DEBRIEFINGS, ecrire, lire, ranger } from '../src/vol/carnet.js';
-import { chiffres, direction, duree } from '../src/vol/ecrans.js';
+import { chiffres, direction, duree, observationTexte, versDirection } from '../src/vol/ecrans.js';
 import { masseVue } from '../src/vol/carte.js';
 
 const memoire = (texte = null) => ({ getItem: () => texte, setItem(_, t) { texte = t; } });
@@ -29,6 +29,9 @@ test('valeurs affichées', () => {
   assert.equal(duree(65), '1\u00a0h\u00a005');
   assert.equal(duree(-3), '0\u00a0min');
   assert.equal(direction(350), 'nord');
+  assert.equal(versDirection(90), 'à l’est');
+  assert.equal(versDirection(130), 'au sud-est');
+  assert.match(observationTexte({ vent: { dir: 270, kt: 10 }, visi_m: 10000, plafond_ft: null }), /^vent d’ouest 10/);
   const v = chiffres({ est: { autonomie_min: 65, vsol_kt: null, plafond_ft: { min: 1000, max: 1500 }, visi_m: { min: 10000, max: null } }, hhmm: '09:05', hauteur_ft: 1983 });
   assert.equal(v.autonomie, '1<small>h</small>05');
   assert.equal(v.vsol, '–');
