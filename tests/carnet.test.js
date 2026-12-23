@@ -58,6 +58,12 @@ test('carnet : reprendre le fichier d\'un autre appareil sans doublon ni champ i
   assert.deepEqual(c.debriefings.map((v) => v.date.slice(8, 10)), ['21', '20']);
   assert.doesNotMatch(JSON.stringify(c), /<b>|autre/);
   assert.equal(fusionner(ici, 'abîmé', [{ id: 'a' }])[1], null);
+  // un journal impossible bloquerait la page ou écrirait du HTML dans l'écran
+  for (const plus of [{ s: 1e12 }, { s: -5 }, { journal: [null] }, { journal: [{ s: 0, type: 'aller', terrain: '<img src=x>' }] }, { journal: [{ s: 0, type: 'patienter', minutes: 1e12 }] }, { journal: [{ s: 0, type: 'partir', carburant_l: { x: 1 } }] }]) {
+    assert.equal(fusionner(ici, JSON.stringify({ debriefings: [d('2026-12-23T10:00:00Z', plus)] }), [{ id: 'a' }])[1], null, JSON.stringify(plus));
+  }
+  const libre = fusionner(ici, JSON.stringify({ debriefings: [d('2026-12-23T10:00:00Z', { mission: 'libre:a:vent+<b>:9:x' })] }), [{ id: 'a' }]);
+  assert.equal(libre[0].debriefings[0].mission, 'libre:a:vent:2:aller');
 });
 
 test('carnet : tout effacer', () => {
