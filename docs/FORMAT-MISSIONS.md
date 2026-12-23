@@ -83,7 +83,7 @@ rejouer(mission, e.journal, e.s);                // retrouve l'état : la sauveg
 
 | Action | Quand | Paramètres |
 |---|---|---|
-| `partir` | au sol | `carburant_l` (premier départ seulement), `vers` (destination par défaut) |
+| `partir` | au sol | `carburant_l` (premier départ seulement), `vers` (destination par défaut) ; facultatifs : `via` (un `points[].id` : l'avion y passe d'abord), `alt_ft`, `degagement`, `passagers` (rangs, le pilote est 0), `bagages_kg`, `notes` (numéros de NOTAM). Refusé si la piste est fermée, ou si la masse ou la charge dépasse. `degagement` et `notes` ne changent pas le vol : ils servent au débriefing |
 | `patienter` | au sol | `minutes` |
 | `ravitailler` | au sol, si carburant | `carburant_l` (plein par défaut) ; prend 20 min |
 | `renoncer` | au sol | reste au sol, ou s'arrête là après un déroutement |
@@ -115,7 +115,7 @@ Fin : `{ code, issue: 'bonne' | 'mitigee' | 'mauvaise', s, terrain }` ; codes : 
 
 La marge est réduite dès 5 minutes avec un seul terrain possible, perdue dès qu'il n'en reste aucun, en cas d'accident ou d'arrivée sous la réserve.
 
-Pour l'écran, sans jugement : `prevoir(mission, etat, carburant_l)` donne le vol prévu avant le départ (`min`, `pose_s`, `autonomie_min`) ; `versTerrain(mission, etat, id)` donne `nm`, `route`, `min` et `autonomie_min` estimés par le pilote.
+Avant le départ (`src/vol/preparation.js`, chargé avec Préparer) : `choixDe(mission)` donne les choix par défaut, `naviguer(mission, choix)` le journal, `prevoir(mission, choix)` la durée et le reste, `masse(mission, choix)` le bilan, `dossierDe(mission, choix)` tout ce qu'affiche `dossier.js`, `actionPartir(mission, choix)` l'action. La masse limite le départ et le plein, elle ne change pas les performances. Sans passager à bord, les événements `passager` ne se produisent pas. En vol, sans jugement : `versTerrain(mission, etat, id)` donne `nm`, `route`, `min` et `autonomie_min` estimés par le pilote.
 
 ## Hypothèses du modèle (à reprendre dans l'aide)
 

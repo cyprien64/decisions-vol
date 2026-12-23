@@ -1,6 +1,6 @@
 // Le dossier de vol, lu avant le départ. Même règle qu'ecrans.js : des données en entrée, du HTML en sortie, aucun calcul.
 // Le message brut vient toujours d'abord ; « Décoder » l'explique sans dire ce qui compte pour ce vol : le tri est le travail du pilote.
-import { duree, fond, heure, html, ligneIcone, nombre, titre, versDirection } from './ecrans.js';
+import { duree, feuille, fond, heure, html, ligneIcone, nombre, titre, versDirection } from './ecrans.js';
 import { ico } from './facteurs.js';
 
 const NBSP = '\u00a0';
@@ -69,11 +69,13 @@ export const journal = ({ branches, total, alt_ft, vent, reelles }) => `<table c
   <thead><tr><th scope="col">Vers</th><th scope="col"><abbr title="Route vraie">Rv</abbr></th><th scope="col"><abbr title="Cap vrai">Cv</abbr></th><th scope="col"><abbr title="Vitesse sol, en nœuds">Vs</abbr></th><th scope="col">Min</th><th scope="col">${reelles ? 'Heure' : 'Litres'}</th></tr></thead>
   <tbody>${branches.map((b, i) => `<tr><th scope="row">${html(b.vers)}<small>${Math.round(b.nm)}${NBSP}NM</small></th><td>${degres(b.route)}</td><td>${degres(b.cap)}</td><td>${Math.round(b.vsol_kt)}</td><td>${Math.round(b.min)}</td><td>${reelles ? (reelles[i] ? heure(reelles[i]) : '–') : Math.round(b.carburant_l)}</td></tr>`).join('')}</tbody>
   <tfoot><tr><th scope="row">Total<small>${Math.round(total.nm)}${NBSP}NM</small></th><td></td><td></td><td></td><td>${Math.round(total.min)}</td><td>${reelles ? '' : Math.round(total.carburant_l)}</td></tr></tfoot></table>`;
-const navigation = ({ navigation: n }) => `<section class="bloc large"><h2>Journal de navigation</h2><div id="journal" aria-live="polite">${blocJournal(n)}</div><p class="discret">Degrés vrais${NBSP}: le monde est fictif, sans déclinaison. Cap et vitesse sol calculés avec le vent prévu.</p></section>
+const navigation = ({ navigation: n }) => `<section class="bloc large"><h2>Journal de navigation</h2><div id="journal" aria-live="polite">${blocJournal(n)}</div><p class="discret">Degrés vrais${NBSP}: le monde est fictif, sans déclinaison. Cap et vitesse sol calculés avec le vent prévu.${n.coucher ? ` Coucher du soleil${NBSP}: ${heure(n.coucher)} UTC.` : ''}</p></section>
   ${n.choix.points.length ? choisir('via', 'Ta route', [['', 'Directe'], ...n.choix.points.map((p) => [p.id, `Par ${p.nom}`])], n.choix.via ?? '') : ''}
   ${choisir('alt_ft', 'Ton altitude', n.choix.altitudes.map((a) => [a, `${nombre(a)}${NBSP}ft`]), n.choix.alt_ft)}
   ${choisir('degagement', 'Ton terrain de dégagement', [['', 'Aucun'], ...n.choix.degagements.map((t) => [t.id, t.nom, `${Math.round(t.nm)}${NBSP}NM après l’arrivée`])], n.choix.degagement ?? '')}`;
-export const blocJournal = (n) => `${journal(n)}<p>Il te resterait <strong>${Math.round(n.total.reste_l)}${NBSP}litres</strong>, soit ${duree(n.total.reste_min)}.</p>`;
+export const blocJournal = (n) => `${journal(n)}<p>Il te resterait <strong>${Math.round(n.total.reste_l)}${NBSP}litres</strong> à l’arrivée, soit ${duree(n.total.reste_min)}, roulage et circuit compris.</p>`;
+// En vol : ce qu'on a préparé. notams : seulement ceux que le pilote a gardés
+export const feuilleNotes = ({ navigation: n, notams }) => feuille('Mes notes', `<h3>Journal prévu</h3>${journal(n)}<h3>NOTAM gardés</h3>${notams.length ? notams.map((x) => brut(x.brut) + decoder(x.groupes)).join('') : '<p>Aucun.</p>'}`);
 
 // ---------- Masse ----------
 // masse : { vide_kg, passagers: [{ nom, kg, a_bord, impose }], bagages_kg, bagages_max_kg, litres, max_l, carburant_kg, total_kg, max_kg, charge_kg, charge_max_kg }

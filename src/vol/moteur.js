@@ -47,6 +47,15 @@ export const puissanceDe = (mission, etat) => {
   if (!etat.givre && !etat.rechauffage) return p;
   return { ...p, vp_kt: p.vp_kt * (1 - 0.25 * (etat.givre ?? 0)), conso_l_h: p.conso_l_h * (etat.rechauffage ? REGLES.rechauffage_conso : 1) };
 };
+// Altitude de croisière habituelle d'une mission, au départ d'un terrain.
+export const altitudeDe = (mission, id) => mission.altitude_ft ?? Math.round((terrain(mission, id).alt_ft + 2000) / 500) * 500;
+// Masse au départ. a_bord : { passagers: [rangs], bagages_kg }. La masse limite le départ et le plein ; elle ne change pas les performances.
+export function chargeDe(mission, { passagers, bagages_kg }, carburant_l) {
+  const charge_kg = passagers.reduce((s, i) => s + mission.charge.passagers[i].kg, bagages_kg);
+  const carburant_kg = carburant_l * (mission.carburant.densite_kg_l ?? 0.72);
+  return { charge_kg, carburant_kg, total_kg: mission.avion.masse_vide_kg + charge_kg + carburant_kg };
+}
+const enTrop = (mission, a_bord, litres) => (a_bord ? Math.max(0, Math.ceil(chargeDe(mission, a_bord, litres).total_kg - mission.avion.masse_max_kg)) : 0);
 export const givrant = (monde, t) => (monde.givrage ?? []).some((g) => t >= g.de_min && t < g.a_min);
 const sansRadio = (etat) => etat.pannes.some((p) => p === 'radio' || p === 'electrique');
 const VOL = ['vol', 'attente', 'approche', 'campagne'];
@@ -105,7 +114,7 @@ export function demarrer(mission) {
     s: 0, x: d.x, y: d.y, cap: route(d, terrain(mission, mission.destination)), alt_ft: d.alt_ft, alt_cible_ft: d.alt_ft,
     carburant_l: mission.carburant.defaut_l, puissance: 'croisiere', conso_facteur: 1,
     phase: 'sol', au_sol: d.id, reste_s: 0, cible: null, cap_voulu: null,
-    fermes: [], pannes: [], annonces: [], urgence: false, nuage_s: 0, orage_s: 0,
+    point: null, a_bord: null, fermes: [], pannes: [], annonces: [], urgence: false, nuage_s: 0, orage_s: 0,
     parcouru_nm: 0, mesures: [], givre: 0, rechauffage: false,
     faits: [], observations: {}, messages: [], journal: [], fin: null,
   }, mission), mission);
@@ -147,6 +156,7 @@ function evenements(etat, mission) {
   let e = etat;
   for (const [i, brut] of (mission.evenements ?? []).entries()) {
     const ev = { ...brut, id: brut.id ?? `evenement-${i}` };
+    if (ev.type === 'passager' && e.a_bord?.passagers.length === 1) continue; // le pilote est seul
     if (e.faits.includes(ev.id) || !ev.quand.every((c) => vraie(c, e, mission))) continue;
     e = appliquer({ ...e, faits: [...e.faits, ev.id] }, ev.effet);
     if (ev.texte) e = dire(e, ev.type ?? 'info', `evenement:${ev.id}`, ev.texte, { pause: ev.pause !== false });
@@ -185,7 +195,7 @@ export function empechement(etat, mission, id) {
 
 // À la verticale du terrain visé, l'avion s'intègre et se pose seul.
 const integrer = (e, lieu) => dire({
-  ...e, phase: 'approche', cible: lieu.id, mesures: [], reste_s: (e.urgence ? REGLES.circuit_urgence_min : REGLES.circuit_min) * 60,
+  ...e, phase: 'approche', point: null, cible: lieu.id, mesures: [], reste_s: (e.urgence ? REGLES.circuit_urgence_min : REGLES.circuit_min) * 60,
 }, 'info', 'integration', `Tu t'intègres pour te poser à ${lieu.nom}.`, { terrain: lieu.id });
 
 function toucher(etat, mission) {
@@ -225,7 +235,7 @@ function pas(etat, mission) {
     const vent = ventA(mission.monde, t, e.alt_ft);
     let cap = e.cap_voulu;
     if (e.cible) {
-      const r = route(e, terrain(mission, e.cible));
+      const r = route(e, e.point ?? terrain(mission, e.cible));
       cap = tenirRoute(r, p.vp_kt, vent)?.cap ?? r;
     }
     e.cap = angle(e.cap + borner(ecartAngle(e.cap, cap), -REGLES.virage_deg_s, REGLES.virage_deg_s));
@@ -276,6 +286,7 @@ function consequences(etat, mission) {
     e = { ...e, faits: actif ? [...e.faits, `seuil:${code}`] : e.faits.filter((f) => f !== `seuil:${code}`) };
     if (actif) e = dire(e, type, code, texte, { pause: true });
   }
+  if (e.phase === 'vol' && e.point && distance(e, e.point) < 0.1) e = dire({ ...e, point: null }, 'info', 'point', `Tu passes ${e.point.nom}. Tu continues vers ${terrain(mission, e.cible).nom}.`);
   if (e.phase === 'vol' && e.cible && distance(e, terrain(mission, e.cible)) < 0.1) {
     const lieu = terrain(mission, e.cible);
     e = estFerme(e, mission, lieu.id)
@@ -310,20 +321,30 @@ const entier = (v, min, max) => Number.isFinite(v) && v >= min && v <= max;
 const ACTIONS = {
   partir: {
     si: (e) => e.phase === 'sol',
-    faire(e, m, { carburant_l = e.carburant_l, vers = m.destination }) {
+    faire(e, m, { carburant_l = e.carburant_l, vers = m.destination, via, alt_ft, passagers, bagages_kg = 0 }) {
       const premier = e.journal.every((a) => a.type !== 'partir');
       if (!terrain(m, vers) || vers === e.au_sol) return 'Choisis un autre terrain.';
       if (carburant_l !== e.carburant_l && !premier) return 'Fais d\'abord le plein.';
       if (!entier(carburant_l, 1, m.carburant.max_l)) return `Le réservoir contient ${m.carburant.max_l} L au plus.`;
-      const obstacle = empechement(e, m, e.au_sol);
-      if (obstacle === 'ferme') return 'La piste est fermée.';
+      if (estFerme(e, m, e.au_sol)) return 'La piste est fermée.';
       const d = terrain(m, e.au_sol);
-      const alt = m.altitude_ft ?? Math.round((d.alt_ft + 2000) / 500) * 500;
+      const point = via === undefined ? null : m.points?.find((p) => p.id === via);
+      if (point === undefined) return 'Point inconnu.';
+      if (alt_ft !== undefined && !entier(alt_ft, d.alt_ft + REGLES.hauteur_basse_ft, avionDe(m).alt_max_ft)) return 'Choisis une autre altitude.';
+      let { a_bord } = e;
+      if (passagers && m.charge) {
+        if (!passagers.includes(0) || new Set(passagers).size !== passagers.length || !passagers.every((i) => m.charge.passagers[i]) || !entier(bagages_kg, 0, m.charge.bagages_max_kg)) return 'Vérifie qui est à bord et les bagages.';
+        a_bord = { passagers, bagages_kg };
+        const charge = chargeDe(m, a_bord, 0).charge_kg - m.charge.max_kg;
+        if (charge > 0) return `Personnes et bagages : ${charge} kg de trop pour partir.`;
+      }
+      const trop = enTrop(m, a_bord, carburant_l);
+      if (trop) return `L'avion est trop lourd de ${trop} kg pour partir.`;
       const roulage_l = (avionDe(m).conso_l_h * REGLES.depart_min) / 60;
       return dire({
-        ...e, s: e.s + REGLES.depart_min * 60, carburant_l: Math.max(0, carburant_l - roulage_l), phase: 'vol', mesures: [], au_sol: null, cible: vers, cap: route(d, terrain(m, vers)),
-        alt_ft: d.alt_ft + 500, alt_cible_ft: Math.min(alt, avionDe(m).alt_max_ft), puissance: 'croisiere',
-      }, 'action', 'partir', `Décollage vers ${terrain(m, vers).nom}.`);
+        ...e, s: e.s + REGLES.depart_min * 60, carburant_l: Math.max(0, carburant_l - roulage_l), phase: 'vol', mesures: [], au_sol: null, cible: vers, point, a_bord, cap: route(d, point ?? terrain(m, vers)),
+        alt_ft: d.alt_ft + 500, alt_cible_ft: Math.min(alt_ft ?? altitudeDe(m, d.id), avionDe(m).alt_max_ft), puissance: 'croisiere',
+      }, 'action', 'partir', `Décollage vers ${terrain(m, vers).nom}${point ? `, par ${point.nom}` : ''}.`);
     },
   },
   patienter: {
@@ -335,10 +356,15 @@ const ACTIONS = {
   },
   ravitailler: {
     si: (e, m) => e.phase === 'sol' && Boolean(terrain(m, e.au_sol).services?.includes('carburant')),
-    faire(e, m, { carburant_l = m.carburant.max_l }) {
+    faire(e, m, { carburant_l: voulu }) {
+      // Sans quantité : le plein, ou ce que la masse maximale permet.
+      const plein = m.carburant.max_l;
+      const carburant_l = voulu ?? (enTrop(m, e.a_bord, plein) ? Math.max(e.carburant_l, Math.floor((m.avion.masse_max_kg - chargeDe(m, e.a_bord, 0).total_kg) / (m.carburant.densite_kg_l ?? 0.72))) : plein);
       if (notamActif(m, e.au_sol, 'sans_carburant', e.s / 60)) return 'Il n\'y a pas de carburant ici en ce moment.';
       if (!entier(carburant_l, e.carburant_l, m.carburant.max_l)) return `Choisis entre ${Math.ceil(e.carburant_l)} et ${m.carburant.max_l} L.`;
-      return dire({ ...e, s: e.s + REGLES.plein_min * 60, carburant_l }, 'action', 'ravitailler', `Tu as ${Math.round(carburant_l)} L à bord.`);
+      const trop = enTrop(m, e.a_bord, carburant_l);
+      if (trop) return `L'avion serait trop lourd de ${trop} kg.`;
+      return dire({ ...e, s: e.s + REGLES.plein_min * 60, carburant_l }, 'action', 'ravitailler', `Tu as ${Math.round(carburant_l)} L à bord${voulu === undefined && carburant_l < plein ? ' : la masse maximale ne permet pas plus' : ''}.`);
     },
   },
   renoncer: {
@@ -350,19 +376,19 @@ const ACTIONS = {
     faire(e, m, { terrain: id }) {
       const lieu = terrain(m, id);
       if (!lieu) return 'Terrain inconnu.';
-      return dire({ ...e, phase: 'vol', cible: id, cap_voulu: null }, 'action', 'aller', `Tu vas vers ${lieu.nom}.`, { terrain: id });
+      return dire({ ...e, phase: 'vol', cible: id, point: null, cap_voulu: null }, 'action', 'aller', `Tu vas vers ${lieu.nom}.`, { terrain: id });
     },
   },
   demi_tour: {
     si: (e) => e.phase === 'vol',
-    faire: (e) => dire({ ...e, cible: null, cap_voulu: angle(e.cap + 180) }, 'action', 'demi_tour', 'Tu fais demi-tour.'),
+    faire: (e) => dire({ ...e, cible: null, point: null, cap_voulu: angle(e.cap + 180) }, 'action', 'demi_tour', 'Tu fais demi-tour.'),
   },
   cap: {
     si: (e) => ['vol', 'attente'].includes(e.phase),
     faire(e, m, { cap }) {
       if (!Number.isFinite(cap)) return 'Cap incorrect.';
       const c = Math.round(angle(cap)) % 360;
-      return dire({ ...e, phase: 'vol', cible: null, cap_voulu: c }, 'action', 'cap', `Tu prends le cap ${String(c || 360).padStart(3, '0')}.`);
+      return dire({ ...e, phase: 'vol', cible: null, point: null, cap_voulu: c }, 'action', 'cap', `Tu prends le cap ${String(c || 360).padStart(3, '0')}.`);
     },
   },
   altitude: {

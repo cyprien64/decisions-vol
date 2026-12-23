@@ -80,8 +80,8 @@ export function resumePlan(plan) {
   const v = [['Départ', heure(plan.depart)], ['Vol prévu', plan.prevu.min === null ? 'Impossible' : duree(plan.prevu.min)], ['Reste prévu', plan.prevu.min === null ? 'Aucun' : duree(plan.prevu.autonomie_min)]];
   return v.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 }
-// dossier : le HTML de sommaire() (dossier.js), quand la mission en a un ; il remplace alors les blocs Météo et Terrains. refus : refusMasse()
-export function preparer({ mission, depart, destination, nm, litres, reserve_min, plan, bulletins, terrains, coucher, remplace, dossier, refus = '' }) {
+// dossier : le HTML de sommaire() (dossier.js) ; refus : refusMasse()
+export function preparer({ mission, depart, destination, nm, litres, reserve_min, plan, remplace, dossier, refus = '' }) {
   return `${fond()}<div class="page"><div class="preparer">
   <div class="entete large"><button data-aller-a="${lireLibre(mission.id) ? 'libre' : 'voler'}">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p>${pastilles(mission.facteurs)}<dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
   <section class="bloc"><h2><label for="litres">Carburant${NBSP}: <output id="litres-valeur">${litres} litres</output></label></h2>
@@ -90,11 +90,7 @@ export function preparer({ mission, depart, destination, nm, litres, reserve_min
   <section class="bloc"><h2 id="titre-reserve">Ta réserve minimum à l’arrivée</h2>
     <div class="choix" role="group" aria-labelledby="titre-reserve">${RESERVES.map((v) => `<button data-reserve="${v}" aria-pressed="${v === reserve_min}">${v}${NBSP}min</button>`).join('')}</div>
     <p class="discret">Le débriefing la comparera à ton vol.</p></section>
-  ${dossier ?? `<section class="bloc"><h2>Météo</h2><p>${html(mission.prevision.texte)}</p>
-    ${bulletins.map((b) => `<p><strong>${html(b.nom)}, ${heure(b.heure)}${NBSP}:</strong> ${observationTexte(b.obs)}.</p>`).join('')}
-    <details><summary>Voir les messages bruts</summary>${bulletins.map((b) => `<p class="brut">${b.metar}</p>${b.taf ? `<p class="brut">${b.taf}</p>` : ''}`).join('')}</details></section>
-  <section class="bloc"><h2>Terrains</h2><ul>${terrains.map((t) => `<li><strong>${html(t.nom)}</strong>${NBSP}: à ${Math.round(t.nm)}${NBSP}NM, piste ${t.qfu ? `${t.qfu} ` : ''}en ${t.revetement} de ${nombre(t.long_m)}${NBSP}m, ${t.carburant ? 'carburant' : 'pas de carburant'}${t.eclaire ? ', éclairé' : ''}</li>`).join('')}</ul>
-    <p class="discret">${coucher ? `Coucher du soleil${NBSP}: ${heure(coucher)}. ` : ''}Heures en UTC.</p></section>`}
+  ${dossier}
   <p class="bloc refus large" id="refus" role="alert"${refus ? '' : ' hidden'}>${refus}</p>
   ${remplace ? `<p class="discret large">Partir remplacera ton vol en cours, «${NBSP}${html(remplace)}${NBSP}».</p>` : ''}
   <div class="barre-depart"><button class="principal" data-do="partir">Partir</button><button data-do="retarder">Retarder de 30${NBSP}min</button><button data-do="renoncer">Renoncer</button></div></div></div>`;
@@ -169,6 +165,7 @@ export const feuillePlus = ({ possibles, puissance, cap, rechauffage }) => feuil
   possibles.includes('cap') && ligne('data-do="cap"', 'Prendre un cap', `Maintenant${NBSP}: ${degres(cap)}`),
   possibles.includes('urgence') && ligne('data-do="urgence"', 'Déclarer une urgence', 'Priorité à l’atterrissage'),
   possibles.includes('campagne') && ligne('data-do="campagne-confirmer"', 'Se poser en campagne', 'Termine le vol, avec confirmation'),
+  ligne('data-do="notes"', 'Mes notes', 'Journal de navigation et NOTAM gardés'),
   ligne('data-aller-a="voler"', 'Quitter, garder ma place', 'Le vol t’attend dans «&nbsp;Voler&nbsp;»'),
 ].filter(Boolean).join(''));
 export const feuillePuissance = ({ puissances, actuelle }) => feuille('Puissance', puissances.map((p) => ligne(`data-puissance="${p.id}"`, p.nom, `${p.vp_kt}${NBSP}kt dans l’air, ${String(p.conso_l_h).replace('.', ',')}${NBSP}l/h`, '', p.id === actuelle)).join(''));

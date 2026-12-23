@@ -43,12 +43,11 @@ test('journal : heures notées en vol', () => {
   assert.match(t, /13.h.22.*–/s);
 });
 
-test('préparer : le sommaire remplace Météo et Terrains, sinon rien ne change', async () => {
+test('préparer : le sommaire et le refus de masse', async () => {
   const { preparer } = await import('../src/vol/ecrans.js');
   const { readFileSync } = await import('node:fs');
   const mission = JSON.parse(readFileSync(new URL('../missions/vent-de-face.json', import.meta.url)));
-  const base = { mission, depart: 'A', destination: 'B', nm: 70, litres: 60, reserve_min: 45, plan: { depart: '10:00', prevu: { min: 50, autonomie_min: 70 } }, bulletins: [], terrains: [] };
-  assert.match(preparer(base), /<h2>Terrains<\/h2>/);
+  const base = { mission, depart: 'A', destination: 'B', nm: 70, litres: 60, reserve_min: 45, plan: { depart: '10:00', prevu: { min: 50, autonomie_min: 70 } }, dossier: '' };
   assert.match(preparer(base), /id="refus"[^>]* hidden/);
   const t = preparer({ ...base, dossier: sommaire({ id: 'x', d: DOSSIER, ouverts: new Set() }), refus: refusMasse({ total_kg: 932, max_kg: 900 }) });
   assert.match(t, /Ton dossier de vol/);

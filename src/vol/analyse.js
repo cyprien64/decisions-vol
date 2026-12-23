@@ -46,16 +46,6 @@ export function versTerrain(mission, etat, id) {
   return { ...base, min: vol_min + REGLES.circuit_min, autonomie_min: ((etat.carburant_l - conso) / (avion.conso_l_h * etat.conso_facteur)) * 60 };
 }
 
-// Le vol prévu avant le départ, avec la prévision : durée, heure de pose et autonomie à l'arrivée.
-export function prevoir(mission, etat, carburant_l = etat.carburant_l) {
-  const croisiere_ft = mission.altitude_ft ?? 2500;
-  const roulage_l = (avionDe(mission).conso_l_h * REGLES.depart_min) / 60;
-  const v = versTerrain(mission, { ...etat, mesures: [], alt_ft: croisiere_ft, puissance: 'croisiere', carburant_l: carburant_l - roulage_l }, mission.destination);
-  if (v.min === null) return { ...v, pose_s: null };
-  const min = v.min + REGLES.depart_min;
-  return { ...v, min, pose_s: Math.round(etat.s + min * 60) };
-}
-
 // En partant maintenant tout droit vers ce terrain, s'y pose-t-on avec la réserve, sans nuage, relief ni nuit ?
 // su = true : avec ce que le pilote pouvait savoir ; sinon avec le temps réel.
 export function accessible(mission, etat, id, { su = false, fermetures = {} } = {}) {
