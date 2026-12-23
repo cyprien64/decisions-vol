@@ -298,7 +298,7 @@ function ordre(action) {
   garder();
 }
 const lignes = () => mission.monde.terrains.filter((t) => t.id !== e.au_sol).map(ligneDe).sort((a, b) => a.nm - b.nm);
-const ligneDe = (t) => ({ id: t.id, nom: t.nom, ...versTerrain(mission, e, t.id), carburant: t.services?.includes('carburant'), revetement: t.piste.revetement, ferme: e.fermes.includes(t.id) });
+const ligneDe = (t) => ({ id: t.id, nom: t.nom, ...versTerrain(mission, e, t.id), carburant: t.services?.includes('carburant'), revetement: t.piste.revetement, qfu: t.piste.qfu, ferme: e.fermes.includes(t.id) });
 function ouvrir(contenu) { // le temps s'arrête pendant qu'on lit
   temps(0);
   feuille.innerHTML = contenu;
@@ -330,7 +330,7 @@ const FAIRE = {
     const choix = [1500, 2500, 3500, 4500, 5500, 6500].filter((ft) => ft > sol + 300 && ft <= avionDe(mission).alt_max_ft).map((ft) => ({ ft, hauteur_ft: Math.round((ft - sol) / 100) * 100 }));
     ouvrir(ecrans.feuilleAltitude({ choix, actuelle: e.alt_cible_ft }));
   },
-  plus: () => ouvrir(ecrans.feuillePlus({ possibles: actionsPossibles(e, mission), puissance: puissanceDe(mission, e).nom, cap: e.cap })),
+  plus: () => ouvrir(ecrans.feuillePlus({ possibles: actionsPossibles(e, mission), puissance: puissanceDe(mission, e).nom, cap: e.cap, rechauffage: e.rechauffage })),
   observer: () => ouvrir(ecrans.feuilleObserver(lignes())),
   puissance: () => ouvrir(ecrans.feuillePuissance({ puissances: avionDe(mission).puissances, actuelle: e.puissance })),
   cap: () => ouvrir(ecrans.feuilleCap(e.cap)),

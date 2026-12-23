@@ -102,5 +102,16 @@ export const prevue = (mission) => ({
   ...mission, monde: { ...mission.monde, vent: mission.prevision.vent, ciel: mission.prevision.ciel, masses: [] },
 });
 
+// Vent au sol d'un terrain : la dernière observation émise, sinon le vent de la mission près du sol.
+export function ventSol(mission, lieu, t) {
+  const o = derniereObservation(lieu, t);
+  return o ? o.vent : ventA(mission.monde, t, 0);
+}
+// Composante de travers sur la piste, rafales comprises. 0 si l'orientation de la piste n'est pas donnée.
+export function travers(lieu, vent) {
+  const qfu = Number.parseInt(lieu.piste.qfu, 10);
+  return Number.isFinite(qfu) ? Math.abs(Math.max(vent.kt, vent.raf_kt ?? 0) * Math.sin((vent.dir - qfu * 10) * RAD)) : 0;
+}
+
 // Dernière observation émise par un terrain, ou null. La vraie valeur à l'instant n'est jamais donnée.
 export const derniereObservation = (lieu, t) => (lieu.observations ?? []).filter((o) => o.t_min <= t).at(-1) ?? null;
