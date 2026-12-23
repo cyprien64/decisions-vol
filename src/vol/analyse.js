@@ -2,6 +2,7 @@
 import {
   derniereObservation, distance, masseA, meteoA, obscurite, prevue, route, solA, tenirRoute, terrain, travers, ventA, ventSol,
 } from './monde.js';
+import { notamActif } from './notam.js';
 import { REGLES, avionDe, enVol, puissanceDe, rejouer } from './moteur.js';
 
 const PAS_MIN = 0.5;
@@ -91,7 +92,7 @@ export function accessible(mission, etat, id, { su = false, fermetures = {} } = 
   const autonomie_min = ((etat.carburant_l - conso) / (avion.conso_l_h * etat.conso_facteur)) * 60;
   const bilan = { pose_s: Math.round(pose_min * 60), autonomie_min };
   const ferme_s = su ? (etat.fermes.includes(id) ? 0 : Infinity) : fermetures[id] ?? Infinity;
-  if (ferme_s <= bilan.pose_s) return { ...non('ferme'), ...bilan };
+  if (ferme_s <= bilan.pose_s || notamActif(mission, id, 'ferme', pose_min)) return { ...non('ferme'), ...bilan };
   if (obscurite(mission.monde, pose_min) >= 1) return { ...non('nuit'), ...bilan };
   if (travers(lieu, sait.sol(pose_min)) > (mission.avion.travers_max_kt ?? Infinity)) return { ...non('vent'), ...bilan };
   if (autonomie_min < reserveDe(mission)) return { ...non('carburant'), ...bilan };
@@ -157,7 +158,9 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
     if (n < 0) return { s: null, motif: options[0]?.[cle][id].motif ?? null, encore: false };
     return { s: options[n].s, motif: options[n + 1]?.[cle][id].motif ?? null, encore: n === options.length - 1 };
   };
-  const terrains = mission.monde.terrains.map((t) => ({ id: t.id, nom: t.nom, reel: derniere(t.id, 'reel'), su: derniere(t.id, 'su') }));
+  // NOTAM qui fermait ce terrain à une minute du vol : le dossier le disait avant le départ.
+  const ferme = (id) => etats.map((e) => notamActif(mission, id, 'ferme', e.t)).find(Boolean)?.id ?? null;
+  const terrains = mission.monde.terrains.map((t) => ({ id: t.id, nom: t.nom, reel: derniere(t.id, 'reel'), su: derniere(t.id, 'su'), notam: ferme(t.id) }));
 
   const sans = options.filter((o) => possibles(o).length === 0).length;
   const seule = options.filter((o) => possibles(o).length === 1).length;

@@ -3,6 +3,7 @@
 import {
   angle, borner, derniereObservation, distance, ecartAngle, meteoA, obscurite, route, solA, tenirRoute, terrain, travers, ventA, ventSol, vitesseSol,
 } from './monde.js';
+import { notamActif } from './notam.js';
 
 // Avion fictif : aucune valeur ne vient d'un manuel réel. La mission donne la croisière, le reste s'en déduit.
 const AVION = { montee_ft_min: 500, alt_max_ft: 9500, piste_min_m: 500 };
@@ -169,12 +170,15 @@ function poserCampagne(etat, mission, panne) {
   return finir(etat, panne || 'campagne', mal ? 'mauvaise' : 'mitigee', { pente_ft_nm: Math.round(pente) });
 }
 
+// Fermé par un événement de la mission, ou par un NOTAM en vigueur.
+export const estFerme = (etat, mission, id) => etat.fermes.includes(id) || Boolean(notamActif(mission, id, 'ferme', etat.s / 60));
+
 export function empechement(etat, mission, id) {
   const lieu = terrain(mission, id);
   const m = meteoA(mission.monde, lieu, etat.s / 60);
-  if (etat.fermes.includes(id)) return 'ferme';
+  if (estFerme(etat, mission, id)) return 'ferme';
   if (m.visi_m < REGLES.visi_atterrissage_m || m.plafond_ft < REGLES.hauteur_atterrissage_ft) return 'meteo';
-  if (obscurite(mission.monde, etat.s / 60) >= 1 && !lieu.eclaire) return 'nuit';
+  if (obscurite(mission.monde, etat.s / 60) >= 1 && (!lieu.eclaire || notamActif(mission, id, 'sans_balisage', etat.s / 60))) return 'nuit';
   if (travers(lieu, ventSol(mission, lieu, etat.s / 60)) > (mission.avion.travers_max_kt ?? Infinity)) return 'vent';
   return null;
 }
@@ -195,7 +199,7 @@ function toucher(etat, mission) {
     const m = meteoA(mission.monde, lieu, t);
     const vu = { t_min: t, vent: ventSol(mission, lieu, t), visi_m: m.visi_m, plafond_ft: Number.isFinite(m.plafond_ft) ? m.plafond_ft : null };
     return dire({ ...etat, phase: 'attente', reste_s: 0, observations: { ...etat.observations, [id]: vu } }, 'alerte', `remise_de_gaz:${obstacle}`,
-      { ferme: 'La piste est occupée. Tu remets les gaz.', meteo: 'Tu ne vois pas assez la piste. Tu remets les gaz.', nuit: 'Il fait nuit et la piste n\'est pas éclairée. Tu remets les gaz.', vent: 'Le vent de travers est trop fort pour cet avion. Tu remets les gaz.' }[obstacle], { pause: true, terrain: id });
+      { ferme: `La piste est ${etat.fermes.includes(id) ? 'occupée' : 'fermée'}. Tu remets les gaz.`, meteo: 'Tu ne vois pas assez la piste. Tu remets les gaz.', nuit: 'Il fait nuit et la piste n\'est pas éclairée. Tu remets les gaz.', vent: 'Le vent de travers est trop fort pour cet avion. Tu remets les gaz.' }[obstacle], { pause: true, terrain: id });
   }
   if (lieu.piste.long_m < avionDe(mission).piste_min_m) return finir(base, 'sortie_de_piste', 'mauvaise', { terrain: id });
   if (id === mission.destination) return finir(base, 'arrivee', 'bonne', { terrain: id });
@@ -274,7 +278,7 @@ function consequences(etat, mission) {
   }
   if (e.phase === 'vol' && e.cible && distance(e, terrain(mission, e.cible)) < 0.1) {
     const lieu = terrain(mission, e.cible);
-    e = e.fermes.includes(lieu.id)
+    e = estFerme(e, mission, lieu.id)
       ? dire({ ...e, phase: 'attente' }, 'alerte', 'verticale_ferme', `Tu es à la verticale de ${lieu.nom}. La piste est fermée.`, { pause: true, terrain: lieu.id })
       : integrer(e, lieu);
   }
@@ -332,6 +336,7 @@ const ACTIONS = {
   ravitailler: {
     si: (e, m) => e.phase === 'sol' && Boolean(terrain(m, e.au_sol).services?.includes('carburant')),
     faire(e, m, { carburant_l = m.carburant.max_l }) {
+      if (notamActif(m, e.au_sol, 'sans_carburant', e.s / 60)) return 'Il n\'y a pas de carburant ici en ce moment.';
       if (!entier(carburant_l, e.carburant_l, m.carburant.max_l)) return `Choisis entre ${Math.ceil(e.carburant_l)} et ${m.carburant.max_l} L.`;
       return dire({ ...e, s: e.s + REGLES.plein_min * 60, carburant_l }, 'action', 'ravitailler', `Tu as ${Math.round(carburant_l)} L à bord.`);
     },
@@ -405,7 +410,7 @@ const ACTIONS = {
     si: (e, m) => ['vol', 'attente'].includes(e.phase) && Boolean(verticale(e, m)),
     faire(e, m) {
       const lieu = verticale(e, m);
-      if (e.fermes.includes(lieu.id)) return `La piste de ${lieu.nom} est fermée.`;
+      if (estFerme(e, m, lieu.id)) return `La piste de ${lieu.nom} est fermée.`;
       return integrer(e, lieu);
     },
   },

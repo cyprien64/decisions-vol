@@ -59,6 +59,7 @@ export function creerVolLibre(carte, { depart = carte.depart, destination = cart
   const liste = facteurs.map((x) => NOMS[x]).join(', ');
   return {
     ...carte, id: 'vol-libre', titre: `De ${d.nom} à ${b.nom}`, theme: 'Vol libre', depart, destination, heure, facteurs, evenements, monde,
+    notams: undefined, // ils sont datés pour la mission d'origine
     resume: liste ? `Avec : ${liste}.` : 'Sans difficulté ajoutée.',
     briefing: `Tu pars de ${d.nom} vers ${b.nom}. ${liste ? `Tu as choisi : ${liste}. À toi de voir où et quand.` : 'La météo est calme.'}`,
     prevision: { texte: 'Vent faible, ciel dégagé, visibilité supérieure à 10 km au départ. La suite peut changer.', vent: calme, ciel: { plafond_ft: null, visi_m: 10000 } },
