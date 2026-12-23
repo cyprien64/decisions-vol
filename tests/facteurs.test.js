@@ -33,6 +33,33 @@ test('vent de travers au-delà de la limite : remise de gaz, motif au débriefin
   assert.equal(b.terrains.find((t) => t.id === 'sableval').su.motif, 'vent');
 });
 
+test('après une remise de gaz, on ne propose plus ce terrain', () => {
+  const m = copie((x) => {
+    x.avion.travers_max_kt = 15;
+    for (const o of x.monde.terrains.find((t) => t.id === 'sableval').observations) if (o.t_min >= 0) o.vent = { dir: 360, kt: 28 };
+  });
+  const b = analyser(m, [partir], 4 * 3600);
+  const remise = b.messages.find((x) => x.code === 'remise_de_gaz:vent');
+  assert.equal(b.terrains.find((t) => t.id === 'sableval').su.motif, 'vent');
+  assert.ok(b.terrains.find((t) => t.id === 'sableval').su.s < remise.s + 60);
+  assert.ok(b.moment_cle && b.moment_cle.alternative.terrain !== 'sableval');
+});
+
+test('cause d\'un accident : début, premier signe, dernière solution', () => {
+  const nuages = copie((x) => { x.monde.masses = [{ type: 'plafond', x: 60, y: 40, rayon_nm: 25, plafond_ft: 1500 }]; });
+  const { cause, fin } = analyser(nuages, [partir], 4 * 3600);
+  assert.equal(fin.code, 'perte_de_controle');
+  assert.equal(cause.debut_s, fin.s - 179);
+  assert.ok(cause.alerte_s < cause.debut_s && cause.alerte_s > 600, `alerte à ${cause.alerte_s}`);
+  assert.ok(cause.alternative && cause.derniere_s >= cause.alerte_s - 60);
+  const orage = analyser(copie((x) => { x.monde.masses = [{ type: 'orage', x: 80, y: 40, rayon_nm: 10 }]; }), [partir], 4 * 3600);
+  assert.equal(orage.fin.code, 'orage');
+  assert.ok(orage.cause.alerte_s < orage.cause.debut_s);
+  const givre = analyser(copie((x) => { x.monde.givrage = [{ de_min: 10, a_min: 90 }]; }), [partir], 4 * 3600);
+  assert.ok(givre.cause.debut_s <= 660 && givre.cause.alerte_s > givre.cause.debut_s);
+  assert.equal(analyser(base, [partir], 4 * 3600).cause, null);
+});
+
 test('panne électrique : ni radio ni urgence, mais on peut se dérouter', () => {
   const m = copie((x) => { x.evenements = [{ id: 'e', quand: [['t', '>=', 20]], texte: 'Tout s\'éteint.', effet: { panne: 'electrique' } }]; });
   const e = rejouer(m, [partir], 1500);

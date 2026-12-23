@@ -1,5 +1,7 @@
 // Application de la version 2 : navigation, boucle de temps, sauvegarde, gestes. Les règles sont dans moteur.js, le HTML dans ecrans.js.
 import * as ecrans from './ecrans.js';
+import { volLibre } from './ecran-libre.js';
+import { creerVolLibre } from './libre.js';
 import { creerCarte, preparerFond } from './carte.js';
 import { ciel } from '../ciel.js';
 import { REGLES, actionsPossibles, agir, avancer, avionDe, demarrer, enVol, estimer, heureA, puissanceDe, rejouer } from './moteur.js';
@@ -16,6 +18,7 @@ let carnet = lire();
 let missions = [];
 let ecran = '';
 let mission = null;
+let libre = null; // choix du vol libre affiché
 let prep = null; // { litres, retard }
 let carte = null;
 let revu = null; // débriefing affiché : { vol, b }
@@ -46,14 +49,17 @@ async function json(chemin) {
   }
   return charges.get(chemin);
 }
-const chargerMission = (id) => json(`missions/${encodeURIComponent(id)}.json`);
-const titreDe = (id) => missions.find((m) => m.id === id)?.titre ?? id;
+// Un vol libre se refabrique à partir de ses choix : la sauvegarde ne garde qu'eux.
+const LIBRE = 'vol-libre';
+const CARTE_LIBRE = 'missions/vent-de-face.json';
+const chargerMission = async (id, libre = carnet.libre) => (id === LIBRE ? creerVolLibre(await json(CARTE_LIBRE), libre) : json(`missions/${encodeURIComponent(id)}.json`));
+const titreDe = (id) => (id === LIBRE ? 'Vol libre' : missions.find((m) => m.id === id)?.titre ?? id);
 const nomDe = (id) => (id ? terrain(mission, id).nom : '');
 const hA = (s) => heureA(mission, s);
 
 // ---------- Sauvegarde ----------
 function garder() {
-  if (e && e.phase !== 'fini') carnet.vol = { mission: mission.id, journal: e.journal, s: e.s, limites, lus, heure: hA(e.s) };
+  if (e && e.phase !== 'fini') carnet.vol = { mission: mission.id, journal: e.journal, s: e.s, limites, lus, heure: hA(e.s), ...(mission.id === LIBRE && { libre }) };
   ecrire(carnet);
 }
 function poser(vol, etat) {
@@ -75,7 +81,14 @@ const RENDU = {
       enCours: v && { titre: titreDe(v.mission), heure: v.heure ?? '' },
     });
   },
+  async libre() {
+    const carteLibre = await json(CARTE_LIBRE);
+    carnet.libre ??= { depart: carteLibre.depart, destination: carteLibre.destination, facteurs: ['vent'], force: 2 };
+    appli.innerHTML = volLibre({ libre: carnet.libre, terrains: carteLibre.monde.terrains });
+  },
   async preparer(id) {
+    if (id === LIBRE && !carnet.libre) return aller('libre', true);
+    libre = id === LIBRE ? carnet.libre : null;
     mission = await chargerMission(id);
     prep = { litres: mission.carburant.defaut_l, retard: 0 };
     const m = mission;
@@ -91,11 +104,12 @@ const RENDU = {
       remplace: carnet.vol && titreDe(carnet.vol.mission),
     });
     setTimeout(() => preparerFond(m), 300); // le décor est prêt avant le départ
+    return undefined;
   },
   async vol() {
     if (!e || e.phase === 'fini' || !carnet.vol) {
       if (!carnet.vol) return aller('voler', true);
-      mission = await chargerMission(carnet.vol.mission);
+      mission = await chargerMission(carnet.vol.mission, libre = carnet.vol.libre);
       poser(carnet.vol, refaire(carnet.vol));
       if (e.phase === 'fini') return finir();
     }
@@ -111,6 +125,7 @@ const RENDU = {
   async debriefing(n) {
     const vol = carnet.debriefings[Number(n)];
     if (!vol) return aller('debriefings', true);
+    if (vol.libre) carnet.libre = libre = vol.libre; // « Refaire ce vol » repart des mêmes choix
     mission = await chargerMission(vol.mission);
     const b = analyser(mission, vol.journal, vol.s, vol.limites);
     revu = { vol, b };
@@ -134,7 +149,7 @@ const RENDU = {
   moi() { appli.innerHTML = ecrans.moi({ vols: carnet.debriefings.length, reserve_min: carnet.limites.reserve_min }); },
   aide() { appli.innerHTML = ecrans.aide(REGLES); },
 };
-const RUBRIQUE = { preparer: 'voler', debriefing: 'debriefings' };
+const RUBRIQUE = { preparer: 'voler', libre: 'voler', debriefing: 'debriefings' };
 
 let adresse = location.hash.slice(1) || 'voler';
 async function montrer() {
@@ -250,7 +265,7 @@ function finir() {
   cancelAnimationFrame(image);
   vitesse = 0;
   const litres = e.journal.find((a) => a.type === 'partir')?.carburant_l ?? prep?.litres;
-  carnet = ranger(carnet, { mission: mission.id, journal: e.journal, s: e.s, limites, litres, fin: ecrans.titreFin(e.fin, nomDe(e.fin.terrain)), date: new Date().toISOString() });
+  carnet = ranger(carnet, { mission: mission.id, journal: e.journal, s: e.s, limites, litres, ...(mission.id === LIBRE && { libre }), fin: ecrans.titreFin(e.fin, nomDe(e.fin.terrain)), date: new Date().toISOString() });
   e = null;
   ecrire(carnet);
   return aller('debriefing/0', true);
@@ -346,6 +361,14 @@ const FAIRE = {
     aller('vol');
   },
 };
+function choisirLibre(champ, valeur) {
+  const l = { ...carnet.libre };
+  l[champ] = champ === 'force' ? Number(valeur) : valeur;
+  if (l.depart === l.destination) l.destination = carnet.libre.depart;
+  carnet.libre = l;
+  ecrire(carnet);
+  RENDU.libre().then(() => $(`[data-libre="${champ}"][data-valeur="${valeur}"]`)?.focus({ preventScroll: true }));
+}
 function relire(i) {
   const p = revu.b.points[i];
   carte.dessiner({ ...p, t: p.s / 60, hauteur_ft: p.alt_ft - p.relief_ft }, { trajet: revu.b.points });
@@ -360,6 +383,7 @@ document.addEventListener('click', (ev) => {
   if (!b) return;
   const d = b.dataset;
   if (d.allerA) aller(d.allerA);
+  else if (d.libre) choisirLibre(d.libre, d.valeur);
   else if (d.temps !== undefined) { const v = Number(d.temps); if (v) while (attente().length) lu(false); temps(v); }
   else if (d.reserve) {
     carnet.limites = { ...carnet.limites, reserve_min: Number(d.reserve) };
@@ -380,6 +404,10 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('input', (ev) => {
   const v = Number(ev.target.value);
   if (ev.target.id === 'litres') { prep.litres = v; $('#litres-valeur').textContent = `${v} litres`; montrerPlan(); }
+  if (ev.target.dataset.facteur) {
+    carnet.libre = { ...carnet.libre, facteurs: [...appli.querySelectorAll('[data-facteur]:checked')].map((x) => x.dataset.facteur) };
+    ecrire(carnet);
+  }
   if (ev.target.id === 'relire') relire(v);
   if (ev.target.id === 'cap') $('#cap-valeur').textContent = ecrans.degres(v);
 });
@@ -417,7 +445,7 @@ addEventListener('resize', () => { if (ecran === 'vol' && carte) placerCarte(); 
 
 try {
   missions = await json('missions/index.json');
-  if (carnet.vol && !missions.some((m) => m.id === carnet.vol.mission)) carnet.vol = null; // mission retirée du site
+  if (carnet.vol && carnet.vol.mission !== LIBRE && !missions.some((m) => m.id === carnet.vol.mission)) carnet.vol = null; // mission retirée du site
   await montrer();
   document.fonts?.ready.then(() => { if (ecran === 'vol' && e) dessiner(); });
 } catch (x) { console.error(x); appli.innerHTML = ecrans.erreur(); }

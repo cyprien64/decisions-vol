@@ -1,5 +1,7 @@
 // Écrans de la version 2 : chaque fonction reçoit des données et renvoie du HTML. Aucun calcul de vol, aucun événement ici.
 // Structure et textes : Expérience utilisateur, d'après la maquette v2. Classes : v2.css.
+import { ico, pastilles } from './facteurs.js';
+
 const NBSP = '\u00a0';
 const html = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replaceAll('\'', '’')
   .replace(/ ([:;?!»])/g, `${NBSP}$1`).replace(/« /g, `«${NBSP}`);
@@ -25,7 +27,6 @@ const plafondTexte = (ft) => (ft === null ? 'pas de plafond' : `plafond à ${pie
 const TEMPS = { RA: 'pluie', BR: 'brume', FG: 'brouillard', TS: 'orage', SH: 'averses', DZ: 'bruine' };
 export const observationTexte = (o) => [ventTexte(o.vent), visiTexte(o.visi_m), plafondTexte(o.plafond_ft), TEMPS[o.temps]].filter(Boolean).join(', ');
 
-export const ico = (nom) => `<svg class="icone" aria-hidden="true"><use href="icones.svg#i-${nom}"/></svg>`;
 const fond = (c = { moment: 'jour', temps: 'clair' }) => `<div class="fond ciel" data-moment="${c.moment}" data-temps="${c.temps}"></div>`;
 const HORS_ECRAN = 'style="position:absolute;clip-path:inset(50%)"';
 const titre = (t) => `<h1 tabindex="-1">${html(t)}</h1>`;
@@ -37,9 +38,10 @@ export const barre = (actuelle) => RUBRIQUES.map(([id, nom, icone]) => `<a href=
 export function voler({ missions, enCours, faites }) {
   return `${fond()}<div class="page"><div class="entete">${titre('Où vas-tu aujourd\'hui ?')}<p>Prépare ton vol, pilote-le, change d’avis quand tu veux.</p></div>
   ${enCours ? `<section class="bloc"><h2>Vol en cours</h2><p>${html(enCours.titre)}, ${heure(enCours.heure)}</p><div class="rang"><button class="principal" data-aller-a="vol">Reprendre</button></div></section>` : ''}
-  <div class="missions">${missions.map((m) => `<article class="bloc mission">${ico(m.icone)}<h2>${html(m.titre)}</h2><p>${html(m.resume)}</p>
+  <div class="missions">${missions.map((m) => `<article class="bloc mission">${ico(m.icone)}<h2>${html(m.titre)}</h2><p>${html(m.resume)}</p>${pastilles(m.facteurs)}
     <p class="discret">${html(m.theme)} · 3 à 8${NBSP}min · ${['', 'Facile', 'Moyen', 'Difficile'][m.difficulte]}${faites.has(m.id) ? ' · Déjà volé' : ''}</p>
     <button class="${enCours ? '' : 'principal'}" data-aller-a="preparer/${m.id}">Préparer ce vol</button></article>`).join('')}
+    <article class="bloc mission">${ico('cap')}<h2>Vol libre</h2><p>Ta route, tes facteurs : vent, orage, nuit, panne, brouillard…</p><p class="discret">Douze facteurs à combiner</p><button data-aller-a="libre">Composer un vol</button></article>
     <article class="bloc mission">${ico('decisions')}<h2>Décisions rapides</h2><p>Cinq histoires à choix, sans carte.</p><p class="discret">4${NBSP}min chacune</p><button data-aller-a="decisions">Voir les histoires</button></article></div>
   <p class="discret">Terrains, avion et météo fictifs. Outil d’entraînement : il ne remplace ni ton instructeur ni les documents officiels.</p></div>`.replaceAll(' :', `${NBSP}:`);
 }
@@ -53,7 +55,7 @@ export function resumePlan(plan) {
 }
 export function preparer({ mission, depart, destination, nm, litres, reserve_min, plan, bulletins, terrains, coucher, remplace }) {
   return `${fond()}<div class="page"><div class="preparer">
-  <div class="entete large"><button data-aller-a="voler">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p><dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
+  <div class="entete large"><button data-aller-a="voler">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p>${pastilles(mission.facteurs)}<dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
   <section class="bloc"><h2><label for="litres">Carburant${NBSP}: <output id="litres-valeur">${litres} litres</output></label></h2>
     <input type="range" id="litres" min="20" max="${mission.carburant.max_l}" step="1" value="${litres}">
     <p class="discret">Réservoir${NBSP}: ${mission.carburant.max_l} litres. Consommation prévue${NBSP}: ${mission.avion.conso_l_h}${NBSP}l/h. Distance${NBSP}: ${Math.round(nm)}${NBSP}NM.${mission.avion.travers_max_kt ? ` Vent de travers maximum${NBSP}: ${mission.avion.travers_max_kt}${NBSP}kt.` : ''}</p></section>
