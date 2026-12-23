@@ -912,6 +912,16 @@
       48
      ]
     ]
+   },
+   {
+    "type": "ville",
+    "nom": "Tournevel",
+    "points": [
+     [
+      78,
+      33.5
+     ]
+    ]
    }
   ],
   "vent": [
@@ -1045,6 +1055,12 @@
   "bagages_max_kg": 45
  },
  "points": [
+  {
+   "id": "tournevel",
+   "nom": "Tournevel",
+   "x": 78,
+   "y": 33.5
+  },
   {
    "id": "mort",
    "nom": "Mortefontaine-le-Pré",

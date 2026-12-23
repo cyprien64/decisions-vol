@@ -661,6 +661,26 @@
       42
      ]
     ]
+   },
+   {
+    "type": "ville",
+    "nom": "Orvance",
+    "points": [
+     [
+      45,
+      48.5
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Mauverne",
+    "points": [
+     [
+      73,
+      35.5
+     ]
+    ]
    }
   ],
   "vent": [
@@ -801,6 +821,18 @@
   "bagages_max_kg": 45
  },
  "points": [
+  {
+   "id": "orvance",
+   "nom": "Orvance",
+   "x": 45,
+   "y": 48.5
+  },
+  {
+   "id": "mauverne",
+   "nom": "Mauverne",
+   "x": 73,
+   "y": 35.5
+  },
   {
    "id": "sauv",
    "nom": "La Sauvage",

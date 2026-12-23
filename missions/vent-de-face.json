@@ -440,6 +440,16 @@
       80
      ]
     ]
+   },
+   {
+    "type": "ville",
+    "nom": "Luzerac",
+    "points": [
+     [
+      42,
+      39.5
+     ]
+    ]
    }
   ],
   "vent": [
@@ -550,6 +560,12 @@
   "bagages_max_kg": 45
  },
  "points": [
+  {
+   "id": "luzerac",
+   "nom": "Luzerac",
+   "x": 42,
+   "y": 39.5
+  },
   {
    "id": "vere",
    "nom": "La Vère",

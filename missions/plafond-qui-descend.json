@@ -876,6 +876,16 @@
       52
      ]
     ]
+   },
+   {
+    "type": "ville",
+    "nom": "Pierrevol",
+    "points": [
+     [
+      60,
+      44.8
+     ]
+    ]
    }
   ],
   "vent": [
@@ -1024,8 +1034,14 @@
   {
    "id": "brenne",
    "nom": "La Brenne",
-   "x": 89,
-   "y": 52
+   "x": 89.3,
+   "y": 55.2
+  },
+  {
+   "id": "pierrevol",
+   "nom": "Pierrevol",
+   "x": 60,
+   "y": 44.8
   },
   {
    "id": "aigrefond",

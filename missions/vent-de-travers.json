@@ -610,6 +610,16 @@
       36
      ]
     ]
+   },
+   {
+    "type": "ville",
+    "nom": "Casteyrol",
+    "points": [
+     [
+      41,
+      39.5
+     ]
+    ]
    }
   ],
   "vent": [
@@ -729,6 +739,12 @@
   "bagages_max_kg": 45
  },
  "points": [
+  {
+   "id": "casteyrol",
+   "nom": "Casteyrol",
+   "x": 41,
+   "y": 39.5
+  },
   {
    "id": "noire",
    "nom": "La Noire",

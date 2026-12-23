@@ -496,6 +496,16 @@
       50
      ]
     ]
+   },
+   {
+    "type": "ville",
+    "nom": "Sévrant-le-Bas",
+    "points": [
+     [
+      57,
+      40.5
+     ]
+    ]
    }
   ],
   "vent": [
@@ -595,6 +605,12 @@
   "bagages_max_kg": 45
  },
  "points": [
+  {
+   "id": "sevrant",
+   "nom": "Sévrant-le-Bas",
+   "x": 57,
+   "y": 40.5
+  },
   {
    "id": "bourg",
    "nom": "Bourg-le-Haut",

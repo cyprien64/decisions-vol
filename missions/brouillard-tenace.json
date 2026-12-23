@@ -924,6 +924,26 @@
       64
      ]
     ]
+   },
+   {
+    "type": "ville",
+    "nom": "Saint-Aubin-le-Sec",
+    "points": [
+     [
+      41,
+      33.5
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Croix-Haute",
+    "points": [
+     [
+      60.5,
+      53.5
+     ]
+    ]
    }
   ],
   "vent": [
@@ -1058,6 +1078,18 @@
   "bagages_max_kg": 45
  },
  "points": [
+  {
+   "id": "aubin",
+   "nom": "Saint-Aubin-le-Sec",
+   "x": 41,
+   "y": 33.5
+  },
+  {
+   "id": "croix",
+   "nom": "Croix-Haute",
+   "x": 60.5,
+   "y": 53.5
+  },
   {
    "id": "plateau",
    "nom": "Le plateau",
