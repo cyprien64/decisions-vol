@@ -13,12 +13,15 @@
   "fictif": true,
   "tas_kt": 100,
   "conso_l_h": 30,
-  "montee_ft_min": 500
+  "montee_ft_min": 500,
+  "masse_vide_kg": 620,
+  "masse_max_kg": 945
  },
  "carburant": {
   "defaut_l": 62,
   "max_l": 75,
-  "reserve_min": 30
+  "reserve_min": 30,
+  "densite_kg_l": 0.72
  },
  "prevision": {
   "vent": [
@@ -32,7 +35,8 @@
   "ciel": {
    "plafond_ft": null,
    "visi_m": 10000
-  }
+  },
+  "couches": []
  },
  "monde": {
   "largeur_nm": 140,
@@ -60,7 +64,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 13,
+      "rosee_c": 3,
+      "qnh": 1016
      },
      {
       "t_min": 0,
@@ -69,7 +76,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 13,
+      "rosee_c": 3,
+      "qnh": 1016
      },
      {
       "t_min": 30,
@@ -78,7 +88,10 @@
        "kt": 20
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 14,
+      "rosee_c": 4,
+      "qnh": 1016
      },
      {
       "t_min": 60,
@@ -88,7 +101,10 @@
        "raf_kt": 36
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 14,
+      "rosee_c": 4,
+      "qnh": 1016
      },
      {
       "t_min": 90,
@@ -98,7 +114,10 @@
        "raf_kt": 36
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 15,
+      "rosee_c": 5,
+      "qnh": 1016
      }
     ],
     "taf": [
@@ -113,7 +132,15 @@
       "plafond_ft": null
      }
     ],
-    "eclaire": true
+    "eclaire": true,
+    "code": "XMBR",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Éviter le survol du bourg au nord."
+    ]
    },
    {
     "id": "sableval",
@@ -137,7 +164,10 @@
        "kt": 12
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 13,
+      "rosee_c": 3,
+      "qnh": 1016
      },
      {
       "t_min": 0,
@@ -146,7 +176,10 @@
        "kt": 18
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 14,
+      "rosee_c": 4,
+      "qnh": 1016
      },
      {
       "t_min": 30,
@@ -156,7 +189,10 @@
        "raf_kt": 36
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 14,
+      "rosee_c": 4,
+      "qnh": 1016
      },
      {
       "t_min": 60,
@@ -166,7 +202,10 @@
        "raf_kt": 40
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 15,
+      "rosee_c": 5,
+      "qnh": 1016
      },
      {
       "t_min": 90,
@@ -176,7 +215,10 @@
        "raf_kt": 40
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 15,
+      "rosee_c": 5,
+      "qnh": 1016
      }
     ],
     "taf": [
@@ -191,7 +233,15 @@
       "plafond_ft": null
      }
     ],
-    "eclaire": true
+    "eclaire": true,
+    "code": "XSBV",
+    "circuit": {
+     "cote": "droite",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Dunes au bord de la piste, sable possible sur le seuil 27."
+    ]
    },
    {
     "id": "roquefeuille",
@@ -215,7 +265,10 @@
        "kt": 9
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 13,
+      "rosee_c": 3,
+      "qnh": 1016
      },
      {
       "t_min": 0,
@@ -224,7 +277,10 @@
        "kt": 14
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 13,
+      "rosee_c": 3,
+      "qnh": 1016
      },
      {
       "t_min": 30,
@@ -234,7 +290,10 @@
        "raf_kt": 32
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 14,
+      "rosee_c": 4,
+      "qnh": 1016
      },
      {
       "t_min": 60,
@@ -244,7 +303,10 @@
        "raf_kt": 35
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 14,
+      "rosee_c": 4,
+      "qnh": 1016
      },
      {
       "t_min": 90,
@@ -254,7 +316,10 @@
        "raf_kt": 35
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 15,
+      "rosee_c": 5,
+      "qnh": 1016
      }
     ],
     "taf": [
@@ -269,7 +334,15 @@
       "plafond_ft": null
      }
     ],
-    "eclaire": false
+    "eclaire": false,
+    "code": "XRQF",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Piste en légère pente, montante vers l’ouest."
+    ]
    },
    {
     "id": "ormes",
@@ -284,7 +357,15 @@
     },
     "services": [],
     "observations": [],
-    "eclaire": false
+    "eclaire": false,
+    "code": "XORM",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Herbe. Terrain sans service."
+    ]
    }
   ],
   "relief": [
@@ -450,5 +531,68 @@
   "vent",
   "carburant",
   "passagers"
+ ],
+ "jour": 15,
+ "mois": 4,
+ "charge": {
+  "max_kg": 325,
+  "passagers": [
+   {
+    "nom": "Toi",
+    "kg": 80
+   },
+   {
+    "nom": "Ton ami",
+    "kg": 78
+   }
+  ],
+  "bagages_kg": 12,
+  "bagages_max_kg": 45
+ },
+ "points": [
+  {
+   "id": "vere",
+   "nom": "La Vère",
+   "x": 80,
+   "y": 40
+  },
+  {
+   "id": "neuvelle",
+   "nom": "Neuvelle-la-Tour",
+   "x": 62,
+   "y": 46
+  }
+ ],
+ "notams": [
+  {
+   "id": "X0185/26",
+   "code_q": "QOBCE",
+   "portee": "A",
+   "lieu": "sableval",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "GRUE ERIGEE 500M AU NORD DU SEUIL 27. HAUTEUR 150FT. BALISEE DE JOUR ET DE NUIT.",
+   "decode": "Une grue de 150 ft a été montée près du terrain. Elle est balisée."
+  },
+  {
+   "id": "X0222/26",
+   "code_q": "QMXLC",
+   "portee": "A",
+   "lieu": "montbrun",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "TWY B FERME. UTILISER TWY A.",
+   "decode": "Une voie de circulation est fermée. La piste reste ouverte."
+  },
+  {
+   "id": "X0259/26",
+   "code_q": "QMRLT",
+   "portee": "A",
+   "lieu": "ormes",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "RWY 10/28 LONGUEUR UTILISABLE LIMITEE A 650M. SEUIL 28 DECALE. BALISES BLANCHES.",
+   "decode": "La piste en herbe ne fait plus que 650 m utilisables au lieu de 750 m."
+  }
  ]
 }

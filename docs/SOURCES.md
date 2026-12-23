@@ -20,3 +20,13 @@ Minimums VMC, hauteurs et règles de nuit : aucun chiffre réglementaire n'est c
 | NCO125 | EASA, AMC1 NCO.OP.125(b) | 45 min de réserve de nuit |
 
 Orages, fatigue, pression des passagers et panne électrique : les leçons sont des conseils, pas des règles. Avions, terrains et météo sont fictifs.
+
+## Dossier de vol (relu le 23/12/2026)
+
+| Document | Ce qui a été contrôlé |
+|---|---|
+| [EASA, NPA 2016-02, appendice 2 « NOTAM format »](https://www.easa.europa.eu/sites/default/files/dfu/Appendix%202%20to%20Part-AIS%20-%20NOTAM%20format.pdf) | structure : ligne Q, items A à G, dates à dix chiffres. C'est un projet de texte |
+| [DGAC, « Services d'information aéronautique, IAIP »](https://www.ecologie.gouv.fr/sites/default/files/documents/1_Services_info_aero_IAIP.pdf) | exemple français de NOTAM et ce qu'un NOTAM peut annoncer |
+| [FAA, NOTAM, appendice B](https://www.faa.gov/air_traffic/publications/atpubs/notam_html/appendix_b.html) | sens des codes Q employés |
+
+Les NOTAM, terrains, codes et consignes des missions sont inventés. Masses de l'avion et densité du carburant (0,72 kg/l) : hypothèses de l'avion fictif.

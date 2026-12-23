@@ -19,12 +19,15 @@
   "fictif": true,
   "tas_kt": 100,
   "conso_l_h": 30,
-  "montee_ft_min": 500
+  "montee_ft_min": 500,
+  "masse_vide_kg": 620,
+  "masse_max_kg": 945
  },
  "carburant": {
   "defaut_l": 50,
   "max_l": 75,
-  "reserve_min": 30
+  "reserve_min": 30,
+  "densite_kg_l": 0.72
  },
  "prevision": {
   "texte": "Vent de sud 8 kt. Nuages vers 5 000 ft, quelques bancs bas possibles au sud. Visibilité supérieure à 10 km.",
@@ -38,7 +41,57 @@
   "ciel": {
    "plafond_ft": 5000,
    "visi_m": 10000
-  }
+  },
+  "couches": [
+   {
+    "t_min": 0,
+    "zone": [
+     [
+      0,
+      0
+     ],
+     [
+      125.1,
+      0
+     ],
+     [
+      125.1,
+      90
+     ],
+     [
+      0,
+      90
+     ]
+    ],
+    "quantite": "BKN",
+    "base_ft": 5000,
+    "sommet_ft": 8000
+   },
+   {
+    "t_min": 0,
+    "zone": [
+     [
+      70,
+      0
+     ],
+     [
+      121.5,
+      0
+     ],
+     [
+      117.5,
+      14
+     ],
+     [
+      74,
+      14
+     ]
+    ],
+    "quantite": "SCT",
+    "base_ft": 800,
+    "sommet_ft": 2000
+   }
+  ]
  },
  "monde": {
   "largeur_nm": 125,
@@ -67,7 +120,20 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": 4700
+      "plafond_ft": 4700,
+      "temp_c": 14,
+      "rosee_c": 2,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4700
+       }
+      ]
      },
      {
       "t_min": 0,
@@ -76,7 +142,20 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": 4700
+      "plafond_ft": 4700,
+      "temp_c": 14,
+      "rosee_c": 2,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4700
+       }
+      ]
      },
      {
       "t_min": 30,
@@ -85,7 +164,20 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": 4700
+      "plafond_ft": 4700,
+      "temp_c": 15,
+      "rosee_c": 3,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4700
+       }
+      ]
      },
      {
       "t_min": 60,
@@ -94,7 +186,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4700
+      "plafond_ft": 4700,
+      "temp_c": 15,
+      "rosee_c": 3,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4700
+       }
+      ]
      },
      {
       "t_min": 90,
@@ -103,7 +208,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4700
+      "plafond_ft": 4700,
+      "temp_c": 16,
+      "rosee_c": 4,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4700
+       }
+      ]
      },
      {
       "t_min": 120,
@@ -112,7 +230,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4700
+      "plafond_ft": 4700,
+      "temp_c": 16,
+      "rosee_c": 4,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4700
+       }
+      ]
      },
      {
       "t_min": 150,
@@ -121,7 +252,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4700
+      "plafond_ft": 4700,
+      "temp_c": 17,
+      "rosee_c": 5,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4700
+       }
+      ]
      },
      {
       "t_min": 180,
@@ -130,7 +274,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4700
+      "plafond_ft": 4700,
+      "temp_c": 17,
+      "rosee_c": 5,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4700
+       }
+      ]
      },
      {
       "t_min": 210,
@@ -139,7 +296,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4700
+      "plafond_ft": 4700,
+      "temp_c": 18,
+      "rosee_c": 6,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4700
+       }
+      ]
      },
      {
       "t_min": 240,
@@ -148,7 +318,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4700
+      "plafond_ft": 4700,
+      "temp_c": 18,
+      "rosee_c": 6,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3300
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4700
+       }
+      ]
      }
     ],
     "taf": [
@@ -162,6 +345,14 @@
       "visi_m": 10000,
       "plafond_ft": 4700
      }
+    ],
+    "code": "XMRL",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Éviter le survol du village au sud."
     ]
    },
    {
@@ -187,7 +378,20 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 14,
+      "rosee_c": 2,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      },
      {
       "t_min": 0,
@@ -196,7 +400,20 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 15,
+      "rosee_c": 3,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      },
      {
       "t_min": 30,
@@ -205,7 +422,20 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 15,
+      "rosee_c": 3,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      },
      {
       "t_min": 60,
@@ -214,7 +444,20 @@
        "kt": 11
       },
       "visi_m": 6500,
-      "plafond_ft": 2900
+      "plafond_ft": 2900,
+      "temp_c": 16,
+      "rosee_c": 9,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 2000
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 2900
+       }
+      ]
      },
      {
       "t_min": 90,
@@ -224,7 +467,16 @@
       },
       "visi_m": 2000,
       "plafond_ft": 400,
-      "temps": "BR"
+      "temps": "BR",
+      "temp_c": 16,
+      "rosee_c": 15,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 400
+       }
+      ]
      },
      {
       "t_min": 120,
@@ -234,7 +486,16 @@
       },
       "visi_m": 2000,
       "plafond_ft": 400,
-      "temps": "BR"
+      "temps": "BR",
+      "temp_c": 17,
+      "rosee_c": 16,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 400
+       }
+      ]
      },
      {
       "t_min": 150,
@@ -243,7 +504,20 @@
        "kt": 11
       },
       "visi_m": 5500,
-      "plafond_ft": 2500
+      "plafond_ft": 2500,
+      "temp_c": 17,
+      "rosee_c": 11,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 1800
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 2500
+       }
+      ]
      },
      {
       "t_min": 180,
@@ -252,7 +526,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 18,
+      "rosee_c": 6,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      },
      {
       "t_min": 210,
@@ -261,7 +548,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 18,
+      "rosee_c": 6,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      },
      {
       "t_min": 240,
@@ -270,7 +570,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 19,
+      "rosee_c": 7,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      }
     ],
     "taf": [
@@ -284,6 +597,14 @@
       "visi_m": 10000,
       "plafond_ft": 4800
      }
+    ],
+    "code": "XBLV",
+    "circuit": {
+     "cote": "droite",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Terrain fréquenté le week-end."
     ]
    },
    {
@@ -309,7 +630,20 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 14,
+      "rosee_c": 2,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      },
      {
       "t_min": 0,
@@ -318,7 +652,20 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 15,
+      "rosee_c": 3,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      },
      {
       "t_min": 30,
@@ -328,7 +675,16 @@
       },
       "visi_m": 2000,
       "plafond_ft": 400,
-      "temps": "BR"
+      "temps": "BR",
+      "temp_c": 15,
+      "rosee_c": 14,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 400
+       }
+      ]
      },
      {
       "t_min": 60,
@@ -338,7 +694,16 @@
       },
       "visi_m": 2000,
       "plafond_ft": 400,
-      "temps": "BR"
+      "temps": "BR",
+      "temp_c": 16,
+      "rosee_c": 15,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 400
+       }
+      ]
      },
      {
       "t_min": 90,
@@ -348,7 +713,16 @@
       },
       "visi_m": 2000,
       "plafond_ft": 400,
-      "temps": "BR"
+      "temps": "BR",
+      "temp_c": 16,
+      "rosee_c": 15,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 400
+       }
+      ]
      },
      {
       "t_min": 120,
@@ -357,7 +731,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4600
+      "plafond_ft": 4600,
+      "temp_c": 17,
+      "rosee_c": 5,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3200
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4600
+       }
+      ]
      },
      {
       "t_min": 150,
@@ -366,7 +753,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 17,
+      "rosee_c": 5,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      },
      {
       "t_min": 180,
@@ -375,7 +775,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 18,
+      "rosee_c": 6,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      },
      {
       "t_min": 210,
@@ -384,7 +797,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 18,
+      "rosee_c": 6,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      },
      {
       "t_min": 240,
@@ -393,7 +819,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4800
+      "plafond_ft": 4800,
+      "temp_c": 19,
+      "rosee_c": 7,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3400
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4800
+       }
+      ]
      }
     ],
     "taf": [
@@ -407,6 +846,14 @@
       "visi_m": 10000,
       "plafond_ft": 4800
      }
+    ],
+    "code": "XMSA",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Vallée de l’Arc : nuages bas par vent de sud."
     ]
    },
    {
@@ -422,7 +869,15 @@
     },
     "services": [],
     "eclaire": false,
-    "observations": []
+    "observations": [],
+    "code": "XVXP",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Herbe. Terrain sans service."
+    ]
    },
    {
     "id": "lormois",
@@ -447,7 +902,20 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": 4400
+      "plafond_ft": 4400,
+      "temp_c": 13,
+      "rosee_c": 2,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3100
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4400
+       }
+      ]
      },
      {
       "t_min": 0,
@@ -456,7 +924,20 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": 4400
+      "plafond_ft": 4400,
+      "temp_c": 14,
+      "rosee_c": 3,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3100
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4400
+       }
+      ]
      },
      {
       "t_min": 30,
@@ -465,7 +946,20 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": 4400
+      "plafond_ft": 4400,
+      "temp_c": 14,
+      "rosee_c": 3,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3100
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4400
+       }
+      ]
      },
      {
       "t_min": 60,
@@ -474,7 +968,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4400
+      "plafond_ft": 4400,
+      "temp_c": 15,
+      "rosee_c": 4,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3100
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4400
+       }
+      ]
      },
      {
       "t_min": 90,
@@ -483,7 +990,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4400
+      "plafond_ft": 4400,
+      "temp_c": 15,
+      "rosee_c": 4,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3100
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4400
+       }
+      ]
      },
      {
       "t_min": 120,
@@ -493,7 +1013,16 @@
       },
       "visi_m": 3000,
       "plafond_ft": 500,
-      "temps": "BR"
+      "temps": "BR",
+      "temp_c": 16,
+      "rosee_c": 15,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 500
+       }
+      ]
      },
      {
       "t_min": 150,
@@ -503,7 +1032,16 @@
       },
       "visi_m": 2000,
       "plafond_ft": 100,
-      "temps": "BR"
+      "temps": "BR",
+      "temp_c": 16,
+      "rosee_c": 15,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 100
+       }
+      ]
      },
      {
       "t_min": 180,
@@ -513,7 +1051,16 @@
       },
       "visi_m": 2000,
       "plafond_ft": 100,
-      "temps": "BR"
+      "temps": "BR",
+      "temp_c": 17,
+      "rosee_c": 16,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "OVC",
+        "base_ft": 100
+       }
+      ]
      },
      {
       "t_min": 210,
@@ -522,7 +1069,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4400
+      "plafond_ft": 4400,
+      "temp_c": 17,
+      "rosee_c": 6,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3100
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4400
+       }
+      ]
      },
      {
       "t_min": 240,
@@ -531,7 +1091,20 @@
        "kt": 11
       },
       "visi_m": 10000,
-      "plafond_ft": 4400
+      "plafond_ft": 4400,
+      "temp_c": 18,
+      "rosee_c": 7,
+      "qnh": 1013,
+      "couches": [
+       {
+        "quantite": "FEW",
+        "base_ft": 3100
+       },
+       {
+        "quantite": "BKN",
+        "base_ft": 4400
+       }
+      ]
      }
     ],
     "taf": [
@@ -545,6 +1118,14 @@
       "visi_m": 10000,
       "plafond_ft": 4400
      }
+    ],
+    "code": "XLRM",
+    "circuit": {
+     "cote": "droite",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Plateau à 600 ft, relief à l’est."
     ]
    }
   ],
@@ -701,5 +1282,79 @@
    "consulte": "2026-12-23",
    "statut": "verifie"
   }
- }
+ },
+ "jour": 15,
+ "mois": 5,
+ "charge": {
+  "max_kg": 325,
+  "passagers": [
+   {
+    "nom": "Toi",
+    "kg": 80
+   },
+   {
+    "nom": "Ta tante",
+    "kg": 70
+   }
+  ],
+  "bagages_kg": 10,
+  "bagages_max_kg": 45
+ },
+ "points": [
+  {
+   "id": "vp",
+   "nom": "Vieux-Pré",
+   "x": 56,
+   "y": 54
+  },
+  {
+   "id": "arc",
+   "nom": "L’Arc",
+   "x": 98,
+   "y": 32
+  }
+ ],
+ "notams": [
+  {
+   "id": "X0234/26",
+   "code_q": "QFALC",
+   "portee": "A",
+   "lieu": "vieuxpre",
+   "de_min": -20160,
+   "a_min": 20160,
+   "creneaux": "1300-1700",
+   "texte": "AD FERME CAUSE FETE AERIENNE.",
+   "decode": "Le terrain est fermé, mais seulement aux heures indiquées, l’après-midi."
+  },
+  {
+   "id": "X0271/26",
+   "code_q": "QMRLT",
+   "portee": "A",
+   "lieu": "lormois",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "RWY 12/30 LONGUEUR UTILISABLE LIMITEE A 640M CAUSE TRAVAUX.",
+   "decode": "La piste de Lormois ne fait plus que 640 m utilisables."
+  },
+  {
+   "id": "X0308/26",
+   "code_q": "QOBCE",
+   "portee": "A",
+   "lieu": "bellerive",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "GRUE ERIGEE 700M A L’OUEST DU SEUIL 10. HAUTEUR 150FT. BALISEE DE JOUR ET DE NUIT.",
+   "decode": "Une grue de 150 ft a été montée près du terrain. Elle est balisée."
+  },
+  {
+   "id": "X0345/26",
+   "code_q": "QMXHW",
+   "portee": "A",
+   "lieu": "mirelle",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "TRAVAUX EN BORDURE DU TWY A. PRUDENCE AU ROULAGE.",
+   "decode": "Des travaux ont lieu au bord d’une voie de circulation."
+  }
+ ]
 }
