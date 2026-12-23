@@ -620,6 +620,16 @@
       40
      ]
     ]
+   },
+   {
+    "type": "ville",
+    "nom": "Varsolles",
+    "points": [
+     [
+      51,
+      35.5
+     ]
+    ]
    }
   ],
   "vent": [
@@ -738,6 +748,18 @@
   "bagages_max_kg": 45
  },
  "points": [
+  {
+   "id": "corve",
+   "nom": "La Corve",
+   "x": 96.4,
+   "y": 33
+  },
+  {
+   "id": "varsolles",
+   "nom": "Varsolles",
+   "x": 51,
+   "y": 35.5
+  },
   {
    "id": "bourgneuf",
    "nom": "Bourgneuf-la-Plaine",

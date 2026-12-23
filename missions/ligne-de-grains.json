@@ -767,6 +767,16 @@
       52
      ]
     ]
+   },
+   {
+    "type": "ville",
+    "nom": "Arzelle-la-Plaine",
+    "points": [
+     [
+      80,
+      47
+     ]
+    ]
    }
   ],
   "vent": [
@@ -928,6 +938,18 @@
   "bagages_max_kg": 45
  },
  "points": [
+  {
+   "id": "arzelle",
+   "nom": "Arzelle-la-Plaine",
+   "x": 80,
+   "y": 47
+  },
+  {
+   "id": "vaire",
+   "nom": "La Vaire",
+   "x": 31.1,
+   "y": 44.6
+  },
   {
    "id": "fgv",
    "nom": "Fontgrave-Ville",

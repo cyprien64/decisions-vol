@@ -1175,6 +1175,26 @@
       54
      ]
     ]
+   },
+   {
+    "type": "ville",
+    "nom": "Sarnay-le-Petit",
+    "points": [
+     [
+      43,
+      43.8
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Breuil-Haut",
+    "points": [
+     [
+      75,
+      44.2
+     ]
+    ]
    }
   ],
   "vent": [
@@ -1301,6 +1321,18 @@
   "bagages_max_kg": 45
  },
  "points": [
+  {
+   "id": "sarnay",
+   "nom": "Sarnay-le-Petit",
+   "x": 43,
+   "y": 43.8
+  },
+  {
+   "id": "breuil",
+   "nom": "Breuil-Haut",
+   "x": 75,
+   "y": 44.2
+  },
   {
    "id": "vp",
    "nom": "Vieux-Pré",

@@ -1018,6 +1018,12 @@
  },
  "points": [
   {
+   "id": "rterive",
+   "nom": "Route de Rivemont",
+   "x": 58.3,
+   "y": 43.7
+  },
+  {
    "id": "fnt",
    "nom": "La Fontanelle",
    "x": 34,
