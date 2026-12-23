@@ -181,6 +181,7 @@ const FINS = {
   arrivee: (n) => [`Posé à ${n}`, 'Tu es arrivé à destination.'],
   deroute: (n) => [`Posé à ${n}`, 'Tu n’es pas à destination, mais tu es posé sur un terrain. Le vol pourra reprendre plus tard.'],
   reste_au_sol: () => ['Tu es resté au sol', 'Renoncer est une décision de pilote, comme les autres.'],
+  retour: (n) => [`De retour à ${n}`, 'Revenir se poser au départ est une décision de pilote, comme les autres.'],
   campagne: (n, issue) => ['Posé en campagne', issue === 'mauvaise' ? 'Tu t’es posé moteur en marche, mais le sol choisi a abîmé l’avion.' : 'Tu as choisi un champ et tu t’y es posé, moteur en marche.'],
   panne_seche: (n, issue) => ['Panne de carburant', issue === 'mauvaise' ? 'Le moteur s’est arrêté et l’atterrissage s’est mal passé.' : 'Le moteur s’est arrêté. Tu t’es posé dans un champ.'],
   panne_moteur: (n, issue) => ['Panne de moteur', issue === 'mauvaise' ? 'Le givre a étouffé le carburateur et l’atterrissage s’est mal passé.' : 'Le givre a étouffé le carburateur. Tu t’es posé dans un champ.'],
@@ -189,10 +190,12 @@ const FINS = {
   orage: () => ['Perte de contrôle dans l’orage', 'Les turbulences ont été plus fortes que l’avion. La simulation s’arrête ici.'],
   sortie_de_piste: () => ['Sortie de piste', 'La piste était trop courte pour cet avion.'],
 };
-const POSE = ['arrivee', 'deroute', 'campagne'];
+const POSE = ['arrivee', 'deroute', 'retour', 'campagne'];
 // Accidents dont le carburant n'est pas la cause : le débriefing parle de la cause, pas de l'autonomie.
 const CAUSES = { perte_de_controle: 'Entrée dans les nuages', orage: 'Entrée dans l’orage', relief: 'Début de la descente vers le relief', panne_moteur: 'Début du givrage', sortie_de_piste: '' };
-export const titreFin = (fin, nom) => FINS[fin.code](nom, fin.issue)[0];
+// Le moteur dit « reste_au_sol » pour tout arrêt au terrain de départ, même après un vol.
+const codeFin = (fin, aVole) => (fin.code === 'reste_au_sol' && aVole ? 'retour' : fin.code);
+export const titreFin = (fin, nom, aVole) => FINS[codeFin(fin, aVole)](nom, fin.issue)[0];
 const MOTIFS = { carburant: 'réserve entamée ensuite', plafond: 'plafond trop bas ensuite', visibilite: 'visibilité trop faible ensuite', orage: 'orage ensuite', nuit: 'nuit ensuite', ferme: 'piste fermée ensuite', vent: 'vent trop fort ensuite', piste: 'piste trop courte' };
 
 function courbe(points, champ, { nom, format, reference }) {
@@ -208,7 +211,8 @@ const sources = (s) => `<details><summary>Ce que disent les textes officiels</su
 
 // b : analyser() ; hA(s) : heure "HH:MM" ; nomDe(id) ; reserve_min : réserve de la mission ; siParti : fin du vol sans intervenir, si le pilote a renoncé
 export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel }) {
-  const [t, texte] = FINS[b.fin.code](nomDe(b.fin.terrain), b.fin.issue);
+  const code = codeFin(b.fin, b.points.length > 1);
+  const [t, texte] = FINS[code](nomDe(b.fin.terrain), b.fin.issue);
   const h = (s) => heure(hA(s));
   const lecons = `<section class="bloc"><h2>À retenir</h2><ul>${mission.lecons.map((l) => `<li>${html(l)}</li>`).join('')}</ul>${sources(mission.sources)}</section>`;
   const suite = `<div class="rang large"><button class="principal" data-aller-a="preparer/${mission.id}">Refaire ce vol</button><button data-aller-a="voler">Autres vols</button></div>`;
@@ -228,7 +232,7 @@ export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siPa
   const part = (x) => (x.encore ? 100 : x.s === null ? 0 : Math.max(2, ((x.s - debut) / (finVol - debut)) * 100));
   const dit = (x) => (x.encore ? 'jusqu’à la fin' : x.s === null ? 'jamais' : `jusqu’à ${h(x.s)}`);
   return `${fond(ciel)}<div class="page"><div class="debrief">
-  <div class="entete large">${titre(t)}<p>${html(texte)}</p>${POSE.includes(b.fin.code) ? `<p class="gros">${duree(arrivee.autonomie_min)}</p><p>d’autonomie restante. Ta réserve de ${limite_min}${NBSP}min est ${arrivee.autonomie_min >= limite_min ? 'respectée' : 'entamée'}.</p>` : ''}${accident && CAUSES[b.fin.code] && debut_s !== null ? `<p class="gros">${h(debut_s)}</p><p>${CAUSES[b.fin.code]}.</p>` : ''}</div>
+  <div class="entete large">${titre(t)}<p>${html(texte)}</p>${POSE.includes(code) ? `<p class="gros">${duree(arrivee.autonomie_min)}</p><p>d’autonomie restante. Ta réserve de ${limite_min}${NBSP}min est ${arrivee.autonomie_min >= limite_min ? 'respectée' : 'entamée'}.</p>` : ''}${accident && CAUSES[b.fin.code] && debut_s !== null ? `<p class="gros">${h(debut_s)}</p><p>${CAUSES[b.fin.code]}.</p>` : ''}</div>
   <section class="bloc"><h2>${accident ? 'Ce qui restait possible' : 'La dernière occasion sûre'}</h2><p>${badge(b.marge)}</p>${accident ? '' : `<p><strong>${occasion}</strong></p>`}
     ${accident && alerte_s !== null ? `<p><strong>Premier signe visible à ${h(alerte_s)}.</strong></p>` : ''}${accident ? (alternative && alerte_s !== null ? possible(alerte_s, alternative) : '') + (derniere_s !== null ? `<p>Te dérouter suffisait jusqu’à ${h(derniere_s)}.</p>` : '') : alt ? possible(b.moment_cle.s, alt) : ''}
     ${b.chance ? '<p>Tu es arrivé, mais la chance a compté autant que tes décisions.</p>' : ''}

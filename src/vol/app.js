@@ -132,7 +132,7 @@ const RENDU = {
     const b = analyser(mission, vol.journal, vol.s, vol.limites);
     revu = { vol, b };
     if (vol.marge !== b.marge) { vol.marge = b.marge; ecrire(carnet); } // pour les listes, sans refaire l'analyse
-    const auSol = b.fin.code === 'reste_au_sol';
+    const auSol = b.fin.code === 'reste_au_sol' && b.points.length < 2;
     const essai = auSol && rejouer(mission, [{ s: vol.s, type: 'partir', carburant_l: vol.litres ?? mission.carburant.defaut_l }], vol.s + 12 * 3600);
     const p = b.points.at(-1);
     appli.innerHTML = ecrans.debriefer({
@@ -276,7 +276,7 @@ function finir() {
   cancelAnimationFrame(image);
   vitesse = 0;
   const litres = e.journal.find((a) => a.type === 'partir')?.carburant_l ?? prep?.litres;
-  carnet = ranger(carnet, { mission: mission.id, journal: e.journal, s: e.s, limites, litres, fin: ecrans.titreFin(e.fin, nomDe(e.fin.terrain)), date: new Date().toISOString() });
+  carnet = ranger(carnet, { mission: mission.id, journal: e.journal, s: e.s, limites, litres, fin: ecrans.titreFin(e.fin, nomDe(e.fin.terrain), e.journal.some((a) => a.type === 'partir')), date: new Date().toISOString() });
   e = null;
   ecrire(carnet);
   return aller('debriefing/0', true);
