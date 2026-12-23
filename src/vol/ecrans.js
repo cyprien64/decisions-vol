@@ -1,7 +1,7 @@
 // Écrans de la version 2 : chaque fonction reçoit des données et renvoie du HTML. Aucun calcul de vol, aucun événement ici.
 // Structure et textes : Expérience utilisateur, d'après la maquette v2. Classes : v2.css.
 import { NOMS_FACTEURS, cases, ico, pastilles } from './facteurs.js';
-import { lireLibre } from './progression.js';
+import { lireLibre, proposes } from './progression.js';
 
 const NBSP = '\u00a0';
 const html = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replaceAll('\'', '’')
@@ -48,7 +48,7 @@ const FAIT = `<span class="fait">${ico('ok')}Déjà volé</span>`;
 // faites : ids déjà volés ; filtre : facteur choisi dans « Moi », ou undefined
 export function voler({ missions, enCours, faites, filtre }) {
   const prochain = missions.find((m) => !faites.has(m.id)) ?? missions[0];
-  const presents = Object.keys(NOMS_FACTEURS).filter((f) => missions.some((m) => m.facteurs?.includes(f)));
+  const presents = proposes(missions);
   const pour = (m) => `data-facteurs="${(m.facteurs ?? []).join(' ')}"`;
   const detail = (m) => [DIFFICULTES[m.difficulte], enPhrase(m.facteurs ?? []) || html(m.theme)].join(' · ');
   return `${fond()}<div class="page"><div class="entete">${titre('Où vas-tu aujourd\'hui ?')}<p>Prépare ton vol, pilote-le, change d’avis quand tu veux.</p></div>
@@ -65,12 +65,12 @@ export const compte = (n, f) => (f ? `${n} vol${n > 1 ? 's' : ''} avec le facteu
 
 // ---------- Vol libre ----------
 // cartes : [{ id, depart, destination, nm, terrains }]
-export const libre = ({ cartes }) => `${fond()}<div class="page"><form id="form-libre" class="preparer">
+export const libre = ({ cartes, facteurs }) => `${fond()}<div class="page"><form id="form-libre" class="preparer">
   <div class="entete large"><button type="button" data-aller-a="voler">Retour</button>${titre('Vol libre')}<p>Tu sais ce qui peut arriver, pas où ni quand.</p></div>
   <section class="bloc"><h2><label for="carte-libre">Ta carte</label></h2><select id="carte-libre" name="carte">${cartes.map((c) => `<option value="${c.id}">${html(c.depart)} vers ${html(c.destination)}, ${Math.round(c.nm)} NM</option>`).join('')}</select>
     <div class="cases cases-une">${coche('checkbox', 'retour', 'oui', 'Voler dans l’autre sens', 'demi-tour')}</div></section>
   <fieldset class="bloc"><legend>La force des facteurs</legend><div class="cases cases-trois">${[['1', 'Légère'], ['2', 'Moyenne'], ['3', 'Forte']].map(([v, nom]) => coche('radio', 'force', v, nom, null, v === '2')).join('')}</div></fieldset>
-  <fieldset class="bloc large"><legend>Tes facteurs</legend><p class="discret">Un ou deux suffisent pour un premier essai. Aucun${NBSP}: un vol calme.</p>${cases()}</fieldset>
+  <fieldset class="bloc large"><legend>Tes facteurs</legend><p class="discret">Un ou deux suffisent pour un premier essai. Aucun${NBSP}: un vol calme.</p>${cases(facteurs)}</fieldset>
   <div class="barre-depart barre-une"><button class="principal">Préparer ce vol</button></div></form></div>`;
 
 // ---------- Préparer ----------

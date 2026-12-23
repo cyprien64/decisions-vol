@@ -8,7 +8,7 @@ import { metar, taf } from './bulletin.js';
 import { derniereObservation, distance, solA, terrain } from './monde.js';
 import { effacer, ecrire, fusionner, lire, ranger } from './carnet.js';
 import { creerVolLibre } from './libre.js';
-import { facteursDe, idLibre, lireLibre, progression } from './progression.js';
+import { facteursDe, idLibre, lireLibre, progression, proposes } from './progression.js';
 import { lire as lireHistoires } from '../stockage.js';
 
 const $ = (s) => document.querySelector(s);
@@ -87,7 +87,7 @@ const RENDU = {
   },
   async libre() {
     const cartes = await Promise.all(missions.map((m) => chargerMission(m.id)));
-    appli.innerHTML = ecrans.libre({ cartes: cartes.map((c) => {
+    appli.innerHTML = ecrans.libre({ facteurs: proposes(missions), cartes: cartes.map((c) => {
       const [d, a] = [terrain(c, c.depart), terrain(c, c.destination)];
       return { id: c.id, depart: d.nom, destination: a.nom, nm: distance(d, a) };
     }) });

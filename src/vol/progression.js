@@ -12,10 +12,12 @@ export function lireLibre(id) {
 }
 export const facteursDe = (missions, id) => lireLibre(id)?.facteurs ?? missions.find((m) => m.id === id)?.facteurs ?? [];
 
-// debriefings : du plus récent au plus ancien. Seuls les facteurs proposés par une mission apparaissent.
+// Seuls les facteurs d'au moins une mission sont proposés : l'orientation reviendra avec la sienne.
+export const proposes = (missions) => FACTEURS.filter((f) => missions.some((m) => m.facteurs?.includes(f)));
+
+// debriefings : du plus récent au plus ancien
 export function progression(debriefings, missions) {
-  const proposes = new Set(missions.flatMap((m) => m.facteurs ?? []));
-  return FACTEURS.filter((f) => proposes.has(f)).map((facteur) => {
+  return proposes(missions).map((facteur) => {
     const vols = debriefings.filter((d) => facteursDe(missions, d.mission).includes(facteur));
     return { facteur, vols: vols.length, marge: vols.find((d) => d.marge)?.marge ?? null };
   });

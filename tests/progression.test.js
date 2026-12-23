@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FACTEURS, facteursDe, idLibre, lireLibre, progression } from '../src/vol/progression.js';
+import { FACTEURS, facteursDe, idLibre, lireLibre, progression, proposes } from '../src/vol/progression.js';
 import { FACTEURS as VALIDES } from '../src/vol/valider.js';
 import { debriefings, decisions, libre, moi, voler } from '../src/vol/ecrans.js';
 
@@ -39,5 +39,8 @@ test('autres écrans : aucun trou', () => {
   sain(debriefings([]));
   sain(debriefings([{ titre: 'A', icone: 'vent', fin: 'Posé', date: '1 mai' }]));
   sain(decisions({ histoires: [{ id: 'x', titre: 'X', theme: '?', resume: 'r', difficulte: 1, duree_jeu_min: 4 }], faites: new Set(['x']) }));
-  sain(libre({ cartes: [{ id: 'a', depart: 'D', destination: 'E', nm: 40.2 }] }));
+  const t = libre({ cartes: [{ id: 'a', depart: 'D', destination: 'E', nm: 40.2 }], facteurs: proposes(missions) });
+  sain(t);
+  assert.match(t, /value="orage"/);
+  assert.doesNotMatch(t, /value="orientation"/);
 });

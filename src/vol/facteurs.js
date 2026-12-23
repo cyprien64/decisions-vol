@@ -5,4 +5,4 @@ export const NOMS_FACTEURS = {
   nuit: 'Nuit', panne: 'Panne', piste: 'Piste fermée', orientation: 'Orientation', passagers: 'Passagers', fatigue: 'Fatigue',
 };
 export const pastilles = (facteurs = []) => (facteurs.length ? `<ul class="facteurs" aria-label="Facteurs">${facteurs.map((f) => `<li>${ico(f)}${NOMS_FACTEURS[f]}</li>`).join('')}</ul>` : '');
-export const cases = () => `<div class="cases">${Object.entries(NOMS_FACTEURS).map(([f, nom]) => `<label><input type="checkbox" name="facteurs" value="${f}">${ico(f)}<span>${nom}</span></label>`).join('')}</div>`;
+export const cases = (facteurs) => `<div class="cases">${facteurs.map((f) => `<label><input type="checkbox" name="facteurs" value="${f}">${ico(f)}<span>${NOMS_FACTEURS[f]}</span></label>`).join('')}</div>`;
