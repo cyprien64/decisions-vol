@@ -18,8 +18,9 @@ jobs:
       - name: Test dans de vrais navigateurs (Chrome, Safari / WebKit)
         shell: bash
         run: |
-          npm i --silent --ignore-scripts --no-save --no-package-lock playwright@1.65.1
+          npm i --silent --ignore-scripts --no-save --no-package-lock playwright@1.65.1 esbuild@0.28.2
           node outils/publier.js
+          node outils/apercu.js _site/apercu.html
           node tests/navigateur.mjs chromium webkit & v1=$!
           node tests/captures.mjs captures webkit & images=$!
           code=0; for p in $v1 $images; do wait $p || code=1; done
