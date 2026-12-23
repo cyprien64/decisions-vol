@@ -1,4 +1,4 @@
-// Joue le site publié dans de vrais navigateurs, au format iPhone et ordinateur.
+// Joue les décisions rapides (version 1) du site publié dans de vrais navigateurs, au format iPhone et ordinateur.
 // Usage : node outils/publier.js && node tests/navigateur.mjs [chromium webkit]
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -43,7 +43,7 @@ for (const nom of noms.length ? noms : ['chromium']) {
       await ecran('vol');
     };
 
-    await page.goto(URL_SITE);
+    await page.goto(`${URL_SITE}decisions.html`);
     await ecran('accueil');
     await large();
     const nombre = await page.locator('.vol').count();

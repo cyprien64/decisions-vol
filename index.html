@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <title>Décisions en vol</title>
-<meta name="description" content="Entraîne-toi à décider en vol VFR : des vols fictifs, des choix, puis un débriefing.">
+<meta name="description" content="Un simulateur pour t'entraîner à décider en vol VFR : prépare, vole, change d'avis, puis débriefe.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f6f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1c1e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0d58a6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a3a6e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="v2.css">
 </head>
 <body>
-<div class="bandeau">Entraînement : terrains, avion et météo sont fictifs.</div>
-<main id="app"><p>Chargement des vols…</p></main>
-<noscript><p>Active JavaScript pour jouer les vols.</p></noscript>
-<script type="module" src="src/app.js"></script>
+<nav class="barre" aria-label="Rubriques"></nav>
+<main id="appli"></main>
+<dialog id="feuille" aria-labelledby="feuille-titre"></dialog>
+<noscript><p>Active JavaScript pour voler.</p></noscript>
+<script type="module" src="src/vol/app.js"></script>
 </body>
 </html>
