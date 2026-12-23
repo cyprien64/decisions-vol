@@ -160,8 +160,6 @@ export const feuilleAltitude = ({ choix, actuelle }) => feuille('Altitude', choi
 export const feuillePlus = ({ possibles, puissance, cap, rechauffage }) => feuille('Autres actions', [
   possibles.includes('reprendre') && ligne('data-do="reprendre"', 'Reprendre ta route', 'Tu arrêtes de tourner sur place'),
   possibles.includes('attendre') && ligne('data-do="attendre"', 'Attendre ici', 'Tourner en rond et réfléchir'),
-  possibles.includes('pointer') && ligne('data-do="journal"', 'Journal de navigation', 'Tes heures prévues et notées'),
-  possibles.includes('radio') && ligne('data-do="notes"', 'Mes notes', 'Les NOTAM que tu as gardés'),
   possibles.includes('verifier') && ligne('data-do="verifications"', 'Vérifications', 'Carburant, réchauffage, vitesse sol'),
   possibles.includes('observer') && !possibles.includes('radio') && ligne('data-do="observer"', 'Demander une observation', 'La météo d’un terrain, à la radio'),
   possibles.includes('puissance') && ligne('data-do="puissance"', 'Régler la puissance', `Maintenant${NBSP}: ${html(puissance.toLowerCase())}`),
@@ -280,7 +278,7 @@ export const moi = ({ vols, reserve_min, progres }) => `${fond()}<div class="pag
 export const feuilleEffacer = () => feuille('Tout effacer ?', '<p>Tes débriefings, ton vol en cours, ta réserve et ta progression dans les décisions rapides seront supprimés de cet appareil. C’est définitif.</p><button class="principal" data-do="effacer-oui">Oui, tout effacer</button>');
 export const importes = (n) => (n === null ? 'Ce fichier ne contient pas de débriefings.' : n ? `${n} débriefing${n > 1 ? 's' : ''} ajouté${n > 1 ? 's' : ''}.` : 'Ces débriefings sont déjà ici.');
 const PREMIER_VOL = [
-  ['Prépare', 'Lis la météo, choisis ton carburant et ta réserve, puis touche Partir.'],
+  ['Prépare', 'Choisis ton carburant et ta réserve. Ouvre ton dossier de vol si tu veux, puis touche Partir.'],
   ['Fais passer le temps', 'Touche ×10, ×30 ou ×60. Pause l’arrête. Le temps s’arrête aussi quand on te parle.'],
   ['Surveille', 'Compare ta vitesse sol et ton autonomie à ce que tu avais prévu. Rien ne te dira quand décider.'],
   ['Change d’avis quand tu veux', 'Touche un terrain sur la carte, ou «\u00a0Aller à\u00a0». «\u00a0Annuler\u00a0» revient en arrière juste après une action.'],
@@ -295,9 +293,11 @@ const GLOSSAIRE = [
   ['MAYDAY', 'Message de détresse\u00a0: danger grave et imminent, il te faut une aide immédiate.'],
   ['METAR', 'Observation de la météo d’un terrain, à une heure donnée.'],
   ['NM', 'Mille nautique\u00a0: 1,852 km.'],
+  ['NOTAM', 'Avis officiel sur un terrain ou une zone\u00a0: piste fermée, grue, activité prévue.'],
   ['PAN PAN', 'Message d’urgence\u00a0: la sécurité est en jeu, sans besoin d’aide immédiate.'],
   ['Plafond', 'Hauteur de la plus basse couche de nuages qui couvre plus de la moitié du ciel.'],
   ['QFU', 'Numéro d’une piste\u00a0: son orientation en dizaines de degrés. La 25 se prend vers 250°.'],
+  ['QNH', 'Pression à régler sur l’altimètre pour qu’il indique l’altitude.'],
   ['Réserve', 'Carburant que tu veux encore avoir après l’atterrissage.'],
   ['TAF', 'Prévision de la météo d’un terrain, pour les heures à venir.'],
   ['UTC', 'Heure de référence en aviation, la même partout.'],

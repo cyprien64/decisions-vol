@@ -32,8 +32,8 @@ export function refusMasse({ total_kg, max_kg, charge_kg = 0, charge_max_kg = In
 }
 
 // groupes : [{ groupe, sens }], dans l'ordre du message
-export const decoder = (groupes) => (groupes?.length ? `<details class="decoder"><summary>Décoder</summary><dl class="decode">${groupes.map((g) => `<div><dt>${html(g.groupe)}</dt><dd>${phrase(g.sens)}</dd></div>`).join('')}</dl></details>` : '');
-export const brut = (texte) => `<p class="brut">${String(texte).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</p>`;
+const decoder = (groupes) => (groupes?.length ? `<details class="decoder"><summary>Décoder</summary><dl class="decode">${groupes.map((g) => `<div><dt>${html(g.groupe)}</dt><dd>${phrase(g.sens)}</dd></div>`).join('')}</dl></details>` : '');
+const brut = (texte) => `<p class="brut">${String(texte).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/^(Q\).*)$/m, (q) => q.replace(/\//g, '/<wbr>'))}</p>`;
 
 // ---------- Météo ----------
 // bulletins : [{ nom, code, metar, metar_groupes, taf, taf_groupes }] ; cartes : une carteTemps() de planches.js par heure ; cartes_groupes : leurs codes ; vents : [{ alt_ft, dir, kt }]
@@ -74,8 +74,8 @@ const navigation = ({ navigation: n }) => `<section class="bloc large"><h2>Journ
   ${choisir('alt_ft', 'Ton altitude', n.choix.altitudes.map((a) => [a, `${nombre(a)}${NBSP}ft`]), n.choix.alt_ft)}
   ${choisir('degagement', 'Ton terrain de dégagement', [['', 'Aucun'], ...n.choix.degagements.map((t) => [t.id, t.nom, `${Math.round(t.nm)}${NBSP}NM après l’arrivée`])], n.choix.degagement ?? '')}`;
 export const blocJournal = (n) => `${journal(n)}<p>Il te resterait <strong>${Math.round(n.total.reste_l)}${NBSP}litres</strong> à l’arrivée, soit ${duree(n.total.reste_min)}, roulage et circuit compris.</p>`;
-// En vol : ce qu'on a préparé. notams : seulement ceux que le pilote a gardés
-export const feuilleNotes = ({ navigation: n, notams }) => feuille('Mes notes', `<h3>Journal prévu</h3>${journal(n)}<h3>NOTAM gardés</h3>${notams.length ? notams.map((x) => brut(x.brut) + decoder(x.groupes)).join('') : '<p>Aucun.</p>'}`);
+// En vol : ce qu'on a préparé. n.reelles : les heures notées ; notams : seulement ceux que le pilote a gardés
+export const feuilleNotes = ({ navigation: n, notams }) => feuille('Mes notes', `<h3>Journal de navigation</h3>${journal(n)}<h3>NOTAM gardés</h3>${notams.length ? notams.map((x) => brut(x.brut) + decoder(x.groupes)).join('') : '<p>Aucun.</p>'}`);
 
 // ---------- Masse ----------
 // masse : { vide_kg, passagers: [{ nom, kg, a_bord, impose }], bagages_kg, bagages_max_kg, litres, max_l, carburant_kg, total_kg, max_kg, charge_kg, charge_max_kg }
