@@ -574,9 +574,9 @@
     ]
    ],
    "type": "instruments",
-   "texte": "La radio grésille, puis plus rien. Tu ne reçois plus les observations.",
+   "texte": "La radio grésille, puis plus rien. Tu ne reçois plus rien et tes feux sont éteints.",
    "effet": {
-    "panne": "radio"
+    "panne": "electrique"
    }
   }
  ],

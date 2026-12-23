@@ -515,6 +515,7 @@
   },
   "masses": [
    {
+    "id": "grain-1",
     "type": "orage",
     "x": 22,
     "y": 14,
@@ -526,6 +527,7 @@
     "visi_m": 2500
    },
    {
+    "id": "grain-2",
     "type": "orage",
     "x": 24,
     "y": 42,
@@ -537,6 +539,7 @@
     "visi_m": 2500
    },
    {
+    "id": "grain-3",
     "type": "orage",
     "x": 26,
     "y": 70,
@@ -582,7 +585,10 @@
     ]
    ],
    "type": "radio",
-   "texte": "Sainte-Vaire : l’orage vient de passer ici, fortes rafales. Il part vers l’est."
+   "texte": "Sainte-Vaire : l’orage vient de passer ici, fortes rafales. Il part vers l’est.",
+   "effet": {
+    "annoncer": "grain-2"
+   }
   },
   {
    "id": "trou",
