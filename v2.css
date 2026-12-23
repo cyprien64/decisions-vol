@@ -189,6 +189,36 @@ dialog::backdrop{background:rgb(6 14 24/.45)}
 .occasions{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:14px}
 .piste{height:12px;border-radius:6px;background:var(--creux);overflow:hidden;margin-top:6px}
 .piste i{display:block;height:100%;border-radius:6px;background:var(--action)}
+/* Dessins du dossier de vol (src/vol/planches.js) */
+.planche{margin:12px 0 0;max-width:440px}
+.planche svg{display:block;width:100%;height:auto;border-radius:var(--rayon-m);background:var(--creux)}
+.planche text{font:600 13.5px "Hanken Grotesk",system-ui,sans-serif;fill:var(--encre);stroke:var(--creux);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+.planche path{fill:none;stroke:var(--encre);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.plan .qfu{font-size:17px;font-weight:700}
+.plan .tour{stroke:var(--action);stroke-dasharray:5 5}
+.plan .fleche{fill:var(--action);stroke:none}
+.plan .piste{stroke:#46525e;stroke-width:14;stroke-linecap:butt}
+.plan .piste.herbe{stroke:#5f9a55}
+.plan .axe{stroke:#fff;stroke-dasharray:8 7;stroke-linecap:butt}
+.plan .seuil{stroke:#fff;stroke-width:1.6;stroke-linecap:butt}
+.plan .feux{stroke:#b57a00;stroke-width:3.4;stroke-dasharray:0 9}
+.temps-prevu .cote{stroke:#4e93bf;stroke-width:3}
+.temps-prevu .zone{stroke:var(--encre-2);fill:var(--encre-2);fill-opacity:.1}
+.temps-prevu .zone.SCT{fill-opacity:.17}
+.temps-prevu .zone.BKN{fill-opacity:.26}
+.temps-prevu .zone.OVC{fill-opacity:.36}
+.temps-prevu .trait-route{stroke:#d4359c;stroke-width:2;stroke-dasharray:2 6}
+.temps-prevu .lieu{fill:var(--encre);stroke:var(--creux);stroke-width:2}
+.temps-prevu .pointe{fill:var(--encre)}
+.temps-prevu circle.barbule{fill:none;stroke:var(--encre);stroke-width:1.5}
+.temps-prevu .repere circle{fill:var(--encre)}
+.temps-prevu .repere text{fill:var(--panneau);stroke:none;font-weight:700}
+.temps-prevu .symbole{stroke-width:2.2}
+.planche table{width:100%;margin-top:8px;border-collapse:collapse;font-size:.875rem;font-variant-numeric:tabular-nums}
+.planche :is(th,td){padding:7px 4px;border-bottom:1px solid var(--trait);text-align:left;font-weight:500}
+.planche thead th{font-size:.75rem;color:var(--encre-2)}
+.planche tbody th{font-weight:700}
+.planche :is(p,figcaption){margin-top:8px;font-size:.875rem;color:var(--encre-2)}
 .courbe{width:100%;height:140px;display:block}
 .marge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 12px 4px 8px;font-size:.875rem;font-weight:700}
 .marge .icone{width:20px;height:20px}
