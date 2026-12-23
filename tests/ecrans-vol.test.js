@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { aide, debriefer, observationTexte, resumeVol, titreFin, vol } from '../src/vol/ecrans.js';
+import { aide, debriefer, observationTexte, preparation, resumeVol, titreFin, vol } from '../src/vol/ecrans.js';
 import { REGLES, agir, avancer, demarrer } from '../src/vol/moteur.js';
 import { analyser } from '../src/vol/analyse.js';
 
@@ -67,4 +67,14 @@ test('débriefing : sans intervenir et en campagne', () => {
     const t = debriefer({ mission, b: analyser(mission, e.journal, e.s, { reserve_min: 45 }), hA: () => '10:00', nomDe: (id) => id ?? '', reserve_min: 30, limite_min: 45, ciel: undefined });
     assert.doesNotMatch(t, /undefined|NaN|null/, e.fin.code);
   }
+});
+
+test('débriefing : la préparation, en faits', () => {
+  const m = { points: [{ id: 'pont', nom: 'Le Pont' }] };
+  const b = { fin: { terrain: 'b' }, terrains: [{ id: 'a', nom: 'Alba', notam: 'X0001/26' }, { id: 'b', nom: 'Bora', notam: null }] };
+  const dire = (partir) => preparation({ mission: m, b, nomDe: (id) => ({ a: 'Alba', b: 'Bora' }[id]), partir });
+  assert.match(dire({ notes: ['X0001/26'], via: 'pont', alt_ft: 2500, degagement: 'b' }), /par Le Pont, à 2\u202f500.*Bora\. C’est là.*fermait Alba\. Il était dans tes notes/s);
+  assert.match(dire({ notes: [] }), /Route directe\..*sans choisir.*pas dans tes notes/s);
+  assert.equal(dire({ carburant_l: 50 }), '');
+  assert.equal(dire(undefined), '');
 });
