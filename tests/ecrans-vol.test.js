@@ -85,7 +85,7 @@ test('débriefing : relief touché en palier ou en descente', () => {
   const jouer = (alt_ft, puis_ft) => {
     let e = agir(demarrer(m), m, { type: 'partir', carburant_l: m.carburant.defaut_l, notes: [], alt_ft });
     for (let i = 0; i < 200 && e.phase !== 'fini'; i++) {
-      if (i === 15 && puis_ft) e = agir(e, m, { type: 'altitude', alt_ft: puis_ft });
+      if (i === 38 && puis_ft) e = agir(e, m, { type: 'altitude', alt_ft: puis_ft });
       e = avancer(e, m, 60);
     }
     assert.equal(e.fin.code, 'relief');
