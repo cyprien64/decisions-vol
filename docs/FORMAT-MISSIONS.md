@@ -22,12 +22,23 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 
 `plafond_ft: null` veut dire « pas de plafond ».
 
+### Dossier de vol (tout est facultatif)
+
+| Champ | Contenu |
+|---|---|
+| `region` | indicatif inventé de la région d'information de vol, `X` et 3 lettres ; `XFIR` par défaut |
+| `prevision.couches` | carte de temps significatif : `[{ t_min, zone: [[x, y]], base_ft, sommet_ft, quantite, temps }]`, en **altitudes** ; `quantite` : `FEW`, `SCT`, `BKN`, `OVC` ; `temps` facultatif. C'est la prévision, jamais le vrai monde |
+| `notams` | `[{ id: 'A0123/26', code_q: 'QMRLC', portee: 'A' \| 'E' \| 'W', lieu, de_min, a_min, creneaux, texte, decode, bas, haut, x, y, rayon_nm }]` ; `lieu` : id de terrain ou `region` ; `a_min: null` : permanent ; `creneaux`, `bas` et `haut` (ft), `x`, `y` et `rayon_nm` facultatifs, mais la position est obligatoire pour la région |
+| `points` | points tournants possibles : `[{ id, nom, x, y }]`, `id` différent de ceux des terrains |
+| `charge` | `{ max_kg, passagers: [{ nom, kg }], bagages_kg, bagages_max_kg }` ; demande `avion.masse_vide_kg` et `avion.masse_max_kg` ; `max_kg` : passagers et bagages ensemble, pilote compris dans `passagers` |
+| `carburant.densite_kg_l` | 0,72 par défaut : hypothèse de l'avion fictif |
+
 ## Monde
 
 | Champ | Contenu |
 |---|---|
 | `largeur_nm`, `hauteur_nm`, `sol_ft` | taille de la carte ; altitude générale du sol, 0 par défaut |
-| `terrains` | `{ id, nom, x, y, alt_ft, piste: { long_m, revetement, qfu }, services: ['carburant'], eclaire, observations, taf }` |
+| `terrains` | `{ id, nom, x, y, alt_ft, piste: { long_m, revetement, qfu }, services: ['carburant'], eclaire, observations, taf }` ; facultatif : `code` (`X` et 3 lettres, jamais un indicatif réel), `circuit: { cote: 'gauche' \| 'droite', hauteur_ft }`, `consignes: ['…']` |
 | `relief` | `{ x, y, rayon_nm, sommet_ft }` : collines arrondies |
 | `reperes` | `{ type: 'riviere' \| 'cote' \| 'route' \| 'ville', nom, points: [[x, y]] }`, pour le dessin |
 | `vent` | `[{ t_min, dir, kt }]` : passe **progressivement** d'une valeur à la suivante ; le même partout, donné à 2 500 ft |
@@ -37,7 +48,7 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 | `coucher_min`, `nuit_min` | les deux, ou aucun |
 
 **Observations** : `[{ t_min, vent: { dir, kt, raf_kt }, visi_m, plafond_ft, temps }]`, dans l'ordre. `plafond_ft` est ici une **hauteur** au-dessus du terrain, comme dans un METAR. `temps` facultatif : `RA`, `BR`, `FG`, `TS`… Le pilote reçoit la dernière émise. Sans observation, le terrain ne répond pas.
-**TAF** : `[{ de_min, a_min, vent, visi_m, plafond_ft, temps }]`, périodes qui se suivent. Le METAR et le TAF bruts en sont tirés (`src/vol/bulletin.js`).
+**TAF** : `[{ de_min, a_min, vent, visi_m, plafond_ft, temps }]`, périodes qui se suivent. Dans les deux, facultatif : `temp_c` et `rosee_c` (ensemble), `qnh` (hPa), `couches: [{ quantite, base_ft }]` en hauteurs, de bas en haut. `plafond_ft` reste la valeur du moteur : la première couche `BKN` ou `OVC` doit être à cette hauteur. `FG` demande moins de 1 000 m de visibilité, `BR` de 1 000 à 5 000 m. Le METAR et le TAF bruts en sont tirés (`src/vol/bulletin.js`).
 
 ## Événements
 
