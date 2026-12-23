@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { aide, debriefer, observationTexte, resumeVol, titreFin, vol } from '../src/vol/ecrans.js';
+import { aide, debriefer, observationTexte, preparation, resumeVol, titreFin, vol } from '../src/vol/ecrans.js';
 import { REGLES, agir, avancer, demarrer } from '../src/vol/moteur.js';
 import { analyser } from '../src/vol/analyse.js';
 
@@ -67,4 +67,32 @@ test('débriefing : sans intervenir et en campagne', () => {
     const t = debriefer({ mission, b: analyser(mission, e.journal, e.s, { reserve_min: 45 }), hA: () => '10:00', nomDe: (id) => id ?? '', reserve_min: 30, limite_min: 45, ciel: undefined });
     assert.doesNotMatch(t, /undefined|NaN|null/, e.fin.code);
   }
+});
+
+test('débriefing : la préparation, en faits', () => {
+  const m = { destination: 'c', points: [{ id: 'pont', nom: 'Le Pont' }] };
+  const b = { fin: { terrain: 'b' }, terrains: [{ id: 'a', nom: 'Alba', notam: 'X0001/26' }, { id: 'b', nom: 'Bora', notams: [{ id: 'X0002/26', effet: 'sans_carburant' }] }] };
+  const dire = (partir, ...suite) => preparation({ mission: m, b, nomDe: (id) => ({ a: 'Alba', b: 'Bora' }[id]), journal: [{ type: 'partir', ...partir }, ...suite] });
+  assert.match(dire({ notes: ['X0001/26'], via: 'pont', alt_ft: 2500, degagement: 'b' }), /par Le Pont, à 2\u202f500.*Bora\. C’est là.*fermait Alba\. Il était dans tes notes.*pas de carburant à Bora/s);
+  assert.doesNotMatch(dire({ notes: [] }), /Alba/, 'terrain fermé sans rôle dans le vol : pas de reproche');
+  assert.match(dire({ notes: [] }, { type: 'aller', terrain: 'a' }), /Alba\. Il n’était pas dans tes notes/);
+  assert.equal(dire({ carburant_l: 50 }), '');
+  assert.equal(preparation({ mission: m, b, nomDe: String }), '');
+});
+
+test('débriefing : relief touché en palier ou en descente', () => {
+  const m = JSON.parse(readFileSync(new URL('../missions/plafond-qui-descend.json', import.meta.url)));
+  const jouer = (alt_ft, puis_ft) => {
+    let e = agir(demarrer(m), m, { type: 'partir', carburant_l: m.carburant.defaut_l, notes: [], alt_ft });
+    for (let i = 0; i < 200 && e.phase !== 'fini'; i++) {
+      if (i === 15 && puis_ft) e = agir(e, m, { type: 'altitude', alt_ft: puis_ft });
+      e = avancer(e, m, 60);
+    }
+    assert.equal(e.fin.code, 'relief');
+    return debriefer({ mission: m, b: analyser(m, e.journal, e.s, { reserve_min: 45 }), hA: () => '13:40', nomDe: String, reserve_min: 45, limite_min: 45, ciel: { moment: 'jour', temps: 'clair' }, journal: e.journal });
+  };
+  const t = jouer(1500);
+  assert.match(t, /Vol trop bas vers le relief/);
+  assert.doesNotMatch(t, /descente/);
+  assert.match(jouer(2500, 1500), /Début de la descente vers le relief/);
 });
