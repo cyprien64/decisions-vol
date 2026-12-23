@@ -1,6 +1,6 @@
 // Débriefing d'un vol : tout se recalcule à partir du journal. Fonctions pures.
 import {
-  derniereObservation, distance, meteoA, obscurite, prevue, route, solA, tenirRoute, terrain, ventA,
+  derniereObservation, distance, meteoA, obscurite, prevue, route, solA, tenirRoute, terrain, travers, ventA, ventSol,
 } from './monde.js';
 import { REGLES, avionDe, enVol, puissanceDe, rejouer } from './moteur.js';
 
@@ -18,6 +18,7 @@ function croyance(mission, etat, lieu) {
   const recue = etat.observations[lieu.id] ?? derniereObservation(lieu, 0);
   return {
     vent: (t) => vent ?? ventA(plan, t, etat.alt_ft),
+    sol: (t) => recue?.vent ?? ventA(plan, t, 0),
     meteo(p, t) {
       if (distance(p, etat) < PROCHE_NM) return etat.meteo;
       const m = meteoA(plan, p, t);
@@ -58,7 +59,7 @@ export function accessible(mission, etat, id, { su = false, fermetures = {} } = 
   const lieu = terrain(mission, id);
   const avion = avionDe(mission);
   const p = puissanceDe(mission, etat);
-  const vrai = { vent: (t) => ventA(mission.monde, t, etat.alt_ft), meteo: (q, t) => meteoA(mission.monde, q, t) };
+  const vrai = { vent: (t) => ventA(mission.monde, t, etat.alt_ft), meteo: (q, t) => meteoA(mission.monde, q, t), sol: (t) => ventSol(mission, lieu, t) };
   const sait = su ? croyance(mission, etat, lieu) : vrai;
   const non = (motif) => ({ ok: false, motif });
   if (lieu.piste.long_m < avion.piste_min_m) return non('piste');
@@ -90,6 +91,7 @@ export function accessible(mission, etat, id, { su = false, fermetures = {} } = 
   const ferme_s = su ? (etat.fermes.includes(id) ? 0 : Infinity) : fermetures[id] ?? Infinity;
   if (ferme_s <= bilan.pose_s) return { ...non('ferme'), ...bilan };
   if (obscurite(mission.monde, pose_min) >= 1) return { ...non('nuit'), ...bilan };
+  if (travers(lieu, sait.sol(pose_min)) > (mission.avion.travers_max_kt ?? Infinity)) return { ...non('vent'), ...bilan };
   if (autonomie_min < reserveDe(mission)) return { ...non('carburant'), ...bilan };
   return { ok: true, motif: null, ...bilan };
 }

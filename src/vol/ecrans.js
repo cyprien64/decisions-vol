@@ -56,14 +56,14 @@ export function preparer({ mission, depart, destination, nm, litres, reserve_min
   <div class="entete large"><button data-aller-a="voler">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p><dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
   <section class="bloc"><h2><label for="litres">Carburant${NBSP}: <output id="litres-valeur">${litres} litres</output></label></h2>
     <input type="range" id="litres" min="20" max="${mission.carburant.max_l}" step="1" value="${litres}">
-    <p class="discret">Réservoir${NBSP}: ${mission.carburant.max_l} litres. Consommation prévue${NBSP}: ${mission.avion.conso_l_h}${NBSP}l/h. Distance${NBSP}: ${Math.round(nm)}${NBSP}NM.</p></section>
+    <p class="discret">Réservoir${NBSP}: ${mission.carburant.max_l} litres. Consommation prévue${NBSP}: ${mission.avion.conso_l_h}${NBSP}l/h. Distance${NBSP}: ${Math.round(nm)}${NBSP}NM.${mission.avion.travers_max_kt ? ` Vent de travers maximum${NBSP}: ${mission.avion.travers_max_kt}${NBSP}kt.` : ''}</p></section>
   <section class="bloc"><h2 id="titre-reserve">Ta réserve minimum à l’arrivée</h2>
     <div class="choix" role="group" aria-labelledby="titre-reserve">${RESERVES.map((v) => `<button data-reserve="${v}" aria-pressed="${v === reserve_min}">${v}${NBSP}min</button>`).join('')}</div>
     <p class="discret">Le débriefing la comparera à ton vol.</p></section>
   <section class="bloc"><h2>Météo</h2><p>${html(mission.prevision.texte)}</p>
     ${bulletins.map((b) => `<p><strong>${html(b.nom)}, ${heure(b.heure)}${NBSP}:</strong> ${observationTexte(b.obs)}.</p>`).join('')}
     <details><summary>Voir les messages bruts</summary>${bulletins.map((b) => `<p class="brut">${b.metar}</p>${b.taf ? `<p class="brut">${b.taf}</p>` : ''}`).join('')}</details></section>
-  <section class="bloc"><h2>Terrains</h2><ul>${terrains.map((t) => `<li><strong>${html(t.nom)}</strong>${NBSP}: à ${Math.round(t.nm)}${NBSP}NM, piste en ${t.revetement} de ${nombre(t.long_m)}${NBSP}m, ${t.carburant ? 'carburant' : 'pas de carburant'}${t.eclaire ? ', éclairé' : ''}</li>`).join('')}</ul>
+  <section class="bloc"><h2>Terrains</h2><ul>${terrains.map((t) => `<li><strong>${html(t.nom)}</strong>${NBSP}: à ${Math.round(t.nm)}${NBSP}NM, piste ${t.qfu ? `${t.qfu} ` : ''}en ${t.revetement} de ${nombre(t.long_m)}${NBSP}m, ${t.carburant ? 'carburant' : 'pas de carburant'}${t.eclaire ? ', éclairé' : ''}</li>`).join('')}</ul>
     <p class="discret">${coucher ? `Coucher du soleil${NBSP}: ${heure(coucher)}. ` : ''}Heures en UTC.</p></section>
   ${remplace ? `<p class="discret large">Partir remplacera ton vol en cours, «${NBSP}${html(remplace)}${NBSP}».</p>` : ''}
   <div class="barre-depart"><button class="principal" data-do="partir">Partir</button><button data-do="retarder">Retarder de 30${NBSP}min</button><button data-do="renoncer">Renoncer</button></div></div></div>`;
@@ -125,16 +125,17 @@ export const feuille = (nom, contenu) => `<div class="feuille"><div class="feuil
 const ligne = (attributs, nom, detail, valeur = '', actif = null) => `<button class="ligne" ${attributs}${actif === null ? '' : ` aria-pressed="${actif}"`}><strong>${html(nom)}</strong><small>${detail}</small>${valeur ? `<b>${valeur}</b>` : ''}</button>`;
 // l : { id, nom, nm, route, min, autonomie_min, carburant, revetement, ferme }
 export const ligneTerrain = (l, action = 'vers', nom = l.nom) => ligne(`data-${action}="${l.id}"`, nom,
-  `${l.ferme ? 'Piste annoncée fermée · ' : ''}Piste en ${l.revetement}${l.carburant ? ', carburant' : ''} · ${Math.round(l.nm)}${NBSP}NM ${versDirection(l.route)}`,
+  `${l.ferme ? 'Piste annoncée fermée · ' : ''}Piste ${l.qfu ? `${l.qfu} ` : ''}en ${l.revetement}${l.carburant ? ', carburant' : ''} · ${Math.round(l.nm)}${NBSP}NM ${versDirection(l.route)}`,
   l.min === null ? 'Vent trop fort' : `${duree(l.min)}<br><small>reste ${duree(l.autonomie_min)}</small>`);
 export const feuilleAller = (lieux, action) => feuille('Aller à', `${lieux.map((l) => ligneTerrain(l, action)).join('')}<p class="discret">Temps et autonomie restante à l’arrivée, estimés avec le vent que tu mesures.</p>`);
 export const feuilleTerrain = (l, { action, radio }) => feuille(l.nom, `${action ? ligneTerrain(l, action, 'Y aller') : ''}${radio ? ligne(`data-observer="${l.id}"`, 'Demander la météo', 'Dernière observation émise par ce terrain') : ''}`);
 export const feuilleAltitude = ({ choix, actuelle }) => feuille('Altitude', choix.map((a) => ligne(`data-alt="${a.ft}"`, pieds(a.ft), `${pieds(a.hauteur_ft)} au-dessus du sol ici`, '', a.ft === actuelle)).join(''));
-export const feuillePlus = ({ possibles, puissance, cap }) => feuille('Autres actions', [
+export const feuillePlus = ({ possibles, puissance, cap, rechauffage }) => feuille('Autres actions', [
   possibles.includes('reprendre') && ligne('data-do="reprendre"', 'Reprendre ta route', 'Tu arrêtes de tourner sur place'),
   possibles.includes('attendre') && ligne('data-do="attendre"', 'Attendre ici', 'Tourner en rond et réfléchir'),
   possibles.includes('observer') && ligne('data-do="observer"', 'Demander une observation', 'La météo d’un terrain, à la radio'),
   possibles.includes('puissance') && ligne('data-do="puissance"', 'Régler la puissance', `Maintenant${NBSP}: ${html(puissance.toLowerCase())}`),
+  possibles.includes('rechauffage') && ligne('data-do="rechauffage"', rechauffage ? 'Couper le réchauffage carburateur' : 'Mettre le réchauffage carburateur', 'Contre le givre, consomme un peu plus'),
   possibles.includes('cap') && ligne('data-do="cap"', 'Prendre un cap', `Maintenant${NBSP}: ${degres(cap)}`),
   possibles.includes('urgence') && ligne('data-do="urgence"', 'Déclarer une urgence', 'Priorité à l’atterrissage'),
   possibles.includes('campagne') && ligne('data-do="campagne-confirmer"', 'Se poser en campagne', 'Termine le vol, avec confirmation'),
@@ -154,6 +155,7 @@ const FINS = {
   reste_au_sol: () => ['Tu es resté au sol', 'Renoncer est une décision de pilote, comme les autres.'],
   campagne: (n, issue) => ['Posé en campagne', issue === 'mauvaise' ? 'Tu t’es posé moteur en marche, mais le sol choisi a abîmé l’avion.' : 'Tu as choisi un champ et tu t’y es posé, moteur en marche.'],
   panne_seche: (n, issue) => ['Panne de carburant', issue === 'mauvaise' ? 'Le moteur s’est arrêté et l’atterrissage s’est mal passé.' : 'Le moteur s’est arrêté. Tu t’es posé dans un champ.'],
+  panne_moteur: (n, issue) => ['Panne de moteur', issue === 'mauvaise' ? 'Le givre a étouffé le carburateur et l’atterrissage s’est mal passé.' : 'Le givre a étouffé le carburateur. Tu t’es posé dans un champ.'],
   relief: () => ['Collision avec le relief', 'L’avion a touché le sol en plein vol. La simulation s’arrête ici.'],
   perte_de_controle: () => ['Perte de contrôle dans les nuages', 'Sans voir l’horizon, tu as perdu le contrôle de l’avion. La simulation s’arrête ici.'],
   orage: () => ['Perte de contrôle dans l’orage', 'Les turbulences ont été plus fortes que l’avion. La simulation s’arrête ici.'],

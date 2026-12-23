@@ -5,6 +5,8 @@ const texte = (v) => typeof v === 'string' && v.trim() !== '';
 const nombre = Number.isFinite;
 const DONNEE_REELLE = /\bLF[A-Z]{2}\b|\b1[1-3]\d[.,]\d{2,3}\b/;
 const MASSES = ['plafond', 'visi', 'orage', 'brouillard'];
+const PANNES = ['radio', 'position', 'electrique'];
+export const FACTEURS = ['vent', 'carburant', 'plafond', 'visibilite', 'orage', 'brouillard', 'nuit', 'panne', 'passagers', 'fatigue', 'piste', 'orientation'];
 const EFFETS = ['annoncer', 'fermer', 'ouvrir', 'panne', 'conso_facteur', 'carburant_l'];
 
 export function valider(m, { publication = true } = {}) {
@@ -15,6 +17,8 @@ export function valider(m, { publication = true } = {}) {
   for (const c of ['titre', 'theme', 'resume', 'briefing']) exiger(texte(m[c]), `${c} : texte manquant`);
   exiger(/^([01]\d|2[0-3]):[0-5]\d$/.test(m.heure ?? ''), 'heure : format HH:MM');
   exiger(m.avion?.fictif === true && m.avion.tas_kt > 0 && m.avion.conso_l_h > 0, 'avion : fictif = true, tas_kt et conso_l_h');
+  exiger(m.avion?.travers_max_kt === undefined || m.avion.travers_max_kt > 0, 'avion.travers_max_kt : nombre positif');
+  for (const f of m.facteurs ?? []) exiger(FACTEURS.includes(f), `facteurs : « ${f} » inconnu`);
   const c = m.carburant ?? {};
   exiger(c.defaut_l > 0 && c.max_l >= c.defaut_l && nombre(c.reserve_min), 'carburant : defaut_l, max_l et reserve_min');
   exiger(m.lecons?.length > 0 && m.lecons.every(texte), 'lecons : au moins une');
@@ -34,6 +38,7 @@ export function valider(m, { publication = true } = {}) {
   verifierVent(m.prevision?.vent, 'prevision.vent');
   verifierCiel(m.prevision?.ciel, 'prevision.ciel');
   exiger(texte(m.prevision?.texte), 'prevision.texte : texte manquant');
+  exiger((w.givrage ?? []).every((g) => g.a_min > g.de_min), 'monde.givrage : de_min avant a_min');
   exiger((w.coucher_min === undefined) === (w.nuit_min === undefined) && !(w.nuit_min <= w.coucher_min), 'monde : coucher_min avant nuit_min, ou aucun des deux');
 
   const ids = new Set();
@@ -41,6 +46,7 @@ export function valider(m, { publication = true } = {}) {
     exiger(texte(t.id) && !ids.has(t.id), `terrains.${t.id} : id manquant ou en double`);
     ids.add(t.id);
     exiger(texte(t.nom) && dedans(t.x, t.y) && nombre(t.alt_ft) && t.piste?.long_m > 0, `terrains.${t.id} : nom, x, y dans la carte, alt_ft et piste.long_m`);
+    exiger(m.avion?.travers_max_kt === undefined || /^\d\d/.test(t.piste?.qfu ?? ''), `terrains.${t.id}.piste.qfu : nécessaire avec travers_max_kt`);
     (t.observations ?? []).forEach((o, i, l) => {
       exiger(nombre(o.t_min) && (!i || o.t_min > l[i - 1].t_min) && o.vent, `terrains.${t.id}.observations[${i}] : t_min croissants et vent`);
       verifierCiel(o, `terrains.${t.id}.observations[${i}]`);
@@ -63,6 +69,7 @@ export function valider(m, { publication = true } = {}) {
       exiger(OPERATEURS.includes(op), `evenements[${i}] : opérateur inconnu « ${op} »`);
     }
     for (const k of Object.keys(e.effet ?? {})) exiger(EFFETS.includes(k), `evenements[${i}] : effet inconnu « ${k} »`);
+    if (e.effet?.panne) exiger(PANNES.includes(e.effet.panne), `evenements[${i}] : panne inconnue « ${e.effet.panne} »`);
     if (e.effet?.annoncer) exiger((w.masses ?? []).some((x) => x.id === e.effet.annoncer), `evenements[${i}] : masse inconnue « ${e.effet.annoncer} »`);
     for (const k of ['fermer', 'ouvrir']) if (e.effet?.[k]) exiger(ids.has(e.effet[k]), `evenements[${i}] : terrain inconnu « ${e.effet[k]} »`);
   });
