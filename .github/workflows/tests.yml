@@ -22,7 +22,7 @@ jobs:
           node outils/publier.js
           node tests/navigateur.mjs chromium webkit & v1=$!
           node tests/captures.mjs captures webkit & images=$!
-code=0; for p in $v1 $images; do wait $p || code=1; done
+          code=0; for p in $v1 $images; do wait $p || code=1; done
           # seul, pour que la mesure de fluidité soit juste
           node tests/jouer-v2.mjs webkit captures || code=1
           exit $code

@@ -112,6 +112,14 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await page.click('[data-alt="1500"]');
   await faire('cadrer');
   await page.waitForTimeout(300);
+  const teintes = await page.evaluate(() => { // la carte est vraiment dessinée
+    const c = document.querySelector('#carte-vol');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    const vues = new Set();
+    for (let i = 0; i < d.length; i += 4 * 997) vues.add(d[i + 3] === 255 ? `${d[i] >> 3},${d[i + 1] >> 3},${d[i + 2] >> 3}` : 'trou');
+    return { nombre: vues.size, trou: vues.has('trou') };
+  });
+  assert.ok(teintes.nombre > 20 && !teintes.trou, `carte mal dessinée : ${JSON.stringify(teintes)}`);
   await photo('5-route');
   await page.click('[data-temps="60"]');
   await volerJusqua('[data-do="ravitailler"]');
