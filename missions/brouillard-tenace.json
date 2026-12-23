@@ -426,12 +426,23 @@
     "taf": [
      {
       "de_min": -60,
+      "a_min": 30,
+      "vent": {
+       "dir": 100,
+       "kt": 2
+      },
+      "visi_m": 500,
+      "plafond_ft": 200,
+      "temps": "FG"
+     },
+     {
+      "de_min": 30,
       "a_min": 480,
       "vent": {
        "dir": 100,
-       "kt": 3
+       "kt": 4
       },
-      "visi_m": 10000,
+      "visi_m": 9000,
       "plafond_ft": null
      }
     ]

@@ -10,7 +10,7 @@
   "passagers"
  ],
  "resume": "Tu dois arriver avant la nuit. Le vent n’est pas d’accord.",
- "briefing": "Tu rentres de Corvenne à Tressac-le-Vieux, dont la piste n’est pas éclairée. Le soleil se couche à 17 h 00 et la nuit commence à 17 h 30. Castelnoir a des feux de piste et du carburant.",
+ "briefing": "Tu rentres de Corvenne à Tressac-le-Vieux, dont la piste n’est pas éclairée. Le soleil se couche à 17 h 00 et la nuit commence à 17 h 30. Tu n’as pas la qualification de vol de nuit. Castelnoir a des feux de piste et du carburant.",
  "depart": "corvenne",
  "destination": "tressac",
  "heure": "16:00",

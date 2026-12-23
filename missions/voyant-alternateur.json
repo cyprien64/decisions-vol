@@ -10,7 +10,7 @@
   "plafond"
  ],
  "resume": "Le moteur tourne bien. L’électricité, elle, s’en va.",
- "briefing": "Tu rentres de Vaucreuse à Port-Lannec en fin de journée. Le soleil se couche à 16 h 45 et la nuit commence à 17 h 15. Mortefontaine-le-Pré est sur le chemin, avec un atelier.",
+ "briefing": "Tu rentres de Vaucreuse à Port-Lannec en fin de journée. Le soleil se couche à 16 h 45 et la nuit commence à 17 h 15. Tu n’as pas la qualification de vol de nuit. Mortefontaine-le-Pré est sur le chemin, avec un atelier.",
  "depart": "vaucreuse",
  "destination": "portlannec",
  "heure": "15:30",
