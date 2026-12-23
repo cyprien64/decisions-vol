@@ -6,8 +6,7 @@
  "difficulte": 2,
  "facteurs": [
   "plafond",
-  "visibilite",
-  "orientation"
+  "visibilite"
  ],
  "resume": "Les nuages étaient hauts au départ. Ils ne le restent pas.",
  "briefing": "Tu vas de Brévanne à Montclair-le-Haut, un terrain à 900 ft, derrière une colline. La prévision donne des nuages vers 4 000 ft. Saint-Orens-du-Bois, au sud de la route, vend du carburant.",
@@ -130,7 +129,7 @@
        "kt": 13
       },
       "visi_m": 10000,
-      "plafond_ft": 3400
+      "plafond_ft": 3600
      },
      {
       "t_min": 210,
@@ -138,8 +137,8 @@
        "dir": 260,
        "kt": 13
       },
-      "visi_m": 7000,
-      "plafond_ft": 2200
+      "visi_m": 10000,
+      "plafond_ft": 3600
      },
      {
       "t_min": 240,
@@ -147,9 +146,8 @@
        "dir": 260,
        "kt": 13
       },
-      "visi_m": 4000,
-      "plafond_ft": 1100,
-      "temps": "BR"
+      "visi_m": 10000,
+      "plafond_ft": 3600
      }
     ],
     "taf": [
@@ -187,9 +185,8 @@
        "dir": 260,
        "kt": 8
       },
-      "visi_m": 3500,
-      "plafond_ft": 500,
-      "temps": "BR"
+      "visi_m": 10000,
+      "plafond_ft": 3100
      },
      {
       "t_min": 0,
@@ -197,9 +194,8 @@
        "dir": 260,
        "kt": 8
       },
-      "visi_m": 3500,
-      "plafond_ft": 500,
-      "temps": "BR"
+      "visi_m": 10000,
+      "plafond_ft": 3100
      },
      {
       "t_min": 30,
@@ -207,9 +203,8 @@
        "dir": 260,
        "kt": 10
       },
-      "visi_m": 3500,
-      "plafond_ft": 500,
-      "temps": "BR"
+      "visi_m": 8000,
+      "plafond_ft": 2000
      },
      {
       "t_min": 60,
@@ -218,7 +213,7 @@
        "kt": 13
       },
       "visi_m": 3500,
-      "plafond_ft": 500,
+      "plafond_ft": 400,
       "temps": "BR"
      },
      {
@@ -228,7 +223,7 @@
        "kt": 13
       },
       "visi_m": 3500,
-      "plafond_ft": 500,
+      "plafond_ft": 400,
       "temps": "BR"
      },
      {
@@ -238,7 +233,7 @@
        "kt": 13
       },
       "visi_m": 3500,
-      "plafond_ft": 500,
+      "plafond_ft": 400,
       "temps": "BR"
      },
      {
@@ -248,7 +243,7 @@
        "kt": 13
       },
       "visi_m": 3500,
-      "plafond_ft": 500,
+      "plafond_ft": 400,
       "temps": "BR"
      },
      {
@@ -257,8 +252,9 @@
        "dir": 260,
        "kt": 13
       },
-      "visi_m": 6000,
-      "plafond_ft": 1500
+      "visi_m": 3500,
+      "plafond_ft": 400,
+      "temps": "BR"
      },
      {
       "t_min": 210,
@@ -266,8 +262,9 @@
        "dir": 260,
        "kt": 13
       },
-      "visi_m": 10000,
-      "plafond_ft": 3000
+      "visi_m": 3500,
+      "plafond_ft": 400,
+      "temps": "BR"
      },
      {
       "t_min": 240,
@@ -275,8 +272,9 @@
        "dir": 260,
        "kt": 13
       },
-      "visi_m": 10000,
-      "plafond_ft": 3100
+      "visi_m": 3500,
+      "plafond_ft": 400,
+      "temps": "BR"
      }
     ],
     "taf": [
@@ -333,7 +331,7 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": 3600
+      "plafond_ft": 3500
      },
      {
       "t_min": 60,
@@ -342,7 +340,7 @@
        "kt": 13
       },
       "visi_m": 10000,
-      "plafond_ft": 2800
+      "plafond_ft": 3200
      },
      {
       "t_min": 90,
@@ -350,9 +348,8 @@
        "dir": 260,
        "kt": 13
       },
-      "visi_m": 4000,
-      "plafond_ft": 1100,
-      "temps": "BR"
+      "visi_m": 8500,
+      "plafond_ft": 2500
      },
      {
       "t_min": 120,
@@ -360,9 +357,8 @@
        "dir": 260,
        "kt": 13
       },
-      "visi_m": 3500,
-      "plafond_ft": 900,
-      "temps": "BR"
+      "visi_m": 6000,
+      "plafond_ft": 1800
      },
      {
       "t_min": 150,
@@ -370,8 +366,8 @@
        "dir": 260,
        "kt": 13
       },
-      "visi_m": 3500,
-      "plafond_ft": 900,
+      "visi_m": 4500,
+      "plafond_ft": 1200,
       "temps": "BR"
      },
      {
@@ -486,12 +482,35 @@
   "masses": [
    {
     "type": "plafond",
-    "x": 2,
+    "x": 8,
     "y": 32,
-    "rayon_nm": 52,
-    "dx": 20,
+    "rayon_nm": 56,
+    "dx": 8,
     "dy": 0,
-    "plafond_ft": 1350,
+    "debut_min": 0,
+    "plafond_ft": 2900,
+    "visi_m": 8000
+   },
+   {
+    "type": "plafond",
+    "x": 8,
+    "y": 32,
+    "rayon_nm": 56,
+    "dx": 8,
+    "dy": 0,
+    "debut_min": 27,
+    "plafond_ft": 2050,
+    "visi_m": 5000
+   },
+   {
+    "type": "plafond",
+    "x": 8,
+    "y": 32,
+    "rayon_nm": 56,
+    "dx": 8,
+    "dy": 0,
+    "debut_min": 47,
+    "plafond_ft": 1300,
     "visi_m": 3500
    }
   ]
