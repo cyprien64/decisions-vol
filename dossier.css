@@ -71,3 +71,21 @@ h2.code{display:inline-block}
 .journal tbody th{overflow-wrap:anywhere;hyphens:auto}
 .journal tfoot{font-weight:700}
 @media(max-width:374px){.tableau :is(th,td){padding:8px 2px;font-size:.875rem}.journal :is(td,th){font-size:.9375rem}.dossier .bloc{padding:16px 14px}}
+
+/* Gestes en vol (structure UX) : la feuille est chargée aussi au départ du vol */
+.feuille h3{font-size:.875rem;margin:10px 0 0}
+.feuille legend{font-size:.875rem;margin:4px 0 8px}
+.paire{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.paire>*{min-height:52px;min-width:0}
+.appel{display:grid;gap:8px}
+.appel fieldset{padding:0;margin:0 0 8px}
+.appel h3{margin:0 0 8px}
+@media(max-height:480px) and (orientation:landscape){.appel{grid-template-columns:1fr 1fr;gap:16px}}
+.echange{display:grid;gap:8px}
+.message:has(.echange){grid-template-columns:1fr;max-height:calc(100dvh - 130px);overflow:auto}
+.echange+button{position:sticky;bottom:0}
+@media(max-height:600px){.vol:has(#message:not([hidden]) .echange) .vues{visibility:hidden}}
+.arrivee{padding:12px 14px;display:grid;gap:10px;line-height:1.35}
+.arrivee[hidden]{display:none}
+.arrivee .rang{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.arrivee button{min-height:52px}

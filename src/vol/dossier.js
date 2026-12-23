@@ -32,8 +32,8 @@ export function refusMasse({ total_kg, max_kg, charge_kg = 0, charge_max_kg = In
 }
 
 // groupes : [{ groupe, sens }], dans l'ordre du message
-const decoder = (groupes) => (groupes?.length ? `<details class="decoder"><summary>Décoder</summary><dl class="decode">${groupes.map((g) => `<div><dt>${html(g.groupe)}</dt><dd>${phrase(g.sens)}</dd></div>`).join('')}</dl></details>` : '');
-const brut = (texte) => `<p class="brut">${String(texte).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</p>`;
+export const decoder = (groupes) => (groupes?.length ? `<details class="decoder"><summary>Décoder</summary><dl class="decode">${groupes.map((g) => `<div><dt>${html(g.groupe)}</dt><dd>${phrase(g.sens)}</dd></div>`).join('')}</dl></details>` : '');
+export const brut = (texte) => `<p class="brut">${String(texte).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</p>`;
 
 // ---------- Météo ----------
 // bulletins : [{ nom, code, metar, metar_groupes, taf, taf_groupes }] ; cartes : une carteTemps() de planches.js par heure ; cartes_groupes : leurs codes ; vents : [{ alt_ft, dir, kt }]

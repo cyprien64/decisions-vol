@@ -31,7 +31,7 @@ export const observationTexte = (o) => [ventTexte(o.vent), visiTexte(o.visi_m), 
 export const fond = (c = { moment: 'jour', temps: 'clair' }) => `<div class="fond ciel" data-moment="${c.moment}" data-temps="${c.temps}"></div>`;
 const HORS_ECRAN = 'style="position:absolute;clip-path:inset(50%)"';
 export const titre = (t) => `<h1 tabindex="-1">${html(t)}</h1>`;
-const ligne = (attributs, nom, detail, valeur = '', actif = null) => `<button class="ligne" ${attributs}${actif === null ? '' : ` aria-pressed="${actif}"`}><strong>${html(nom)}</strong><small>${detail}</small>${valeur ? `<b>${valeur}</b>` : ''}</button>`;
+export const ligne = (attributs, nom, detail, valeur = '', actif = null) => `<button class="ligne" ${attributs}${actif === null ? '' : ` aria-pressed="${actif}"`}><strong>${html(nom)}</strong><small>${detail}</small>${valeur ? `<b>${valeur}</b>` : ''}</button>`;
 const MARGES = { conservee: ['ok', 'Marge conservée'], reduite: ['vigilance', 'Marge réduite'], perdue: ['danger', 'Marge perdue'] };
 const badge = (marge, texte) => `<span class="marge marge-${marge}">${ico(MARGES[marge][0])}${texte ?? MARGES[marge][1]}</span>`;
 const badgeCourt = (marge) => (MARGES[marge] ? badge(marge, { conservee: 'Conservée', reduite: 'Réduite', perdue: 'Perdue' }[marge]) : '');
@@ -109,12 +109,12 @@ export function vol({ terrains, premier = false }) {
     ${terrains.map((t) => `<button class="terrain" data-terrain="${t.id}"><span>${html(t.nom)}, voir et y aller</span></button>`).join('')}</div>
   <div class="haut"><dl class="panneau ciel chiffres" id="chiffres" aria-label="État du vol">${CHIFFRES.map(([id, nom, fort]) => `<div class="chiffre${fort ? ' chiffre-fort' : ''}"><dt>${nom}</dt><dd data-valeur="${id}"></dd></div>`).join('')}</dl>
     <div class="panneau message" id="message" role="status" hidden></div>${premier ? '<p class="panneau astuce">Le temps est arrêté. <strong>Touche ×30 pour avancer.</strong> Pour changer de route, touche un terrain ou «&nbsp;Aller à&nbsp;».</p>' : ''}<div class="panneau reponse" id="reponse" role="status" hidden></div></div>
-  <div class="bas"><button class="vues" data-do="cadrer">Toute la route</button><button class="principal se-poser" data-do="se_poser" hidden></button>
+  <div class="bas"><button class="vues" data-do="cadrer">Toute la route</button><button class="principal se-poser" data-do="se_poser" hidden></button><div class="panneau arrivee" id="arrivee" role="group" aria-label="Arrivée" hidden></div>
     <div class="panneau commandes"><div class="temps" id="temps" role="group" aria-label="Vitesse du temps">${[[0, `${ico('pause')}Pause`], [10, '×10'], [30, '×30'], [60, '×60']].map(([v, t]) => `<button data-temps="${v}">${t}</button>`).join('')}</div>
     <div class="actions" id="actions"></div></div></div></div>`;
 }
 const bouton = ([faire, icone, nom, touche]) => `<button data-do="${faire}">${ico(icone)}<span>${nom}</span>${touche ? `<kbd>${touche}</kbd>` : ''}</button>`;
-export const actionsVol = () => [['aller', 'aller-vers', 'Aller à', 'T'], ['demi_tour', 'demi-tour', 'Demi-tour', 'D'], ['altitude', 'altitude', 'Altitude', 'H'], ['plus', 'actions', 'Plus', 'P']].map(bouton).join('');
+export const actionsVol = ({ radio } = {}) => [['aller', 'aller-vers', 'Aller à', 'T'], ['demi_tour', 'demi-tour', 'Demi-tour', 'D'], ...(radio ? [['radio', 'radio', 'Radio', 'R']] : []), ['altitude', 'altitude', 'Altitude', 'H'], ['plus', 'actions', 'Plus', 'P']].map(bouton).join('');
 export const actionsEscale = ({ plein }) => [['repartir', 'avion', 'Repartir', 'T'], ...(plein ? [['ravitailler', 'carburant', 'Faire le plein']] : []), ['patienter', 'attendre', `Attendre 30${NBSP}min`], ['renoncer', 'rester-au-sol', 'S’arrêter là']].map(bouton).join('');
 
 const dureeChiffres = (min) => (min >= 60 ? `${Math.floor(min / 60)}<small>h</small>${deux(Math.floor(min % 60))}` : unite(Math.floor(min), 'min'));
@@ -155,19 +155,23 @@ export const resumeVol = ({ hhmm, est, cible, cap, hauteur_ft, lieux }) => {
 export const feuille = (nom, contenu) => `<div class="feuille"><div class="feuille-tete"><h2 id="feuille-titre">${html(nom)}</h2><button data-do="fermer">Fermer</button></div>${contenu}</div>`;
 // l : { id, nom, nm, route, min, autonomie_min, carburant, revetement, ferme }
 export const ligneTerrain = (l, action = 'vers', nom = l.nom) => ligne(`data-${action}="${l.id}"`, nom,
-  `${l.ferme ? 'Piste annoncée fermée · ' : ''}Piste ${l.qfu ? `${l.qfu} ` : ''}en ${l.revetement}${l.carburant ? ', carburant' : ''} · ${Math.round(l.nm)}${NBSP}NM ${versDirection(l.route)}`,
+  `${l.ferme ? 'Piste annoncée fermée · ' : ''}Piste ${l.qfu ? `${l.qfu} ` : ''}en ${l.revetement}${l.carburant ? ', carburant' : ''} · ${Math.round(l.nm)}${NBSP}NM ${versDirection(l.route)}${l.plus ? `<br>${l.plus}` : ''}`,
   l.min === null ? 'Vent trop fort' : `${duree(l.min)}<br><small>reste ${duree(l.autonomie_min)}</small>`);
-export const feuilleAller = (lieux, action) => feuille('Aller à', `${lieux.map((l) => ligneTerrain(l, action)).join('')}<p class="discret">Temps et autonomie restante à l’arrivée, estimés avec le vent que tu mesures.</p>`);
+// l.plus : detailRoute() de gestes.js ; point : on peut aussi viser un point de la carte
+export const feuilleAller = (lieux, action, { point } = {}) => feuille('Aller à', `${lieux.map((l) => ligneTerrain(l, action)).join('')}${point ? ligne('data-do="point"', 'Choisir un point', `Pour contourner${NBSP}: touche ensuite la carte`) : ''}<p class="discret">Temps et autonomie restante à l’arrivée, estimés avec le vent que tu mesures.</p>`);
 export const feuilleTerrain = (l, { action, radio }) => feuille(l.nom, `${action ? ligneTerrain(l, action, 'Y aller') : ''}${radio ? ligne(`data-observer="${l.id}"`, 'Demander la météo', 'Dernière observation émise par ce terrain') : ''}`);
 export const feuilleAltitude = ({ choix, actuelle }) => feuille('Altitude', choix.map((a) => ligne(`data-alt="${a.ft}"`, pieds(a.ft), `${pieds(a.hauteur_ft)} au-dessus du sol ici`, '', a.ft === actuelle)).join(''));
 export const feuillePlus = ({ possibles, puissance, cap, rechauffage }) => feuille('Autres actions', [
   possibles.includes('reprendre') && ligne('data-do="reprendre"', 'Reprendre ta route', 'Tu arrêtes de tourner sur place'),
   possibles.includes('attendre') && ligne('data-do="attendre"', 'Attendre ici', 'Tourner en rond et réfléchir'),
-  possibles.includes('observer') && ligne('data-do="observer"', 'Demander une observation', 'La météo d’un terrain, à la radio'),
+  possibles.includes('pointer') && ligne('data-do="journal"', 'Journal de navigation', 'Tes heures prévues et notées'),
+  possibles.includes('radio') && ligne('data-do="notes"', 'Mes notes', 'Les NOTAM que tu as gardés'),
+  possibles.includes('verifier') && ligne('data-do="verifications"', 'Vérifications', 'Carburant, réchauffage, vitesse sol'),
+  possibles.includes('observer') && !possibles.includes('radio') && ligne('data-do="observer"', 'Demander une observation', 'La météo d’un terrain, à la radio'),
   possibles.includes('puissance') && ligne('data-do="puissance"', 'Régler la puissance', `Maintenant${NBSP}: ${html(puissance.toLowerCase())}`),
   possibles.includes('rechauffage') && ligne('data-do="rechauffage"', rechauffage ? 'Couper le réchauffage carburateur' : 'Mettre le réchauffage carburateur', 'Contre le givre, consomme un peu plus'),
   possibles.includes('cap') && ligne('data-do="cap"', 'Prendre un cap', `Maintenant${NBSP}: ${degres(cap)}`),
-  possibles.includes('urgence') && ligne('data-do="urgence"', 'Déclarer une urgence', 'Priorité à l’atterrissage'),
+  possibles.includes('urgence') && !possibles.includes('radio') && ligne('data-do="urgence"', 'Déclarer une urgence', 'Priorité à l’atterrissage'),
   possibles.includes('campagne') && ligne('data-do="campagne-confirmer"', 'Se poser en campagne', 'Termine le vol, avec confirmation'),
   ligne('data-aller-a="voler"', 'Quitter, garder ma place', 'Le vol t’attend dans «&nbsp;Voler&nbsp;»'),
 ].filter(Boolean).join(''));
@@ -291,9 +295,12 @@ const GLOSSAIRE = [
   ['ft', 'Pied, l’unité de hauteur. 1\u202f000 ft font environ 300 mètres.'],
   ['Hauteur', 'Distance entre l’avion et le sol sous lui. L’altitude, elle, part du niveau de la mer.'],
   ['kt', 'Nœud, l’unité de vitesse\u00a0: un mille nautique par heure.'],
+  ['MAYDAY', 'Message de détresse\u00a0: danger grave et imminent, il te faut une aide immédiate.'],
   ['METAR', 'Observation de la météo d’un terrain, à une heure donnée.'],
   ['NM', 'Mille nautique\u00a0: 1,852 km.'],
+  ['PAN PAN', 'Message d’urgence\u00a0: la sécurité est en jeu, sans besoin d’aide immédiate.'],
   ['Plafond', 'Hauteur de la plus basse couche de nuages qui couvre plus de la moitié du ciel.'],
+  ['QFU', 'Numéro d’une piste\u00a0: son orientation en dizaines de degrés. La 25 se prend vers 250°.'],
   ['Réserve', 'Carburant que tu veux encore avoir après l’atterrissage.'],
   ['TAF', 'Prévision de la météo d’un terrain, pour les heures à venir.'],
   ['UTC', 'Heure de référence en aviation, la même partout.'],
@@ -310,13 +317,12 @@ export const aide = (r) => `${fond()}<div class="page"><div class="entete">${tit
     ['Demi-tour', 'L’avion repart dans l’autre sens et garde ce cap.'],
     ['Altitude', 'Monter ou descendre change le vent que tu rencontres et ta marge avec le relief et les nuages.'],
     ['Puissance', 'Plus vite, tu consommes davantage. Dans «\u00a0Plus\u00a0».'],
-    ['Demander la météo', 'Un terrain te donne sa dernière observation, avec son heure.'],
-    ['Déclarer une urgence', 'Tu passes en priorité à l’arrivée. Cela n’ajoute pas de carburant.'],
+    ['Radio', 'Tu parles à un terrain ou à l’information de vol. Elle informe, elle ne décide pas pour toi. Expressions tirées du texte officiel, dialogues simplifiés.'],
     ['Se poser en campagne', 'Le vol se termine dans un champ. Mieux vaut le faire moteur en marche qu’en panne.'],
   ])}</dl></details>
     <details><summary>Lire le débriefing</summary><p>La marge juge tes décisions, avec ce que tu pouvais savoir à ce moment-là. Le résultat dit seulement comment le vol a fini. On peut arriver avec une marge perdue, par chance.</p><p>La dernière occasion sûre est la dernière minute où tu pouvais encore rejoindre un terrain en gardant ta réserve.</p></details>
     <details><summary>Glossaire</summary><dl class="definitions">${definitions(GLOSSAIRE)}</dl></details>
     <details><summary>Ce que le simulateur suppose</summary><ul><li>Départ${NBSP}: ${r.depart_min}${NBSP}min. Circuit et atterrissage${NBSP}: ${r.circuit_min}${NBSP}min, ${r.circuit_urgence_min}${NBSP}min si tu déclares une urgence. Plein${NBSP}: ${r.plein_min}${NBSP}min.</li><li>Dans un nuage, tu perds le contrôle après ${r.nuage_max_s / 60}${NBSP}min.</li><li>Le vent est plus faible près du sol et plus fort en altitude.</li><li>Ta vitesse sol affichée est une moyenne sur ${r.mesure_s / 60}${NBSP}min${NBSP}: elle réagit avec retard.</li><li>Même vol et mêmes actions, même résultat. Il n’y a pas de hasard.</li></ul></details>
-    <details><summary>Raccourcis clavier</summary><p>Espace${NBSP}: pause. 1, 2, 3${NBSP}: vitesse du temps. T${NBSP}: aller à. D${NBSP}: demi-tour. H${NBSP}: altitude. P${NBSP}: plus.</p></details></section>
+    <details><summary>Raccourcis clavier</summary><p>Espace${NBSP}: pause. 1, 2, 3${NBSP}: vitesse du temps. T${NBSP}: aller à. D${NBSP}: demi-tour. R${NBSP}: radio. H${NBSP}: altitude. P${NBSP}: plus.</p></details></section>
   <p class="discret">Terrains, avion et météo fictifs. Outil d’entraînement${NBSP}: il ne remplace ni ton instructeur ni les documents officiels.</p></div>`;
 export const erreur = () => `${fond({ moment: 'jour', temps: 'neutre' })}<div class="page"><div class="entete">${titre('Chargement impossible')}<p>Vérifie ta connexion, puis recharge la page.</p></div></div>`;

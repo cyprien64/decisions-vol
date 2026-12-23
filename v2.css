@@ -149,7 +149,7 @@ summary{min-height:44px;padding:11px 0;cursor:pointer;font-weight:600;color:var(
 .chiffre dt{order:2;font-size:.8125rem;line-height:1.25;font-weight:500}
 .chiffre dd{font-weight:600;font-size:1.1875rem;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chiffre-fort dd{font-size:2.375rem;font-weight:300;line-height:1.02;letter-spacing:-.04em}
-.chiffre dd small{font-size:.58em;font-weight:500;letter-spacing:0;margin:0 .1em}
+.chiffre dd small{font-size:max(.58em,11px);font-weight:500;letter-spacing:0;margin:0 .1em}
 /* Message et réponse : neutres, jamais une couleur d'alerte pendant le vol */
 .message{padding:12px 12px 12px 16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;line-height:1.35}
 .reponse{justify-self:start;display:flex;gap:4px;align-items:center;min-height:44px;padding:0 6px 0 16px;border-radius:99px;font-weight:600;background:var(--encre);color:var(--panneau)}
@@ -163,13 +163,13 @@ summary{min-height:44px;padding:11px 0;cursor:pointer;font-weight:600;color:var(
 .temps button{border:0;border-radius:11px;background:none;padding:4px;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:6px}
 .temps .icone{width:20px;height:20px}
 .temps [aria-pressed=true]{background:var(--action);color:var(--sur-action);box-shadow:none}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
 .actions button{min-height:64px;padding:4px 2px;border:0;background:none;font-size:.875rem;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .actions .icone,.ligne>.icone{color:var(--action)}
 .actions button:active{background:var(--action-pale)}
 @media(hover:hover){.actions button:hover,.temps button:not([aria-pressed=true]):hover{background:var(--creux)}.temps button:not([aria-pressed=true]):hover{background:var(--panneau)}}
 kbd{display:none}
-@media(max-width:374px){.chiffres{gap:8px;padding:12px 14px}.chiffre-fort dd{font-size:1.875rem}.chiffre dd{font-size:1rem}.chiffre dt{font-size:.75rem}.actions button{font-size:.8125rem}}
+@media(max-width:374px){.chiffres{gap:8px;padding:12px 14px}.chiffre-fort dd{font-size:1.875rem}.chiffre dd:not(.chiffre-fort dd){font-size:1rem}.chiffre dt{font-size:.75rem}.actions button{font-size:.8125rem}}
 
 /* ---------- Feuilles ---------- */
 dialog{border:0;color:inherit;background:var(--panneau);padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:80dvh;border-radius:26px 26px 0 0;overflow:auto;overscroll-behavior:contain}
@@ -213,7 +213,7 @@ dialog::backdrop{background:rgb(6 14 24/.45)}
   .bas{inset:auto 16px 16px auto;width:372px}
   .chiffres{padding:20px 22px;gap:18px 14px}
   .chiffre-fort dd{font-size:2.75rem}
-  .chiffre dd:not(.chiffre-fort dd){font-size:1.25rem}
+  .chiffre dd:not(.chiffre-fort dd){font-size:1.125rem}
   .chiffre-fort dd{font-size:2.625rem}
   kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:5px;background:var(--creux);color:var(--encre-2);font:600 .75rem ui-monospace,Menlo,monospace}
   dialog{margin:auto;border-radius:26px}
@@ -222,7 +222,7 @@ dialog::backdrop{background:rgb(6 14 24/.45)}
 @media(max-height:480px) and (orientation:landscape){
   .haut{inset:8px auto auto max(8px,env(safe-area-inset-left));width:min(300px,42vw)}
   .bas{inset:auto max(8px,env(safe-area-inset-right)) 8px auto;width:min(330px,44vw)}
-  .chiffres{padding:10px 14px;gap:6px 10px}.chiffre-fort dd{font-size:1.75rem}.chiffre dd{font-size:1rem}
+  .chiffres{padding:10px 14px;gap:6px 10px}.chiffre-fort dd{font-size:1.75rem}.chiffre dd:not(.chiffre-fort dd){font-size:.9375rem}
   .message{grid-template-columns:1fr;max-height:44dvh;overflow:auto}
   kbd{display:none}
 }
