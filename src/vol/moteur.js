@@ -190,8 +190,12 @@ function toucher(etat, mission) {
   const obstacle = empechement(etat, mission, id);
   const base = { ...etat, x: lieu.x, y: lieu.y, alt_ft: lieu.alt_ft, alt_cible_ft: lieu.alt_ft };
   if (obstacle) { // remise de gaz : l'état a changé pendant l'approche
-    return dire({ ...etat, phase: 'attente', reste_s: 0 }, 'alerte', `remise_de_gaz:${obstacle}`,
-      { ferme: 'La piste est occupée. Tu remets les gaz.', meteo: 'Tu ne vois pas assez la piste. Tu remets les gaz.', nuit: 'Il fait nuit et la piste n\'est pas éclairée. Tu remets les gaz.', vent: 'Le vent de travers est trop fort pour cet avion. Tu remets les gaz.' }[obstacle], { pause: true });
+    // Il a vu le terrain : il en connaît maintenant le vent, le plafond et la visibilité.
+    const t = etat.s / 60;
+    const m = meteoA(mission.monde, lieu, t);
+    const vu = { t_min: t, vent: ventSol(mission, lieu, t), visi_m: m.visi_m, plafond_ft: Number.isFinite(m.plafond_ft) ? m.plafond_ft : null };
+    return dire({ ...etat, phase: 'attente', reste_s: 0, observations: { ...etat.observations, [id]: vu } }, 'alerte', `remise_de_gaz:${obstacle}`,
+      { ferme: 'La piste est occupée. Tu remets les gaz.', meteo: 'Tu ne vois pas assez la piste. Tu remets les gaz.', nuit: 'Il fait nuit et la piste n\'est pas éclairée. Tu remets les gaz.', vent: 'Le vent de travers est trop fort pour cet avion. Tu remets les gaz.' }[obstacle], { pause: true, terrain: id });
   }
   if (lieu.piste.long_m < avionDe(mission).piste_min_m) return finir(base, 'sortie_de_piste', 'mauvaise', { terrain: id });
   if (id === mission.destination) return finir(base, 'arrivee', 'bonne', { terrain: id });

@@ -87,7 +87,8 @@ Fin : `{ code, issue: 'bonne' | 'mitigee' | 'mauvaise', s, terrain }` ; codes : 
 `analyser(mission, journal, s, limites)` renvoie :
 - `fin` (résultat) et `marge` (`conservee`, `reduite`, `perdue` : qualité des décisions, sur ce que le pilote pouvait savoir) ; `chance` si le vol finit bien malgré une marge perdue ;
 - `terrains[]` : `reel` et `su`, chacun `{ s, motif, encore }`. `s` est la dernière minute où l'on pouvait s'y poser avec la réserve, `null` si jamais ; `motif` dit pourquoi ensuite (`carburant`, `plafond`, `visibilite`, `orage`, `nuit`, `ferme`, `vent`, `piste`) ; `encore` si c'était possible jusqu'au bout ;
-- `moment_cle` : `{ s, alternative: { terrain, pose_s, autonomie_min } }`, ou `null` ;
+- `moment_cle` : `{ s, alternative: { terrain, pose_s, autonomie_min } }`, ou `null` ; l'alternative est un terrain que le pilote croyait possible et où il se serait vraiment posé ;
+- `cause` : `{ debut_s, alerte_s, alternative, derniere_s }` après un accident (nuages, orage, relief, givre), sinon `null` : début du danger, premier signe visible, terrain encore possible à ce moment (ou `null`), dernière minute où se dérouter suffisait ;
 - `points[]` : une ligne par minute de vol, pour le trajet et les courbes ;
 - `options[]` : terrains possibles à chaque minute ; `limites[]` ; `urgence: { declaree_s, utile_s }` ; `messages[]`.
 
