@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { FACTEURS, valider } from '../src/vol/valider.js';
 import { travers } from '../src/vol/monde.js';
-import { actionsPossibles, rejouer } from '../src/vol/moteur.js';
+import { actionsPossibles, heureA, rejouer } from '../src/vol/moteur.js';
 import { analyser } from '../src/vol/analyse.js';
 import { creerVolLibre } from '../src/vol/libre.js';
 
@@ -58,6 +58,16 @@ test('cause d\'un accident : début, premier signe, dernière solution', () => {
   const givre = analyser(copie((x) => { x.monde.givrage = [{ de_min: 10, a_min: 90 }]; }), [partir], 4 * 3600);
   assert.ok(givre.cause.debut_s <= 660 && givre.cause.alerte_s > givre.cause.debut_s);
   assert.equal(analyser(base, [partir], 4 * 3600).cause, null);
+});
+
+test('vol libre de nuit : départ l\'après-midi, coucher du soleil en début de soirée', () => {
+  assert.equal(creerVolLibre(base).heure, '10:00');
+  for (const f of readdirSync(new URL('../missions/', import.meta.url)).filter((x) => x !== 'index.json')) {
+    const carte = JSON.parse(readFileSync(new URL(`../missions/${f}`, import.meta.url)));
+    const m = creerVolLibre(carte, { facteurs: ['nuit'] });
+    const coucher = heureA(m, m.monde.coucher_min * 60);
+    assert.ok(coucher > '16:30' && coucher < '18:30', `${f} : coucher à ${coucher}`);
+  }
 });
 
 test('panne électrique : ni radio ni urgence, mais on peut se dérouter', () => {

@@ -9,7 +9,7 @@ const NOMS = {
 };
 
 // carte : une mission existante, dont on reprend terrains, relief, repères, avion et sources.
-export function creerVolLibre(carte, { depart = carte.depart, destination = carte.destination, heure = '10:00', facteurs = [], force = 2 } = {}) {
+export function creerVolLibre(carte, { depart = carte.depart, destination = carte.destination, facteurs = [], heure = facteurs.includes('nuit') ? '16:30' : '10:00', force = 2 } = {}) {
   const f = FOIS[force];
   const a = facteurs.includes.bind(facteurs);
   const [d, b] = [terrain(carte, depart), terrain(carte, destination)];
