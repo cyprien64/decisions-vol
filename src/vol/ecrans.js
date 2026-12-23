@@ -83,7 +83,7 @@ export function resumePlan(plan) {
 // dossier : le HTML de sommaire() (dossier.js) ; refus : refusMasse()
 export function preparer({ mission, depart, destination, nm, litres, reserve_min, plan, remplace, dossier, refus = '' }) {
   return `${fond()}<div class="page"><div class="preparer">
-  <div class="entete large"><button data-aller-a="${lireLibre(mission.id) ? 'libre' : 'voler'}">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p>${pastilles(mission.facteurs)}<dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
+  <div class="entete large"><button data-aller-a="${lireLibre(mission.id) ? 'libre' : 'voler'}">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p><dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
   <section class="bloc"><h2><label for="litres">Carburant${NBSP}: <output id="litres-valeur">${litres} litres</output></label></h2>
     <input type="range" id="litres" min="20" max="${mission.carburant.max_l}" step="1" value="${litres}">
     <p class="discret">Réservoir${NBSP}: ${mission.carburant.max_l} litres. Consommation prévue${NBSP}: ${mission.avion.conso_l_h}${NBSP}l/h. Distance${NBSP}: ${Math.round(nm)}${NBSP}NM.${mission.avion.travers_max_kt ? ` Vent de travers maximum${NBSP}: ${mission.avion.travers_max_kt}${NBSP}kt.` : ''}</p></section>
@@ -210,7 +210,19 @@ function courbe(points, champ, { nom, format, reference }) {
 const sources = (s) => `<details><summary>Ce que disent les textes officiels</summary><ul>${Object.values(s).map((x) => `<li><a href="${html(x.url)}" target="_blank" rel="noopener">${html(x.titre)}</a></li>`).join('')}</ul></details>`;
 
 // b : analyser() ; hA(s) : heure "HH:MM" ; nomDe(id) ; reserve_min : réserve de la mission ; siParti : fin du vol sans intervenir, si le pilote a renoncé
-export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel }) {
+// Ce que le pilote avait décidé avant de partir, face à ce qui s'est passé. Des faits, pas de note.
+// partir : la première action « partir » du journal ; un vol enregistré avant la version 2.1 n'a pas de notes
+export function preparation({ mission, b, nomDe, partir }) {
+  if (!partir?.notes) return '';
+  const { via, alt_ft, degagement, notes } = partir;
+  const fermes = b.terrains.filter((t) => t.notam);
+  return `<section class="bloc"><h2>Ta préparation</h2><ul>${[
+    `Route ${via ? `par ${html(mission.points.find((p) => p.id === via).nom)}` : 'directe'}${alt_ft ? `, à ${pieds(alt_ft)}` : ''}.`,
+    !degagement ? 'Tu es parti sans choisir de terrain de dégagement.' : `Dégagement prévu${NBSP}: ${html(nomDe(degagement))}.${b.fin.terrain === degagement ? ' C’est là que tu t’es posé.' : ''}`,
+    ...fermes.map((t) => `Le NOTAM ${html(t.notam)} fermait ${html(t.nom)}. ${notes.includes(t.notam) ? 'Il était dans tes notes.' : 'Il n’était pas dans tes notes.'}`),
+  ].map((l) => `<li>${l}</li>`).join('')}</ul></section>`;
+}
+export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel, partir }) {
   const code = codeFin(b.fin, b.points.length > 1);
   const [t, texte] = FINS[code](nomDe(b.fin.terrain), b.fin.issue);
   const h = (s) => heure(hA(s));
@@ -239,6 +251,7 @@ export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siPa
     <details${accident || b.terrains.every((x) => x.su.encore) ? '' : ' open'}><summary>Terrain par terrain</summary><ul class="occasions">${b.terrains.map((x) => `<li>${html(x.nom)}${NBSP}: <strong>${dit(x.su)}</strong>${!x.su.encore && x.su.motif ? `, ${MOTIFS[x.su.motif]}` : ''}<div class="piste"><i style="width:${part(x.su).toFixed(0)}%"></i></div>${dit(x.reel) !== dit(x.su) ? `<small class="discret">Avec le vrai temps, que tu ne pouvais pas connaître${NBSP}: ${dit(x.reel)}.</small>` : ''}</li>`).join('')}</ul></details></section>
   <section class="bloc"><h2>Revoir le vol</h2><div class="relecture"><canvas id="carte-relecture" role="img" aria-label="Trajet du vol"></canvas></div>
     <input type="range" id="relire" min="0" max="${b.points.length - 1}" value="${b.points.length - 1}" aria-label="Minute du vol"><p id="relire-texte" aria-live="polite"></p><button data-do="rejouer">Rejouer à partir d’ici</button></section>
+  ${preparation({ mission, b, nomDe, partir })}
   ${lecons}
   <section class="bloc"><h2>Le détail du vol</h2>
   ${courbe(b.points, 'autonomie_min', { nom: 'Ton autonomie', format: duree, reference: { valeur: limite_min, texte: `ta limite de ${limite_min}${NBSP}min` } })}
