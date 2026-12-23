@@ -34,3 +34,14 @@ jobs:
           name: captures-safari
           path: captures/
           retention-days: 14
+  # Informatif : où part le temps de dessin dans Safari / WebKit. Ne bloque rien.
+  fluidite:
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm i --silent --ignore-scripts --no-save --no-package-lock playwright@1.65.1
+      - run: node outils/publier.js && node tests/fluidite.mjs webkit
