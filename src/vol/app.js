@@ -158,14 +158,16 @@ const RENDU = {
     if (!vol) return aller('debriefings', true);
     mission = missionDuVol(await chargerMission(vol.mission), vol.journal);
     A ??= await import('./analyse.js');
+    await charger();
     const b = A.analyser(mission, vol.journal, vol.s, vol.limites);
     revu = { vol, b };
     if (vol.marge !== b.marge) { vol.marge = b.marge; ecrire(carnet); } // pour les listes, sans refaire l'analyse
     const auSol = b.fin.code === 'reste_au_sol' && b.points.length < 2;
     const essai = auSol && rejouer(mission, [{ s: vol.s, type: 'partir', carburant_l: vol.litres ?? mission.carburant.defaut_l }], vol.s + 12 * 3600);
     const p = b.points.at(-1);
-    appli.innerHTML = ecrans.debriefer({
-      mission, b, hA, nomDe, reserve_min: A.reserveDe(mission), limite_min: vol.limites.reserve_min, journal: vol.journal,
+    const { debriefer } = await import('./debriefing.js');
+    appli.innerHTML = debriefer({
+      mission, b, hA, nomDe, reserve_min: A.reserveDe(mission), limite_min: vol.limites.reserve_min, journal: vol.journal, prevue: (p) => hA(P.prevueA(mission, P.choixDuVol(mission, vol.journal), p)),
       siParti: essai?.fin && essai, ciel: cielDe(p.s / 60, { plafond_ft: p.plafond_ft, visi_m: p.visi_m }),
     });
     if (b.points.length > 1) {
@@ -278,7 +280,7 @@ function chiffrer() {
   b.hidden = !proche && !repere;
   b.classList.toggle('pointer', Boolean(repere));
   b.dataset.do = repere ? 'pointer' : 'se_poser';
-  if (!b.hidden) b.innerHTML = repere ? G.boutonPointer(repere.nom) : `Se poser à ${proche.nom}`;
+  if (!b.hidden) b.innerHTML = repere ? G.boutonPointer(repere.nom) : `Se poser ${ecrans.aLieu(proche.nom)}`;
 }
 function resumer() {
   $('#resume').textContent = ecrans.resumeVol({

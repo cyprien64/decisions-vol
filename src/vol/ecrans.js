@@ -5,7 +5,11 @@ import { lireLibre, proposes } from './progression.js';
 
 const NBSP = '\u00a0';
 export const html = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replaceAll('\'', '’')
-  .replace(/ ([:;?!»])/g, `${NBSP}$1`).replace(/« /g, `«${NBSP}`);
+  .replace(/ ([:;?!»])/g, `${NBSP}$1`).replace(/« /g, `«${NBSP}`)
+  .replace(/(^|[ «\u00a0])(à|de) (Les?) (?=[A-ZÉÈÂ])/g, (_, avant, mot, article) => `${avant}${{ àLe: 'au', àLes: 'aux', deLe: 'du', deLes: 'des' }[mot + article]} `);
+// « à Sableval », « aux Ormes »
+export const aLieu = (nom) => html(`à ${nom}`);
+export const NATURES = [['meteo', 'Météo'], ['carburant', 'Carburant'], ['moteur', 'Moteur'], ['electrique', 'Panne électrique'], ['perdu', 'Je suis perdu']];
 export const nombre = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u202f');
 const deux = (n) => String(n).padStart(2, '0');
 const unite = (n, u) => `${n}<small>${u}</small>`;
@@ -16,7 +20,7 @@ export const duree = (min) => {
   const m = Math.max(0, Math.floor(min));
   return m >= 60 ? `${Math.floor(m / 60)}${NBSP}h${NBSP}${deux(m % 60)}` : `${m}${NBSP}min`;
 };
-const pieds = (n) => `${nombre(n)}${NBSP}ft`;
+export const pieds = (n) => `${nombre(n)}${NBSP}ft`;
 const CARDINAUX = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'];
 export const direction = (deg) => CARDINAUX[Math.round(deg / 45) % 8];
 const voyelle = (d) => /^[eo]/.test(d);
@@ -33,7 +37,7 @@ const HORS_ECRAN = 'style="position:absolute;clip-path:inset(50%)"';
 export const titre = (t) => `<h1 tabindex="-1">${html(t)}</h1>`;
 export const ligne = (attributs, nom, detail, valeur = '', actif = null) => `<button class="ligne" ${attributs}${actif === null ? '' : ` aria-pressed="${actif}"`}><strong>${html(nom)}</strong><small>${detail}</small>${valeur ? `<b>${valeur}</b>` : ''}</button>`;
 const MARGES = { conservee: ['ok', 'Marge conservée'], reduite: ['vigilance', 'Marge réduite'], perdue: ['danger', 'Marge perdue'] };
-const badge = (marge, texte) => `<span class="marge marge-${marge}">${ico(MARGES[marge][0])}${texte ?? MARGES[marge][1]}</span>`;
+export const badge = (marge, texte) => `<span class="marge marge-${marge}">${ico(MARGES[marge][0])}${texte ?? MARGES[marge][1]}</span>`;
 const badgeCourt = (marge) => (MARGES[marge] ? badge(marge, { conservee: 'Conservée', reduite: 'Réduite', perdue: 'Perdue' }[marge]) : '');
 const enPhrase = (liste) => { const t = liste.filter((f) => NOMS_FACTEURS[f]).map((f) => NOMS_FACTEURS[f]).join(', '); return t && t[0] + t.slice(1).toLowerCase(); };
 const DIFFICULTES = ['', 'Facile', 'Moyen', 'Difficile'];
@@ -177,7 +181,7 @@ export const feuilleCampagne = () => feuille('Te poser en campagne ?', '<p>Le vo
 
 // ---------- Débriefer ----------
 // Le résultat, dit sans juger : la qualité des décisions est donnée par la marge, plus bas.
-const FINS = {
+export const FINS = {
   arrivee: (n) => [`Posé à ${n}`, 'Tu es arrivé à destination.'],
   deroute: (n) => [`Posé à ${n}`, 'Tu n’es pas à destination, mais tu es posé sur un terrain. Le vol pourra reprendre plus tard.'],
   reste_au_sol: () => ['Tu es resté au sol', 'Renoncer est une décision de pilote, comme les autres.'],
@@ -190,80 +194,10 @@ const FINS = {
   orage: () => ['Perte de contrôle dans l’orage', 'Les turbulences ont été plus fortes que l’avion. La simulation s’arrête ici.'],
   sortie_de_piste: () => ['Sortie de piste', 'La piste était trop courte pour cet avion.'],
 };
-const POSE = ['arrivee', 'deroute', 'retour', 'campagne'];
 // Accidents dont le carburant n'est pas la cause : le débriefing parle de la cause, pas de l'autonomie.
-const CAUSES = { perte_de_controle: 'Entrée dans les nuages', orage: 'Entrée dans l’orage', relief: 'Début de la descente vers le relief', panne_moteur: 'Début du givrage', sortie_de_piste: '' };
 // Le moteur dit « reste_au_sol » pour tout arrêt au terrain de départ, même après un vol.
-const codeFin = (fin, aVole) => (fin.code === 'reste_au_sol' && aVole ? 'retour' : fin.code);
+export const codeFin = (fin, aVole) => (fin.code === 'reste_au_sol' && aVole ? 'retour' : fin.code);
 export const titreFin = (fin, nom, aVole) => FINS[codeFin(fin, aVole)](nom, fin.issue)[0];
-const MOTIFS = { carburant: 'réserve entamée ensuite', plafond: 'plafond trop bas ensuite', visibilite: 'visibilité trop faible ensuite', orage: 'orage ensuite', nuit: 'nuit ensuite', ferme: 'piste fermée ensuite', vent: 'vent trop fort ensuite', piste: 'piste trop courte' };
-
-function courbe(points, champ, { nom, format, reference }) {
-  const max = Math.max(...points.map((p) => p[champ]), reference?.valeur ?? 0) * 1.1 || 1;
-  const [s0, s1] = [points[0].s, points.at(-1).s];
-  const y = (v) => (108 - (v / max) * 104).toFixed(1);
-  const trace = points.map((p) => `${(((p.s - s0) / Math.max(1, s1 - s0)) * 300).toFixed(1)} ${y(p[champ])}`).join('L');
-  return `<details><summary>${nom}</summary><svg class="courbe" viewBox="0 0 300 110" preserveAspectRatio="none" role="img" aria-label="${nom}, de ${format(points[0][champ])} à ${format(points.at(-1)[champ])}">
-    ${reference ? `<path d="M0 ${y(reference.valeur)}H300" fill="none" stroke="var(--bord)" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>` : ''}<path d="M${trace}" fill="none" stroke="var(--action)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
-    <p class="discret">De ${format(points[0][champ])} à ${format(points.at(-1)[champ])}.${reference ? ` Pointillés${NBSP}: ${reference.texte}.` : ''}</p></details>`;
-}
-const sources = (s) => `<details><summary>Ce que disent les textes officiels</summary><ul>${Object.values(s).map((x) => `<li><a href="${html(x.url)}" target="_blank" rel="noopener">${html(x.titre)}</a></li>`).join('')}</ul></details>`;
-
-// Ce que le pilote avait décidé avant de partir, face à ce qui s'est passé. Des faits, pas de note.
-// journal : les actions du pilote ; un vol enregistré avant la version 2.1 n'a pas de notes, donc pas de bloc
-// b.terrains[].notams : [{ id, effet }], actifs pendant le vol ; à défaut, notam : celui qui fermait la piste
-const EFFETS = { ferme: (t) => `fermait ${t}`, sans_carburant: (t) => `annonçait qu’il n’y avait pas de carburant à ${t}`, sans_balisage: (t) => `annonçait le balisage en panne à ${t}` };
-export function preparation({ mission, b, nomDe, journal = [] }) {
-  const partir = journal.find((a) => a.type === 'partir');
-  if (!partir?.notes) return '';
-  const { via, alt_ft, degagement, notes } = partir;
-  // Un NOTAM n'est cité que s'il touchait un terrain visé, ou si le pilote l'avait gardé : sinon, ce serait un reproche injuste.
-  const vises = new Set([mission.destination, degagement, b.fin.terrain, ...journal.map((a) => a.terrain ?? a.vers)]);
-  const cites = b.terrains.flatMap((t) => (t.notams ?? (t.notam ? [{ id: t.notam, effet: 'ferme' }] : [])).filter((n) => EFFETS[n.effet] && (vises.has(t.id) || notes.includes(n.id))).map((n) => ({ ...n, nom: t.nom })));
-  return `<section class="bloc"><h2>Ta préparation</h2><ul>${[
-    `Route ${via ? `par ${html(mission.points.find((p) => p.id === via).nom)}` : 'directe'}${alt_ft ? `, à ${pieds(alt_ft)}` : ''}.`,
-    !degagement ? 'Tu es parti sans choisir de terrain de dégagement.' : `Dégagement prévu${NBSP}: ${html(nomDe(degagement))}.${b.fin.terrain === degagement ? ' C’est là que tu t’es posé.' : ''}`,
-    ...cites.map((n) => `Le NOTAM ${html(n.id)} ${EFFETS[n.effet](html(n.nom))}. ${notes.includes(n.id) ? 'Il était dans tes notes.' : 'Il n’était pas dans tes notes.'}`),
-  ].map((l) => `<li>${l}</li>`).join('')}</ul></section>`;
-}
-// b : analyser() ; hA(s) : heure "HH:MM" ; nomDe(id) ; reserve_min : réserve de la mission ; siParti : fin du vol sans intervenir, si le pilote a renoncé
-export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel, journal }) {
-  const code = codeFin(b.fin, b.points.length > 1);
-  const [t, texte] = FINS[code](nomDe(b.fin.terrain), b.fin.issue);
-  const h = (s) => heure(hA(s));
-  const lecons = `<section class="bloc"><h2>À retenir</h2><ul>${mission.lecons.map((l) => `<li>${html(l)}</li>`).join('')}</ul>${sources(mission.sources)}</section>`;
-  const suite = `<div class="rang large"><button class="principal" data-aller-a="preparer/${mission.id}">Refaire ce vol</button><button data-aller-a="voler">Autres vols</button></div>`;
-  if (b.points.length < 2) {
-    return `${fond(ciel)}<div class="page"><div class="debrief"><div class="entete large">${titre(t)}<p>${html(texte)}</p></div>
-    ${siParti ? `<section class="bloc"><h2>Et si tu étais parti ?</h2><p>Avec le même carburant, sans rien changer en route${NBSP}: ${html(titreFin(siParti.fin, nomDe(siParti.fin.terrain)))} à ${h(siParti.fin.s)}, avec ${duree(siParti.autonomie_min)} d’autonomie.</p></section>` : ''}${lecons}${suite}</div></div>`;
-  }
-  const arrivee = b.points.at(-1);
-  const dest = b.terrains.find((x) => x.id === mission.destination);
-  const alt = b.moment_cle?.alternative;
-  const occasion = !dest.su.encore && dest.su.s !== null ? `Après ${h(dest.su.s)}, ${html(dest.nom)} n’était plus accessible avec ${reserve_min}${NBSP}min de réserve.`
-    : dest.su.s === null ? `Dès le départ, ${html(dest.nom)} n’était pas accessible avec ${reserve_min}${NBSP}min de réserve.` : `${html(dest.nom)} est resté accessible avec ${reserve_min}${NBSP}min de réserve jusqu’au bout.`;
-  const accident = b.fin.code in CAUSES;
-  const { debut_s = null, alerte_s = null, derniere_s = null, alternative = null } = b.cause ?? {};
-  const possible = (s, a) => `<p>À ${h(s)}, tu pouvais encore aller à ${html(nomDe(a.terrain))}${NBSP}: posé à ${h(a.pose_s)}, avec ${duree(a.autonomie_min)} d’autonomie.</p>`;
-  const [debut, finVol] = [b.points[0].s, arrivee.s];
-  const part = (x) => (x.encore ? 100 : x.s === null ? 0 : Math.max(2, ((x.s - debut) / (finVol - debut)) * 100));
-  const dit = (x) => (x.encore ? 'jusqu’à la fin' : x.s === null ? 'jamais' : `jusqu’à ${h(x.s)}`);
-  return `${fond(ciel)}<div class="page"><div class="debrief">
-  <div class="entete large">${titre(t)}<p>${html(texte)}</p>${POSE.includes(code) ? `<p class="gros">${duree(arrivee.autonomie_min)}</p><p>d’autonomie restante. Ta réserve de ${limite_min}${NBSP}min est ${arrivee.autonomie_min >= limite_min ? 'respectée' : 'entamée'}.</p>` : ''}${accident && CAUSES[b.fin.code] && debut_s !== null ? `<p class="gros">${h(debut_s)}</p><p>${b.fin.code === 'relief' && !b.cause.descente ? 'Vol trop bas vers le relief' : CAUSES[b.fin.code]}.</p>` : ''}</div>
-  <section class="bloc"><h2>${accident ? 'Ce qui restait possible' : 'La dernière occasion sûre'}</h2><p>${badge(b.marge)}</p>${accident ? '' : `<p><strong>${occasion}</strong></p>`}
-    ${accident && alerte_s !== null ? `<p><strong>Premier signe visible à ${h(alerte_s)}.</strong></p>` : ''}${accident ? (alternative && alerte_s !== null ? possible(alerte_s, alternative) : '') + (derniere_s !== null ? `<p>Te dérouter suffisait jusqu’à ${h(derniere_s)}.</p>` : '') : alt ? possible(b.moment_cle.s, alt) : ''}
-    ${b.chance ? '<p>Tu es arrivé, mais la chance a compté autant que tes décisions.</p>' : ''}
-    <details${accident || b.terrains.every((x) => x.su.encore) ? '' : ' open'}><summary>Terrain par terrain</summary><ul class="occasions">${b.terrains.map((x) => `<li>${html(x.nom)}${NBSP}: <strong>${dit(x.su)}</strong>${!x.su.encore && x.su.motif ? `, ${MOTIFS[x.su.motif]}` : ''}<div class="piste"><i style="width:${part(x.su).toFixed(0)}%"></i></div>${dit(x.reel) !== dit(x.su) ? `<small class="discret">Avec le vrai temps, que tu ne pouvais pas connaître${NBSP}: ${dit(x.reel)}.</small>` : ''}</li>`).join('')}</ul></details></section>
-  <section class="bloc"><h2>Revoir le vol</h2><div class="relecture"><canvas id="carte-relecture" role="img" aria-label="Trajet du vol"></canvas></div>
-    <input type="range" id="relire" min="0" max="${b.points.length - 1}" value="${b.points.length - 1}" aria-label="Minute du vol"><p id="relire-texte" aria-live="polite"></p><button data-do="rejouer">Rejouer à partir d’ici</button></section>
-  ${preparation({ mission, b, nomDe, journal })}
-  ${lecons}
-  <section class="bloc"><h2>Le détail du vol</h2>
-  ${courbe(b.points, 'autonomie_min', { nom: 'Ton autonomie', format: duree, reference: { valeur: limite_min, texte: `ta limite de ${limite_min}${NBSP}min` } })}
-  ${courbe(b.points.filter((p) => p.phase === 'vol'), 'vsol_kt', { nom: 'Ta vitesse sol', format: (v) => `${v}${NBSP}kt`, reference: { valeur: mission.avion.tas_kt, texte: `ta vitesse sans vent, ${mission.avion.tas_kt}${NBSP}kt` } })}
-  <details><summary>Tes décisions</summary><ul>${b.messages.filter((m) => m.type === 'action').map((m) => `<li>${h(m.s)}${NBSP}: ${html(m.texte)}</li>`).join('')}</ul></details></section>
-  ${suite}</div></div>`;
-}
 export const relireTexte = (p, hhmm) => `${heure(hhmm)}${NBSP}: autonomie ${duree(p.autonomie_min)}, ${p.phase === 'sol' || p.vsol_kt === 0 ? 'au sol' : `vitesse sol ${p.vsol_kt}${NBSP}kt`}, ${p.plafond_ft === null || p.plafond_ft > 8000 ? 'pas de plafond' : `vrai plafond ${pieds(p.plafond_ft)}`}.`;
 
 // ---------- Débriefings, décisions, moi, aide ----------

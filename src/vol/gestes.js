@@ -1,11 +1,10 @@
 // Gestes en vol : radio, pointage, choix de piste, vérifications. Données -> HTML, rien d'autre.
 // Chargé au départ du vol, avec dossier.css. Les phrases radio viennent du moteur : aucune n'est écrite ici.
-import { degres, duree, feuille, heure, html, ligne, nombre, observationTexte } from './ecrans.js';
+import { NATURES, aLieu, degres, duree, feuille, heure, html, ligne, nombre, observationTexte } from './ecrans.js';
 
 const NBSP = '\u00a0';
 
 // ---------- Radio ----------
-export const NATURES = [['meteo', 'Météo'], ['carburant', 'Carburant'], ['moteur', 'Moteur'], ['electrique', 'Panne électrique'], ['perdu', 'Je suis perdu']];
 const appel = (a, objet, nom, detail) => ligne(`data-radio="${html(a)}" data-objet="${objet}"`, nom, detail);
 // terrains : la cible puis le plus proche, sans doublon : [{ id, nom }]
 export const feuilleRadio = ({ terrains }) => feuille('Radio', `${terrains.map((t) => `<h3>${html(t.nom)}</h3>
@@ -25,13 +24,13 @@ export const echange = ({ toi, qui, reponse }) => `<div class="echange"><p><stro
 
 // ---------- Pointage ----------
 // Les heures notées s'affichent dans « Mes notes » : feuilleNotes() de dossier.js, avec navigation.reelles = ['13:22', null, …]
-export const boutonPointer = (nom) => `Noter l’heure à ${html(nom)}`;
+export const boutonPointer = (nom) => `Noter l’heure ${aLieu(nom)}`;
 export const pointage = ({ nom, hhmm, prevue }) => `${nom} à ${heure(hhmm)}. Prévu à ${heure(prevue)}.`;
 
 // ---------- Arrivée ----------
 // vent : dernier vent reçu, { dir, kt, raf_kt, hhmm }, ou rien. L'écran ne dit pas quelle piste il favorise.
 const ventRecu = (v) => (v ? `Dernier vent reçu${NBSP}: ${degres(v.dir)}, ${v.kt}${NBSP}kt${v.raf_kt ? `, rafales ${v.raf_kt}${NBSP}kt` : ''}, à ${heure(v.hhmm)}.` : 'Tu n’as pas reçu de vent pour ce terrain.');
-export const arrivee = ({ nom, qfus, vent, choisie }) => `<p><strong>${choisie ? `Finale piste ${html(choisie)}` : `Quelle piste à ${html(nom)}${NBSP}?`}</strong><br>${ventRecu(vent)}</p><div class="rang">${choisie
+export const arrivee = ({ nom, qfus, vent, choisie }) => `<p><strong>${choisie ? `Finale piste ${html(choisie)}` : `Quelle piste ${aLieu(nom)}${NBSP}?`}</strong><br>${ventRecu(vent)}</p><div class="rang">${choisie
   ? '<button data-do="continuer">Continuer</button><button data-do="remise_de_gaz">Remettre les gaz</button>'
   : qfus.map((q) => `<button data-piste="${html(q)}">Piste ${html(q)}</button>`).join('')}</div>`;
 

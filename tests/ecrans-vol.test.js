@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { aide, debriefer, observationTexte, preparation, resumeVol, titreFin, vol } from '../src/vol/ecrans.js';
+import { aLieu, aide, html, observationTexte, resumeVol, titreFin, vol } from '../src/vol/ecrans.js';
+import { debriefer, preparation } from '../src/vol/debriefing.js';
 import { REGLES, agir, avancer, demarrer } from '../src/vol/moteur.js';
 import { analyser } from '../src/vol/analyse.js';
 
@@ -95,4 +96,35 @@ test('débriefing : relief touché en palier ou en descente', () => {
   assert.match(t, /Vol trop bas vers le relief/);
   assert.doesNotMatch(t, /descente/);
   assert.match(jouer(2500, 1500), /Début de la descente vers le relief/);
+});
+
+test('« à » et « de » devant un terrain en Le ou Les', () => {
+  assert.equal(aLieu('Les Ormes'), 'aux Ormes');
+  assert.equal(aLieu('Le Lannec'), 'au Lannec');
+  assert.equal(aLieu('La Vère'), 'à La Vère');
+  assert.equal(html('Posé à Les Ormes, près de Le Lannec. Il dit : « Les autres ! »').replaceAll('\u00a0', ' '), 'Posé aux Ormes, près du Lannec. Il dit : « Les autres ! »');
+});
+
+test('débriefing : radio, heures notées et réserve finale', () => {
+  let e = agir(demarrer(mission), mission, { type: 'partir', carburant_l: 60, notes: [], via: mission.points[0].id });
+  e = agir(e, mission, { type: 'radio', a: 'sableval', objet: 'observation' });
+  let note = false;
+  for (let i = 0; i < 300 && e.phase !== 'fini' && e.phase !== 'sol'; i++) {
+    if (!note) { const s = agir(e, mission, { type: 'pointer' }); if (s.pointages.length) { e = s; note = true; } }
+    if (i === 40) e = agir(e, mission, { type: 'radio', a: 'info', objet: 'urgence', nature: 'carburant', intentions: 'cible' });
+    e = avancer(e, mission, 60);
+  }
+  const b = analyser(mission, e.journal, e.s, { reserve_min: 45 });
+  const nomDe = (id) => mission.monde.terrains.find((t) => t.id === id)?.nom ?? '';
+  const t = debriefer({ mission, b, hA: () => '11:00', nomDe, reserve_min: 30, limite_min: 45, ciel: { moment: 'jour', temps: 'clair' }, journal: e.journal, prevue: () => '10:33' }).replaceAll('\u00a0', ' ');
+  assert.ok(note);
+  assert.match(t, /Radio, météo demandée à Sableval\./);
+  assert.match(t, /Radio, MAYDAY, carburant\./);
+  assert.match(t, /Tu as dit MAYDAY CARBURANT à 11 h 00/);
+  assert.match(t, /prévu à 10 h 33, noté à 11 h 00/);
+  assert.doesNotMatch(t, /undefined|NaN/);
+  const autre = (carburant, journal = e.journal) => debriefer({ mission, b: { ...b, carburant }, hA: () => '11:00', nomDe, reserve_min: 30, limite_min: 45, ciel: { moment: 'jour', temps: 'clair' }, journal, prevue: () => '10:33' });
+  assert.match(autre({ reserve_s: 60, mayday_s: null }), /MAYDAY CARBURANT n’a pas été dit/);
+  assert.doesNotMatch(autre({ reserve_s: null, mayday_s: 60 }), /réserve finale de/, 'réserve intacte : rien à dire');
+  assert.doesNotMatch(autre({ reserve_s: 60, mayday_s: null }, [{ s: 0, type: 'partir', carburant_l: 60 }]), /MAYDAY CARBURANT/, 'vol d\'avant la radio');
 });
