@@ -44,6 +44,7 @@ test('givrage : le réchauffage évite la panne de moteur', () => {
   const m = copie((x) => { x.monde.givrage = [{ de_min: 10, a_min: 90 }]; });
   const sans = rejouer(m, [partir], 4 * 3600);
   assert.equal(sans.fin.code, 'panne_moteur');
+  assert.equal(analyser(m, [partir], 4 * 3600).marge, 'perdue');
   assert.ok(sans.messages.some((x) => x.code === 'givre'));
   assert.equal(rejouer(m, [partir, { s: 900, type: 'rechauffage' }], 4 * 3600).fin.code, 'arrivee');
 });
