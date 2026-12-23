@@ -188,6 +188,7 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
     const alors = options.findLast((o) => o.s <= alerte_s);
     return {
       debut_s, alerte_s,
+      descente: debut_s < entree, // relief : faux si le pilote volait en palier
       alternative: (alors && solutions(alors)[0]) ?? null,
       derniere_s: derniereSolution(options.filter((o) => o.s < entree))?.s ?? null, // dernière minute où se dérouter suffisait
     };
