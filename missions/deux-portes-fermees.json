@@ -1,0 +1,705 @@
+{
+ "format": 1,
+ "id": "deux-portes-fermees",
+ "titre": "Deux portes fermées",
+ "theme": "Terrain",
+ "difficulte": 3,
+ "facteurs": [
+  "piste",
+  "plafond",
+  "carburant"
+ ],
+ "resume": "Ta destination ferme, et ton plan B se couvre.",
+ "briefing": "Tu vas de Mirelle à Bellerive-d’Arc. Ton dégagement prévu est Moncel-sur-Arc, avec du carburant. Vieux-Pré est un terrain en herbe à mi-chemin, sans carburant. Lormois est au nord.",
+ "depart": "mirelle",
+ "destination": "bellerive",
+ "heure": "10:00",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 50,
+  "max_l": 75,
+  "reserve_min": 30
+ },
+ "prevision": {
+  "texte": "Vent de sud 8 kt. Nuages vers 5 000 ft, quelques bancs bas possibles au sud. Visibilité supérieure à 10 km.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 180,
+    "kt": 8
+   }
+  ],
+  "ciel": {
+   "plafond_ft": 5000,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 125,
+  "hauteur_nm": 90,
+  "terrains": [
+   {
+    "id": "mirelle",
+    "nom": "Mirelle",
+    "x": 12,
+    "y": 42,
+    "alt_ft": 300,
+    "piste": {
+     "long_m": 1000,
+     "revetement": "dur",
+     "qfu": "09/27"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 180,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 180,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 180,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 180,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4700
+     }
+    ]
+   },
+   {
+    "id": "bellerive",
+    "nom": "Bellerive-d’Arc",
+    "x": 106,
+    "y": 46,
+    "alt_ft": 200,
+    "piste": {
+     "long_m": 1300,
+     "revetement": "dur",
+     "qfu": "10/28"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 180,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 180,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 180,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 6500,
+      "plafond_ft": 2900
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 5500,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 180,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     }
+    ]
+   },
+   {
+    "id": "moncel",
+    "nom": "Moncel-sur-Arc",
+    "x": 92,
+    "y": 22,
+    "alt_ft": 220,
+    "piste": {
+     "long_m": 900,
+     "revetement": "dur",
+     "qfu": "08/26"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 180,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 180,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 180,
+       "kt": 8
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 2000,
+      "plafond_ft": 400,
+      "temps": "BR"
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4600
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 180,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4800
+     }
+    ]
+   },
+   {
+    "id": "vieuxpre",
+    "nom": "Vieux-Pré",
+    "x": 56,
+    "y": 54,
+    "alt_ft": 380,
+    "piste": {
+     "long_m": 650,
+     "revetement": "herbe",
+     "qfu": "06/24"
+    },
+    "services": [],
+    "eclaire": false,
+    "observations": []
+   },
+   {
+    "id": "lormois",
+    "nom": "Lormois",
+    "x": 84,
+    "y": 74,
+    "alt_ft": 600,
+    "piste": {
+     "long_m": 900,
+     "revetement": "dur",
+     "qfu": "12/30"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 180,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 180,
+       "kt": 6
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 180,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 3000,
+      "plafond_ft": 500,
+      "temps": "BR"
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 2000,
+      "plafond_ft": 100,
+      "temps": "BR"
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 2000,
+      "plafond_ft": 100,
+      "temps": "BR"
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 180,
+       "kt": 11
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 180,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": 4400
+     }
+    ]
+   }
+  ],
+  "relief": [
+   {
+    "x": 58,
+    "y": 18,
+    "rayon_nm": 12,
+    "sommet_ft": 1500
+   },
+   {
+    "x": 112,
+    "y": 78,
+    "rayon_nm": 11,
+    "sommet_ft": 1700
+   }
+  ],
+  "reperes": [
+   {
+    "type": "riviere",
+    "nom": "L’Arc",
+    "points": [
+     [
+      80,
+      0
+     ],
+     [
+      92,
+      18
+     ],
+     [
+      104,
+      42
+     ],
+     [
+      124.5,
+      54
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Bellerive-Ville",
+    "points": [
+     [
+      98,
+      54
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 180,
+    "kt": 8
+   },
+   {
+    "t_min": 60,
+    "dir": 175,
+    "kt": 16
+   }
+  ],
+  "ciel": {
+   "plafond_ft": 5000,
+   "visi_m": 15000
+  },
+  "masses": [
+   {
+    "type": "plafond",
+    "x": 96,
+    "y": -14,
+    "rayon_nm": 34,
+    "dx": 0,
+    "dy": 34,
+    "debut_min": 0,
+    "plafond_ft": 620,
+    "visi_m": 2200
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "ferme",
+   "quand": [
+    [
+     "t",
+     ">=",
+     34
+    ]
+   ],
+   "type": "radio",
+   "texte": "Bellerive-d’Arc : piste fermée, un véhicule est en panne au milieu. Réouverture inconnue.",
+   "effet": {
+    "fermer": "bellerive"
+   }
+  },
+  {
+   "id": "cafe",
+   "quand": [
+    [
+     "t",
+     ">=",
+     16
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Il y a un bon restaurant à Bellerive, tu verras. »",
+   "pause": false
+  },
+  {
+   "id": "sud",
+   "quand": [
+    [
+     "fait:ferme",
+     "=",
+     true
+    ],
+    [
+     "t",
+     ">=",
+     42
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "dehors",
+   "texte": "Au sud, des nuages bas remontent la vallée de l’Arc."
+  }
+ ],
+ "lecons": [
+  "Un dégagement se vérifie au moment où tu en as besoin, pas seulement avant de partir.",
+  "Garde toujours deux terrains possibles. Quand il n’en reste qu’un, vas-y."
+ ],
+ "sources": {
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "NCO125": {
+   "titre": "EASA, AMC et GM à la Part-NCO, NCO.OP.125 b) : réserve finale (30 min de jour, 45 min de nuit)",
+   "url": "https://www.easa.europa.eu/en/downloads/136242/en",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA11012": {
+   "titre": "Règlement (UE) 923/2012, SERA.11012 b) : urgence carburant",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}

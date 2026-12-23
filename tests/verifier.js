@@ -38,6 +38,7 @@ for (const [page, style, entree] of [['index.html', 'v2.css', 'src/vol/app.js'],
 }
 // Le menu des missions ne propose que ce qui existe, avec le même titre.
 for (const m of JSON.parse(lire('missions/index.json'))) {
-  if (JSON.parse(lire(`missions/${m.id}.json`)).titre !== m.titre) rater(`missions/index.json : titre différent pour ${m.id}`);
+  const fiche = JSON.parse(lire(`missions/${m.id}.json`));
+  if (fiche.titre !== m.titre || String(fiche.facteurs) !== String(m.facteurs)) rater(`missions/index.json : titre ou facteurs différents pour ${m.id}`);
 }
 process.exitCode = echec ? 1 : 0;

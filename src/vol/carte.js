@@ -11,7 +11,7 @@ const theme = () => (sombre?.matches ? 'sombre' : 'clair');
 // Le fond coûte environ une demi-seconde : il est fait une fois par mission et par thème.
 const fonds = new Map();
 export function preparerFond(mission) {
-  const cle = `${mission.id}/${theme()}`;
+  const cle = `${mission.id}/${theme()}/${JSON.stringify(mission.monde.masses ?? [])}`;
   if (!fonds.has(cle)) {
     fonds.clear(); // une seule image en mémoire : l'iPhone en a peu
     fonds.set(cle, {

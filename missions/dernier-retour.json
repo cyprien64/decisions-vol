@@ -1,0 +1,650 @@
+{
+ "format": 1,
+ "id": "dernier-retour",
+ "titre": "Le dernier retour",
+ "theme": "Fatigue",
+ "difficulte": 3,
+ "facteurs": [
+  "fatigue",
+  "plafond",
+  "nuit",
+  "vent",
+  "carburant"
+ ],
+ "resume": "Longue journée, météo moyenne, et la maison au bout.",
+ "briefing": "Fin de voyage : tu rentres de Grandpierre à Belleplaine. Tu es debout depuis 5 h 30. Les nuages sont vers 2 800 ft, le vent est de face, la nuit commence à 17 h 05 et tu n’as pas la qualification de vol de nuit. Tu travailles demain matin. Villeneuve-l’Étang, à mi-chemin, a du carburant et un hôtel.",
+ "depart": "grandpierre",
+ "destination": "belleplaine",
+ "heure": "15:00",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 64,
+  "max_l": 75,
+  "reserve_min": 45
+ },
+ "prevision": {
+  "texte": "Vent d’ouest 14 kt. Nuages vers 2 800 ft, plus bas par endroits. Visibilité 8 km.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 270,
+    "kt": 14
+   }
+  ],
+  "ciel": {
+   "plafond_ft": 2800,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 150,
+  "hauteur_nm": 85,
+  "terrains": [
+   {
+    "id": "grandpierre",
+    "nom": "Grandpierre",
+    "x": 134,
+    "y": 46,
+    "alt_ft": 400,
+    "piste": {
+     "long_m": 1100,
+     "revetement": "dur",
+     "qfu": "09/27"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 270,
+       "kt": 11
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 270,
+       "kt": 11
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 270,
+       "kt": 16
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 270,
+       "kt": 20,
+       "raf_kt": 32
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2500
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 270,
+       "kt": 14
+      },
+      "visi_m": 10000,
+      "plafond_ft": 2400
+     }
+    ]
+   },
+   {
+    "id": "belleplaine",
+    "nom": "Belleplaine",
+    "x": 18,
+    "y": 40,
+    "alt_ft": 300,
+    "piste": {
+     "long_m": 900,
+     "revetement": "dur",
+     "qfu": "08/26"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 270,
+       "kt": 11
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 270,
+       "kt": 11
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 270,
+       "kt": 16
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 270,
+       "kt": 20,
+       "raf_kt": 32
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 270,
+       "kt": 14
+      },
+      "visi_m": 10000,
+      "plafond_ft": 2500
+     }
+    ]
+   },
+   {
+    "id": "villeneuve",
+    "nom": "Villeneuve-l’Étang",
+    "x": 76,
+    "y": 30,
+    "alt_ft": 350,
+    "piste": {
+     "long_m": 1100,
+     "revetement": "dur",
+     "qfu": "08/26"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 270,
+       "kt": 11
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 270,
+       "kt": 11
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 270,
+       "kt": 16
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 270,
+       "kt": 20,
+       "raf_kt": 32
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2600
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 8500,
+      "plafond_ft": 2500
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 7000,
+      "plafond_ft": 2200
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 5500,
+      "plafond_ft": 1900
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 5000,
+      "plafond_ft": 1700,
+      "temps": "BR"
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 4500,
+      "plafond_ft": 1600,
+      "temps": "BR"
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 270,
+       "kt": 22,
+       "raf_kt": 34
+      },
+      "visi_m": 4500,
+      "plafond_ft": 1600,
+      "temps": "BR"
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 270,
+       "kt": 14
+      },
+      "visi_m": 10000,
+      "plafond_ft": 2500
+     }
+    ]
+   },
+   {
+    "id": "hautbois",
+    "nom": "Haut-Bois",
+    "x": 50,
+    "y": 62,
+    "alt_ft": 650,
+    "piste": {
+     "long_m": 750,
+     "revetement": "herbe",
+     "qfu": "10/28"
+    },
+    "services": [],
+    "eclaire": false,
+    "observations": []
+   }
+  ],
+  "relief": [
+   {
+    "x": 58,
+    "y": 46,
+    "rayon_nm": 11,
+    "sommet_ft": 1300
+   },
+   {
+    "x": 104,
+    "y": 66,
+    "rayon_nm": 14,
+    "sommet_ft": 1900
+   }
+  ],
+  "reperes": [
+   {
+    "type": "riviere",
+    "nom": "L’Étang",
+    "points": [
+     [
+      90,
+      0
+     ],
+     [
+      82,
+      28
+     ],
+     [
+      88,
+      60
+     ],
+     [
+      84,
+      85
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Villeneuve",
+    "points": [
+     [
+      68,
+      38
+     ]
+    ]
+   },
+   {
+    "type": "route",
+    "nom": "Autoroute",
+    "points": [
+     [
+      0,
+      34
+     ],
+     [
+      50,
+      36
+     ],
+     [
+      100,
+      42
+     ],
+     [
+      150,
+      50
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 270,
+    "kt": 16
+   },
+   {
+    "t_min": 40,
+    "dir": 268,
+    "kt": 26
+   },
+   {
+    "t_min": 90,
+    "dir": 265,
+    "kt": 32
+   }
+  ],
+  "ciel": {
+   "plafond_ft": 2900,
+   "visi_m": 9000
+  },
+  "masses": [
+   {
+    "type": "plafond",
+    "x": 52,
+    "y": 42,
+    "rayon_nm": 22,
+    "dx": 5,
+    "dy": 0,
+    "plafond_ft": 1950,
+    "visi_m": 4500
+   }
+  ],
+  "coucher_min": 95,
+  "nuit_min": 125
+ },
+ "evenements": [
+  {
+   "id": "relit",
+   "quand": [
+    [
+     "t",
+     ">=",
+     25
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "toi",
+   "texte": "Tu viens de lire deux fois la même ligne de ta carte sans la retenir."
+  },
+  {
+   "id": "radio",
+   "quand": [
+    [
+     "t",
+     ">=",
+     38
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "radio",
+   "texte": "Quelqu’un répète ton indicatif. C’était son troisième appel."
+  },
+  {
+   "id": "maison",
+   "quand": [
+    [
+     "t",
+     ">=",
+     52
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Vivement ce soir, dans mon lit. »",
+   "pause": false
+  },
+  {
+   "id": "bas",
+   "quand": [
+    [
+     "x",
+     "<=",
+     78
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "dehors",
+   "texte": "Les nuages descendent sur la suite de la route."
+  }
+ ],
+ "lecons": [
+  "La fatigue ne s’affiche pas au tableau de bord. Des erreurs simples et répétées en sont le signe.",
+  "L’envie de rentrer pousse à continuer. Décide de l’étape avant de partir, à tête reposée."
+ ],
+ "sources": {
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "BEA_DEST": {
+   "titre": "BEA, étude « Objectif : destination » (accidents 1991-1996)",
+   "url": "https://bea.aero/fileadmin//uploads/tx_scalaetudessecurite/objectifdestination_01.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA5005C": {
+   "titre": "Règlement (UE) 923/2012, SERA.5005 c) : conditions du VFR de nuit",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}

@@ -1,0 +1,636 @@
+{
+ "format": 1,
+ "id": "ligne-de-grains",
+ "titre": "La ligne de grains",
+ "theme": "Orage",
+ "difficulte": 3,
+ "facteurs": [
+  "orage",
+  "vent",
+  "visibilite"
+ ],
+ "resume": "Des orages isolés étaient annoncés pour ce soir. Ils arrivent maintenant, en ligne.",
+ "briefing": "Tu vas de Castelroc à Sainte-Vaire, vers l’ouest. Des orages isolés sont annoncés en soirée. Fontgrave est au sud de ta route. Tu peux aussi attendre à Castelroc.",
+ "depart": "castelroc",
+ "destination": "saintevaire",
+ "heure": "14:30",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 62,
+  "max_l": 75,
+  "reserve_min": 30
+ },
+ "prevision": {
+  "texte": "Vent de sud-ouest 12 kt. Orages isolés en soirée. Visibilité supérieure à 10 km hors averses.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 230,
+    "kt": 12
+   }
+  ],
+  "ciel": {
+   "plafond_ft": 6000,
+   "visi_m": 10000
+  }
+ },
+ "monde": {
+  "largeur_nm": 125,
+  "hauteur_nm": 90,
+  "terrains": [
+   {
+    "id": "castelroc",
+    "nom": "Castelroc",
+    "x": 112,
+    "y": 48,
+    "alt_ft": 350,
+    "piste": {
+     "long_m": 1200,
+     "revetement": "dur",
+     "qfu": "06/24"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 230,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 230,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 230,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 250,
+       "kt": 12
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 230,
+       "kt": 12
+      },
+      "visi_m": 10000,
+      "plafond_ft": 5700
+     }
+    ]
+   },
+   {
+    "id": "saintevaire",
+    "nom": "Sainte-Vaire",
+    "x": 16,
+    "y": 44,
+    "alt_ft": 300,
+    "piste": {
+     "long_m": 1000,
+     "revetement": "dur",
+     "qfu": "05/23"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 230,
+       "kt": 8,
+       "raf_kt": 28
+      },
+      "visi_m": 2500,
+      "plafond_ft": 1200,
+      "temps": "TS"
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 230,
+       "kt": 8,
+       "raf_kt": 28
+      },
+      "visi_m": 2500,
+      "plafond_ft": 1200,
+      "temps": "TS"
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 230,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 250,
+       "kt": 12
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 230,
+       "kt": 12
+      },
+      "visi_m": 10000,
+      "plafond_ft": 5700
+     }
+    ]
+   },
+   {
+    "id": "fontgrave",
+    "nom": "Fontgrave",
+    "x": 74,
+    "y": 26,
+    "alt_ft": 400,
+    "piste": {
+     "long_m": 900,
+     "revetement": "dur",
+     "qfu": "07/25"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 230,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 230,
+       "kt": 8
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 230,
+       "kt": 13
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 250,
+       "kt": 12
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 270,
+       "kt": 10,
+       "raf_kt": 30
+      },
+      "visi_m": 2500,
+      "plafond_ft": 1100,
+      "temps": "TS"
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 270,
+       "kt": 10,
+       "raf_kt": 30
+      },
+      "visi_m": 3500,
+      "plafond_ft": 1900,
+      "temps": "TS"
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 270,
+       "kt": 10
+      },
+      "visi_m": 10000,
+      "plafond_ft": null
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 230,
+       "kt": 12
+      },
+      "visi_m": 10000,
+      "plafond_ft": 5600
+     }
+    ]
+   },
+   {
+    "id": "lande",
+    "nom": "La Lande-Haute",
+    "x": 88,
+    "y": 66,
+    "alt_ft": 500,
+    "piste": {
+     "long_m": 700,
+     "revetement": "herbe",
+     "qfu": "04/22"
+    },
+    "services": [],
+    "eclaire": false,
+    "observations": []
+   }
+  ],
+  "relief": [
+   {
+    "x": 56,
+    "y": 72,
+    "rayon_nm": 14,
+    "sommet_ft": 1800
+   }
+  ],
+  "reperes": [
+   {
+    "type": "riviere",
+    "nom": "La Vaire",
+    "points": [
+     [
+      30,
+      0
+     ],
+     [
+      34,
+      30
+     ],
+     [
+      28,
+      60
+     ],
+     [
+      36,
+      90
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Fontgrave-Ville",
+    "points": [
+     [
+      64,
+      34
+     ]
+    ]
+   },
+   {
+    "type": "route",
+    "nom": "Voie rapide",
+    "points": [
+     [
+      0,
+      40
+     ],
+     [
+      50,
+      42
+     ],
+     [
+      90,
+      44
+     ],
+     [
+      124.5,
+      52
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 230,
+    "kt": 12
+   },
+   {
+    "t_min": 40,
+    "dir": 235,
+    "kt": 20
+   },
+   {
+    "t_min": 90,
+    "dir": 270,
+    "kt": 14
+   }
+  ],
+  "ciel": {
+   "plafond_ft": 6000,
+   "visi_m": 15000
+  },
+  "masses": [
+   {
+    "id": "grain-1",
+    "type": "orage",
+    "x": 22,
+    "y": 14,
+    "rayon_nm": 19,
+    "dx": 32,
+    "dy": 3,
+    "fin_min": 145,
+    "plafond_ft": 1500,
+    "visi_m": 2500
+   },
+   {
+    "id": "grain-2",
+    "type": "orage",
+    "x": 24,
+    "y": 42,
+    "rayon_nm": 19,
+    "dx": 32,
+    "dy": 3,
+    "fin_min": 145,
+    "plafond_ft": 1500,
+    "visi_m": 2500
+   },
+   {
+    "id": "grain-3",
+    "type": "orage",
+    "x": 26,
+    "y": 70,
+    "rayon_nm": 19,
+    "dx": 32,
+    "dy": 3,
+    "fin_min": 145,
+    "plafond_ft": 1500,
+    "visi_m": 2500
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "noir",
+   "quand": [
+    [
+     "t",
+     ">=",
+     14
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "dehors",
+   "texte": "L’ouest est noir, d’un bord à l’autre de l’horizon."
+  },
+  {
+   "id": "eclair",
+   "quand": [
+    [
+     "t",
+     ">=",
+     22
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "radio",
+   "texte": "Sainte-Vaire : l’orage vient de passer ici, fortes rafales. Il part vers l’est.",
+   "effet": {
+    "annoncer": "grain-2"
+   }
+  },
+  {
+   "id": "trou",
+   "quand": [
+    [
+     "t",
+     ">=",
+     28
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Entre les deux gros nuages, c’est plus clair. On passe là ? »"
+  }
+ ],
+ "lecons": [
+  "Une ligne d’orages ne se traverse pas. Pose-toi avant elle, attends qu’elle passe, puis repars.",
+  "Un orage qui avance vers toi se rapproche à la somme des deux vitesses.",
+  "Avant de repartir, redemande l’observation : attendre ne suffit pas, il faut savoir que la ligne est passée."
+ ],
+ "sources": {
+  "SERA5001": {
+   "titre": "Règlement (UE) 923/2012, SERA.5001 et FRA.5001 : minimums de visibilité et de distance aux nuages",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA2010": {
+   "titre": "Règlement (UE) 923/2012, SERA.2010 b) : préparation du vol",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA2015": {
+   "titre": "Règlement (UE) 923/2012, SERA.2015 : autorité du commandant de bord",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}

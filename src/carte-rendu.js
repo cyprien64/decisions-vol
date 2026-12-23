@@ -6,13 +6,13 @@ export const PALETTES = {
     niveaux: [[0, [212, 226, 184]], [600, [220, 227, 182]], [900, [228, 216, 164]], [1500, [214, 184, 134]], [2500, [186, 148, 110]], [4500, [236, 232, 226]]],
     foret: [150, 186, 132], mer: '#8fc3e0', merBord: '#d3e9f2', eau: '#5fa6d0', ville: '#b9aeb0', villeBord: '#8d8186', route: '#ffffff',
     encre: '#0c1b2a', halo: 'rgba(255,255,255,.88)', prevue: '#27435c', suivie: '#b3127f', suivieBord: '#ffffff', herbe: '#a5e59a', disque: '#ffffff', terrain: '#0a4d9e',
-    nuage: [255, 255, 255], nuageBas: [150, 162, 176], ombre: 'rgba(16,34,52,', brume: [236, 239, 238], orage: [62, 66, 92], pluie: 'rgba(38,70,120,.55)', cercle: 'rgba(12,27,42,.45)',
+    nuage: [255, 255, 255], nuageBas: [150, 162, 176], ombre: 'rgba(16,34,52,', brume: [236, 239, 238], orage: [62, 66, 92], pluie: 'rgba(38,70,120,.55)', cercle: 'rgba(12,27,42,.45)', soir: 'rgba(214,96,62,.15)',
   },
   sombre: {
     niveaux: [[0, [31, 50, 52]], [400, [36, 55, 53]], [900, [54, 62, 54]], [1500, [80, 76, 62]], [2500, [108, 96, 80]], [4500, [168, 164, 160]]],
     foret: [24, 46, 42], mer: '#0d2740', merBord: '#1d4260', eau: '#2f6d95', ville: '#5a5560', villeBord: '#7d7684', route: '#66727a',
-    encre: '#f1f6fb', halo: 'rgba(10,20,30,.85)', prevue: '#b9cbdb', suivie: '#ff7ccb', suivieBord: '#14202c', herbe: '#b4f0a8', disque: '#0c1721', terrain: '#3d8fe0',
-    nuage: [186, 200, 214], nuageBas: [104, 118, 134], ombre: 'rgba(0,0,0,', brume: [150, 160, 166], orage: [96, 92, 140], pluie: 'rgba(150,190,240,.6)', cercle: 'rgba(241,246,251,.45)',
+    encre: '#f1f6fb', halo: 'rgba(10,20,30,.85)', prevue: '#b9cbdb', suivie: '#ff7ccb', suivieBord: '#14202c', herbe: '#b4f0a8', disque: '#e4eef8', terrain: '#1f6fc4',
+    nuage: [186, 200, 214], nuageBas: [104, 118, 134], ombre: 'rgba(0,0,0,', brume: [150, 160, 166], orage: [96, 92, 140], pluie: 'rgba(150,190,240,.6)', cercle: 'rgba(241,246,251,.45)', soir: 'rgba(104,64,150,.2)',
   },
 };
 const POLICE = '"Hanken Grotesk",system-ui,sans-serif';
@@ -114,6 +114,8 @@ const prolonger = (pts) => {
   const loin = ([x, y], [a, b]) => { const d = Math.hypot(x - a, y - b) || 1; return [x + ((x - a) / d) * MARGE * 2, y + ((y - b) / d) * MARGE * 2]; };
   return pts.length < 2 ? pts : [loin(pts[0], pts[1]), ...pts, loin(pts.at(-1), pts.at(-2))];
 };
+// Un cadre [gauche, haut, droite, bas] en touche-t-il un autre ?
+export const seTouchent = (a, cadres) => cadres.some((b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]);
 // Un texte lisible sur tout : contour de la couleur du fond, puis lettres.
 function ecrire(ctx, p, texte, x, y, { taille = 13, gras = 700, alignement = 'center', couleur = p.encre } = {}) {
   ctx.font = `${gras} ${taille}px ${POLICE}`; ctx.textAlign = alignement; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
@@ -162,7 +164,7 @@ export function dessinerCarte(ctx, vue, s) {
   for (const r of villes) { ctx.fillStyle = p.ville; ctx.strokeStyle = p.villeBord; ctx.lineWidth = 0.8; quartiers(r, (x, y, t) => { ctx.fillRect(x - t / 2, y - t / 2, t, t * 0.8); ctx.strokeRect(x - t / 2, y - t / 2, t, t * 0.8); }); }
 
   // Lumière : soir chaud, puis nuit bleue, lampes au-dessus
-  if (s.soir > 0) { ctx.fillStyle = `rgba(214,96,62,${0.15 * s.soir})`; ctx.fillRect(0, 0, L, H); }
+  if (s.soir > 0) { ctx.globalAlpha = s.soir; ctx.fillStyle = p.soir; ctx.fillRect(0, 0, L, H); ctx.globalAlpha = 1; }
   if (nuit > 0) { ctx.fillStyle = `rgba(6,12,36,${voile * nuit})`; ctx.fillRect(0, 0, L, H); }
 
   // Nuages : ombre au sol décalée, puis la masse
@@ -206,14 +208,36 @@ export function dessinerCarte(ctx, vue, s) {
   if (s.trajet?.length > 1) { ligne(s.trajet); ctx.strokeStyle = q.suivieBord; ctx.lineWidth = 8; ctx.stroke(); ctx.strokeStyle = q.suivie; ctx.lineWidth = 4.5; ctx.stroke(); }
 
   // Noms et symboles
-  for (const r of villes) { const [x, y] = P(r.points[0]); ecrire(ctx, q, r.nom, x, y + Math.max(20, e * 2.6), { taille: 12, gras: 500 }); }
-  for (const r of m.relief) { const [x, y] = P([r.x, r.y]); ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y + 5); ctx.lineTo(x - 6, y + 5); ctx.closePath(); ctx.fillStyle = q.encre; ctx.strokeStyle = q.halo; ctx.lineWidth = 3; ctx.stroke(); ctx.fill(); ecrire(ctx, q, `${String(r.sommet_ft).replace(/\B(?=(\d{3})+$)/g, '\u202f')} ft`, x, y + 16, { taille: 12, gras: 600 }); }
-  for (const t of m.terrains) {
+  // Les noms de terrains passent d'abord. Les autres se décalent, puis s'effacent s'il n'y a pas la place.
+  const pris = [];
+  const [ax, ay] = s.avion ? P([s.avion.x, s.avion.y]) : [-999, -999];
+  const cadre = (texte, x, y, taille, gras) => { ctx.font = `${gras} ${taille}px ${POLICE}`; const l = ctx.measureText(texte).width / 2 + 4; return [x - l, y - taille * 0.7, x + l, y + taille * 0.7]; };
+  const noms = m.terrains.map((t) => { // au-dessus du terrain, ou dessous quand l'avion cache la place
+    const [x, y] = P([t.x, t.y]), dessus = cadre(t.nom, x, y - 26, 14, 700);
+    const bas = seTouchent(dessus, [[ax - 20, ay - 20, ax + 20, ay + 20]]) && ay <= y + 4;
+    pris.push([x - 17, y - 17, x + 17, y + 17], bas ? cadre(t.nom, x, y + 35, 14, 700) : dessus);
+    return bas ? 35 : -26;
+  });
+  for (const n of s.masses ?? []) if (n.sprite.type === 'orage') { const [x, y] = P([n.x, n.y]); pris.push([x - 16, y - 16, x + 16, y + 16]); }
+  if (s.avion) pris.push([ax - 20, ay - 20, ax + 20, ay + 20]);
+  const nommer = (texte, x, places, gras) => {
+    for (const y of places) {
+      const c = cadre(texte, x, y, 12, gras);
+      if (!seTouchent(c, pris)) { pris.push(c); ecrire(ctx, q, texte, x, y, { taille: 12, gras }); return; }
+    }
+  };
+  for (const r of m.relief) {
+    const [x, y] = P([r.x, r.y]);
+    ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y + 5); ctx.lineTo(x - 6, y + 5); ctx.closePath(); ctx.fillStyle = q.encre; ctx.strokeStyle = q.halo; ctx.lineWidth = 3; ctx.stroke(); ctx.fill();
+    nommer(`${String(r.sommet_ft).replace(/\B(?=(\d{3})+$)/g, '\u202f')} ft`, x, [y + 16, y - 16], 600);
+  }
+  for (const r of villes) { const [x, y] = P(r.points[0]), d = Math.max(20, e * 2.6); nommer(r.nom, x, [y + d, y - d], 500); }
+  for (const [i, t] of m.terrains.entries()) {
     const [x, y] = P([t.x, t.y]), cap = (parseInt(t.piste.qfu, 10) * 10 * Math.PI) / 180, choisi = s.cible && s.cible[0] === t.x && s.cible[1] === t.y;
     ctx.beginPath(); ctx.arc(x, y, 10, 0, 6.2832); ctx.fillStyle = choisi ? q.suivie : p.terrain; ctx.strokeStyle = p.disque; ctx.lineWidth = 5; ctx.stroke(); ctx.fill();
     ctx.save(); ctx.translate(x, y); ctx.rotate(cap); ctx.fillStyle = p.terrain; ctx.fillRect(-4.5, -16, 9, 32); ctx.fillStyle = t.piste.revetement === 'herbe' ? p.herbe : '#fff'; ctx.fillRect(-2.5, -14, 5, 28); ctx.restore();
     if (nuit > 0.45 && t.piste.revetement !== 'herbe') { ctx.beginPath(); ctx.arc(x, y, 19, 0, 6.2832); ctx.strokeStyle = 'rgba(255,214,140,.9)'; ctx.lineWidth = 2; ctx.setLineDash([1.5, 5]); ctx.stroke(); ctx.setLineDash([]); }
-    ecrire(ctx, q, t.nom, x, y - 26, { taille: 14 });
+    ecrire(ctx, q, t.nom, x, y + noms[i], { taille: 14 });
   }
   for (const n of s.masses ?? []) if (n.sprite.type === 'orage') {
     const [x, y] = P([n.x, n.y]); ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.arc(0, 0, 15, 0, 6.2832); ctx.fillStyle = '#23263f'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fill(f.eclair); ctx.restore();

@@ -9,6 +9,7 @@ const lire = (f) => readFileSync(new URL(f, RACINE), 'utf8');
 const sortie = process.argv[2] ?? 'apercu.html';
 
 const fichiers = Object.fromEntries(readdirSync(new URL('missions/', RACINE)).map((f) => [`missions/${f}`, JSON.parse(lire(`missions/${f}`))]));
+fichiers['scenarios/index.json'] = JSON.parse(lire('scenarios/index.json'));
 const css = lire('v2.css').replace('fonts/hanken-grotesk.woff2', `data:font/woff2;base64,${readFileSync(new URL('fonts/hanken-grotesk.woff2', RACINE)).toString('base64')}`);
 const js = buildSync({ entryPoints: [new URL('src/vol/app.js', RACINE).pathname], bundle: true, format: 'esm', target: 'safari16.4', minifySyntax: true, minifyWhitespace: true, charset: 'utf8', write: false })
   .outputFiles[0].text.replaceAll('icones.svg#', '#');

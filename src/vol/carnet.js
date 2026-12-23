@@ -1,5 +1,7 @@
 // Ce que l'appareil garde de la version 2 : le vol en cours, les débriefings passés, la dernière préparation.
 // Un vol tient dans { mission, journal, s, limites } : le moteur le refait à l'identique. La version 1 garde sa propre clé.
+import { lireLibre } from './progression.js';
+
 const CLE = 'simulateur-decisions:v2';
 export const MAX_DEBRIEFINGS = 40;
 const VIDE = { vol: null, debriefings: [], limites: { reserve_min: 45 } };
@@ -20,3 +22,21 @@ export function ecrire(donnees, stockage) {
 
 // Le plus récent d'abord ; les plus anciens sortent quand le carnet est plein.
 export const ranger = (donnees, vol) => ({ ...donnees, vol: null, debriefings: [vol, ...donnees.debriefings].slice(0, MAX_DEBRIEFINGS) });
+
+// Efface tout le site sur cet appareil, histoires de la version 1 comprises.
+export function effacer(stockage) {
+  try { stockage ??= globalThis.localStorage; for (const cle of [CLE, 'simulateur-decisions:v1']) stockage.removeItem(cle); } catch { /* rien n'était gardé */ }
+}
+
+// Ajoute les débriefings d'un fichier enregistré sur un autre appareil. Rend [carnet, nombre ajouté], ou null pour un fichier inconnu.
+// Le fichier vient de l'extérieur : on ne reprend que les champs connus, avec leur type.
+export function fusionner(donnees, texte, missions) {
+  const lus = lire({ getItem: () => texte }).debriefings
+    .filter((v) => missions.some((m) => m.id === (lireLibre(v.mission)?.carte ?? v.mission)) && !Number.isNaN(Date.parse(v.date)))
+    .map((v) => ({ mission: v.mission, journal: v.journal, s: v.s, limites: { reserve_min: Number(v.limites?.reserve_min) || VIDE.limites.reserve_min }, litres: Number(v.litres) || undefined, fin: String(v.fin ?? ''), date: v.date, marge: ['conservee', 'reduite', 'perdue'].find((m) => m === v.marge) }));
+  if (!lus.length) return [donnees, null];
+  const connues = new Set(donnees.debriefings.map((v) => v.date));
+  const nouveaux = lus.filter((v) => !connues.has(v.date));
+  const debriefings = [...donnees.debriefings, ...nouveaux].sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, MAX_DEBRIEFINGS);
+  return [{ ...donnees, debriefings }, nouveaux.length];
+}

@@ -1,6 +1,6 @@
 // Débriefing d'un vol : tout se recalcule à partir du journal. Fonctions pures.
 import {
-  derniereObservation, distance, meteoA, obscurite, prevue, route, solA, tenirRoute, terrain, ventA,
+  derniereObservation, distance, masseA, meteoA, obscurite, prevue, route, solA, tenirRoute, terrain, travers, ventA, ventSol,
 } from './monde.js';
 import { REGLES, avionDe, enVol, puissanceDe, rejouer } from './moteur.js';
 
@@ -18,10 +18,13 @@ function croyance(mission, etat, lieu) {
   const recue = etat.observations[lieu.id] ?? derniereObservation(lieu, 0);
   return {
     vent: (t) => vent ?? ventA(plan, t, etat.alt_ft),
-    meteo(p, t) {
-      if (distance(p, etat) < PROCHE_NM) return etat.meteo;
+    sol: (t) => recue?.vent ?? ventA(plan, t, 0),
+    meteo(p, t, auSol) {
+      if (distance(p, etat) < PROCHE_NM) return auSol ? meteoA(mission.monde, p, etat.t) : etat.meteo;
       const m = meteoA(plan, p, t);
       if (!recue || distance(p, lieu) > LOCAL_NM) return m;
+      // En route, bien au-dessus de la base annoncée et hors des nuages : le pilote passe par-dessus.
+      if (!auSol && recue.temps !== 'TS' && recue.plafond_ft !== null && !etat.meteo.dans_nuage && etat.alt_ft > lieu.alt_ft + recue.plafond_ft + 1000) return m;
       return { ...m, visi_m: recue.visi_m, base_ft: recue.plafond_ft === null ? Infinity : lieu.alt_ft + recue.plafond_ft, orage: recue.temps === 'TS' };
     },
   };
@@ -58,7 +61,7 @@ export function accessible(mission, etat, id, { su = false, fermetures = {} } = 
   const lieu = terrain(mission, id);
   const avion = avionDe(mission);
   const p = puissanceDe(mission, etat);
-  const vrai = { vent: (t) => ventA(mission.monde, t, etat.alt_ft), meteo: (q, t) => meteoA(mission.monde, q, t) };
+  const vrai = { vent: (t) => ventA(mission.monde, t, etat.alt_ft), meteo: (q, t, auSol) => meteoA(mission.monde, q, t, auSol ? undefined : etat.alt_cible_ft), sol: (t) => ventSol(mission, lieu, t) };
   const sait = su ? croyance(mission, etat, lieu) : vrai;
   const non = (motif) => ({ ok: false, motif });
   if (lieu.piste.long_m < avion.piste_min_m) return non('piste');
@@ -66,7 +69,7 @@ export function accessible(mission, etat, id, { su = false, fermetures = {} } = 
   let { x, y, t } = etat;
   for (;;) {
     const reste = distance({ x, y }, lieu);
-    const m = sait.meteo({ x, y }, t);
+    const m = sait.meteo({ x, y }, t, reste < 0.01); // en route à son altitude, puis au sol pour se poser
     if (m.orage) return non('orage');
     if (m.visi_m < REGLES.visi_atterrissage_m) return non('visibilite');
     if (m.base_ft < solA(mission.monde, { x, y }) + REGLES.hauteur_atterrissage_ft) return non('plafond');
@@ -90,6 +93,7 @@ export function accessible(mission, etat, id, { su = false, fermetures = {} } = 
   const ferme_s = su ? (etat.fermes.includes(id) ? 0 : Infinity) : fermetures[id] ?? Infinity;
   if (ferme_s <= bilan.pose_s) return { ...non('ferme'), ...bilan };
   if (obscurite(mission.monde, pose_min) >= 1) return { ...non('nuit'), ...bilan };
+  if (travers(lieu, sait.sol(pose_min)) > (mission.avion.travers_max_kt ?? Infinity)) return { ...non('vent'), ...bilan };
   if (autonomie_min < reserveDe(mission)) return { ...non('carburant'), ...bilan };
   return { ok: true, motif: null, ...bilan };
 }
@@ -109,6 +113,19 @@ function limites(mission, choisies, points, fin) {
   }
   return sortie;
 }
+
+// Une masse se voit quand elle entre dans le cercle de visibilité, ou quand on l'a annoncée : la même règle que la carte.
+const voit = (e, m, test) => (m.monde.masses ?? []).some((x) => {
+  const q = masseA(x, e.t);
+  return test(x) && (e.annonces.includes(x.id) || (q.force > 0 && distance(e, q) - x.rayon_nm < e.meteo.visi_m / 1852));
+});
+// Pour chaque accident : le message qui marque l'entrée dans le danger, et ce que le pilote voyait avant.
+const DANGERS = {
+  perte_de_controle: { code: 'nuage', signe: (e, m) => e.meteo.base_ft - e.alt_ft < 1000 || e.meteo.visi_m < 5000 || voit(e, m, (x) => x.plafond_ft < e.alt_ft && !(x.sommet_ft < e.alt_ft)) },
+  orage: { code: 'orage', signe: (e, m) => voit(e, m, (x) => x.type === 'orage') },
+  relief: { code: 'bas', debut: (e) => e.alt_ft > e.alt_cible_ft + 50, signe: (e) => e.hauteur_ft < 1000 },
+  panne_moteur: { code: 'givre', debut: (e) => e.givre > 0 }, // le givre se forme avant le premier signe
+};
 
 export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
   const etats = [];
@@ -144,23 +161,43 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
 
   const sans = options.filter((o) => possibles(o).length === 0).length;
   const seule = options.filter((o) => possibles(o).length === 1).length;
-  const accident = fin.fin?.issue === 'mauvaise';
+  // Une panne de moteur ou de carburant se voyait venir : même bien posé en campagne, la marge est perdue.
+  const accident = fin.fin?.issue === 'mauvaise' || ['panne_seche', 'panne_moteur'].includes(fin.fin?.code);
   const sousReserve = Boolean(fin.fin) && etats.length > 0 && fin.autonomie_min < reserveDe(mission);
   let marge = 'conservee';
   if (seule >= 5) marge = 'reduite';
   if (sans > 0 || accident || sousReserve) marge = 'perdue';
 
-  // Moment clé : dernière minute où il restait une solution, si le vol s'est ensuite retrouvé sans solution.
+  // Terrains où le pilote pouvait croire se poser, et où il se serait vraiment posé. Le mieux garni en carburant d'abord.
+  const solutions = (o) => ids.filter((id) => o.su[id].ok && o.reel[id].ok).map((id) => ({ terrain: id, pose_s: o.reel[id].pose_s, autonomie_min: o.reel[id].autonomie_min }))
+    .sort((a, b) => b.autonomie_min - a.autonomie_min);
+  const derniereSolution = (liste) => liste.findLast((o) => solutions(o).length > 0) ?? null;
+
+  // Moment clé : dernière minute où il restait une vraie solution, si la marge s'est ensuite perdue.
   let moment_cle = null;
+  const danger_s = DANGERS[fin.fin?.code] ? fin.messages.findLast((m) => m.code === DANGERS[fin.fin.code].code)?.s ?? fin.s : Infinity;
   if (marge === 'perdue') {
     const premierSans = options.findIndex((o) => possibles(o).length === 0);
-    const n = premierSans < 0 ? options.length - 1 : premierSans - 1;
-    if (n >= 0) {
-      const o = options[n];
-      const choix = possibles(o).map((id) => ({ terrain: id, ...o.reel[id] })).filter((c) => c.autonomie_min !== undefined)
-        .sort((a, b) => b.ok - a.ok || b.autonomie_min - a.autonomie_min);
-      moment_cle = { s: o.s, alternative: choix[0] ?? null };
-    }
+    const o = derniereSolution((premierSans < 0 ? options : options.slice(0, premierSans)).filter((x) => x.s < danger_s)); // une fois dans le danger, c'est trop tard
+    if (o) moment_cle = { s: o.s, alternative: solutions(o)[0] };
+  }
+
+  // Cause d'un accident : quand le danger a commencé, et le premier signe que le pilote pouvait voir.
+  function causeDe() {
+    const danger = DANGERS[fin.fin?.code];
+    if (!danger) return null;
+    const entree = danger_s;
+    const avant = etats.filter((e) => e.s <= entree);
+    let debut_s = entree;
+    if (danger.debut) for (let i = avant.length - 1; i >= 0 && danger.debut(avant[i]); i--) debut_s = avant[i].s;
+    let alerte_s = danger.debut ? entree : debut_s;
+    if (danger.signe) for (let i = avant.length - 1; i >= 0 && danger.signe(avant[i], mission); i--) alerte_s = avant[i].s;
+    const alors = options.findLast((o) => o.s <= alerte_s);
+    return {
+      debut_s, alerte_s,
+      alternative: (alors && solutions(alors)[0]) ?? null,
+      derniere_s: derniereSolution(options.filter((o) => o.s < entree))?.s ?? null, // dernière minute où se dérouter suffisait
+    };
   }
   const utile = options.find((o) => possibles(o).length === 0);
   return {
@@ -168,6 +205,7 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
     marge, // qualité des décisions, jugée sur ce que le pilote pouvait savoir ; fin.issue est le résultat
     chance: marge === 'perdue' && fin.fin?.issue === 'bonne',
     moment_cle,
+    cause: causeDe(),
     terrains,
     points,
     options: options.map((o) => ({ s: o.s, su: possibles(o), reel: ids.filter((id) => o.reel[id].ok) })),

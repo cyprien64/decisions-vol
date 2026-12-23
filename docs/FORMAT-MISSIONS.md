@@ -13,7 +13,8 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 | `depart`, `destination` | ids de terrains |
 | `heure`, `jour` | `"10:00"` ; `jour` du mois facultatif (15), pour METAR et TAF |
 | `altitude_ft` | facultatif : altitude de croisière prise au départ (sinon terrain + 2 000 ft, arrondi à 500) |
-| `avion` | `{ nom, fictif: true, tas_kt, conso_l_h, montee_ft_min }` ; facultatif : `piste_min_m` (500), `alt_max_ft` (9 500) |
+| `avion` | `{ nom, fictif: true, tas_kt, conso_l_h, montee_ft_min }` ; facultatif : `piste_min_m` (500), `alt_max_ft` (9 500), `travers_max_kt` (vent de travers maximum à l'atterrissage, rafales comprises ; `piste.qfu` devient obligatoire) |
+| `facteurs` | facultatif : `vent`, `carburant`, `plafond`, `visibilite`, `orage`, `brouillard`, `nuit`, `panne`, `passagers`, `fatigue`, `piste`, `orientation` |
 | `carburant` | `{ defaut_l, max_l, reserve_min }` |
 | `prevision` | ce que le pilote sait : `{ texte, vent: [{ t_min, dir, kt }], ciel: { plafond_ft, visi_m } }` |
 | `monde` | ce qui se passe vraiment (voir plus bas) |
@@ -31,7 +32,8 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 | `reperes` | `{ type: 'riviere' \| 'cote' \| 'route' \| 'ville', nom, points: [[x, y]] }`, pour le dessin |
 | `vent` | `[{ t_min, dir, kt }]` : passe **progressivement** d'une valeur à la suivante ; le même partout, donné à 2 500 ft |
 | `ciel` | temps général : `{ plafond_ft, visi_m }` ; `plafond_ft` est l'**altitude** de la base des nuages |
-| `masses` | `{ type: 'plafond' \| 'visi' \| 'orage' \| 'brouillard', x, y, rayon_nm, dx, dy, debut_min, fin_min, plafond_ft, visi_m }` ; `x`, `y` à t = 0, même si la masse apparaît plus tard ; `dx`, `dy` en NM/h ; `id` facultatif ; plein effet dans les 60 % du centre, apparition et disparition en 10 min |
+| `masses` | `{ type: 'plafond' \| 'visi' \| 'orage' \| 'brouillard', x, y, rayon_nm, dx, dy, debut_min, fin_min, plafond_ft, visi_m }` ; `x`, `y` à t = 0, même si la masse apparaît plus tard ; `dx`, `dy` en NM/h ; `id` facultatif ; `sommet_ft` facultatif, altitude du haut de la couche : au-dessus, on n'est plus dans les nuages ni dans la brume, mais le sol est caché, et la météo au sol reste celle qui compte pour se poser ; plein effet dans les 60 % du centre, apparition et disparition en 10 min |
+| `givrage` | facultatif : `[{ de_min, a_min }]`, périodes où le carburateur givre |
 | `coucher_min`, `nuit_min` | les deux, ou aucun |
 
 **Observations** : `[{ t_min, vent: { dir, kt, raf_kt }, visi_m, plafond_ft, temps }]`, dans l'ordre. `plafond_ft` est ici une **hauteur** au-dessus du terrain, comme dans un METAR. `temps` facultatif : `RA`, `BR`, `FG`, `TS`… Le pilote reçoit la dernière émise. Sans observation, le terrain ne répond pas.
@@ -42,7 +44,7 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 `{ id, quand: [[variable, opérateur, valeur]], type, texte, effet, pause }`. Toutes les conditions doivent être vraies ; un événement n'arrive qu'une fois.
 
 - Variables : `t`, `x`, `y`, `carburant_l`, `autonomie_min`, `alt_ft`, `hauteur_ft`, `plafond_ft`, `visi_m`, `nuit` (0 à 1), `phase`, `cible`, `en_vol`, `au_sol`, `distance:<terrain>`, `fait:<id d'événement>`.
-- Effets : `{ fermer: '<terrain>' }`, `{ ouvrir: '<terrain>' }`, `{ panne: 'radio' }` (plus d'observations), `{ panne: 'position' }` (l'écran cache l'avion), `{ conso_facteur: 1.2 }`, `{ carburant_l: -5 }`, `{ annoncer: '<id de masse>' }` (la masse se voit alors sur la carte).
+- Effets : `{ fermer: '<terrain>' }`, `{ ouvrir: '<terrain>' }`, `{ panne: 'radio' }` (plus d'observations), `{ panne: 'electrique' }` (plus de radio ni d'urgence déclarée ; les feux perdus n'ont pas d'effet calculé, dis-le dans le texte), `{ panne: 'position' }` (l'écran cache l'avion), `{ conso_facteur: 1.2 }`, `{ carburant_l: -5 }`, `{ annoncer: '<id de masse>' }` (la masse se voit alors sur la carte).
 - `pause: false` pour un message anodin.
 
 ## Moteur (`src/vol/moteur.js`)
@@ -69,7 +71,8 @@ rejouer(mission, e.journal, e.s);                // retrouve l'état : la sauveg
 | `cap` | en vol | `cap` : le vent fait dériver |
 | `altitude` | en vol | `alt_ft` |
 | `puissance` | en vol | `economique`, `croisiere`, `rapide` |
-| `observer` | sauf panne radio | `terrain` |
+| `rechauffage` | en vol | met ou coupe le réchauffage du carburateur |
+| `observer` | sauf panne radio ou électrique | `terrain` |
 | `urgence` | en vol | circuit de 3 min au lieu de 5 |
 | `se_poser` | à 2 NM d'un terrain | |
 | `campagne` | en vol | se pose hors terrain |
@@ -77,14 +80,15 @@ rejouer(mission, e.journal, e.s);                // retrouve l'état : la sauveg
 État utile à l'écran : `s`, `t` (min), `x`, `y`, `cap`, `alt_ft`, `alt_cible_ft`, `hauteur_ft`, `carburant_l`, `phase` (`sol`, `vol`, `attente`, `approche`, `campagne`, `fini`), `au_sol`, `cible`, `puissance`, `urgence`, `pannes`, `nuit`, `observations`, `messages`, `fin`. **Ne pas afficher** `meteo`, `vsol_kt` ni `autonomie_min` en vol : ce sont les vraies valeurs. Utiliser `estimer()` : `{ plafond_ft: { min, max } | null, visi_m: { min, max }, vsol_kt | null, autonomie_min }`.
 
 Message : `{ s, type: 'action' | 'refus' | 'info' | 'alerte' | 'danger' | 'passager'…, code, texte, pause }`. Chaque action en produit un.
-Fin : `{ code, issue: 'bonne' | 'mitigee' | 'mauvaise', s, terrain }` ; codes : `arrivee`, `deroute`, `reste_au_sol`, `campagne`, `panne_seche`, `relief`, `perte_de_controle`, `orage`, `sortie_de_piste`.
+Fin : `{ code, issue: 'bonne' | 'mitigee' | 'mauvaise', s, terrain }` ; codes : `arrivee`, `deroute`, `reste_au_sol`, `campagne`, `panne_seche`, `panne_moteur`, `relief`, `perte_de_controle`, `orage`, `sortie_de_piste`.
 
 ## Débriefing (`src/vol/analyse.js`)
 
 `analyser(mission, journal, s, limites)` renvoie :
 - `fin` (résultat) et `marge` (`conservee`, `reduite`, `perdue` : qualité des décisions, sur ce que le pilote pouvait savoir) ; `chance` si le vol finit bien malgré une marge perdue ;
 - `terrains[]` : `reel` et `su`, chacun `{ s, motif, encore }`. `s` est la dernière minute où l'on pouvait s'y poser avec la réserve, `null` si jamais ; `motif` dit pourquoi ensuite (`carburant`, `plafond`, `visibilite`, `orage`, `nuit`, `ferme`, `vent`, `piste`) ; `encore` si c'était possible jusqu'au bout ;
-- `moment_cle` : `{ s, alternative: { terrain, pose_s, autonomie_min } }`, ou `null` ;
+- `moment_cle` : `{ s, alternative: { terrain, pose_s, autonomie_min } }`, ou `null` ; l'alternative est un terrain que le pilote croyait possible et où il se serait vraiment posé ;
+- `cause` : `{ debut_s, alerte_s, alternative, derniere_s }` après un accident (nuages, orage, relief, givre), sinon `null` : début du danger, premier signe visible, terrain encore possible à ce moment (ou `null`), dernière minute où se dérouter suffisait ;
 - `points[]` : une ligne par minute de vol, pour le trajet et les courbes ;
 - `options[]` : terrains possibles à chaque minute ; `limites[]` ; `urgence: { declaree_s, utile_s }` ; `messages[]`.
 
@@ -98,6 +102,8 @@ Pour l'écran, sans jugement : `prevoir(mission, etat, carburant_l)` donne le vo
 - Économique : 85 % de la vitesse et 75 % de la consommation. Rapide : 110 % et 130 %. La montée ne change ni l'une ni l'autre.
 - Dans un nuage, perte de contrôle après 3 min. Dans un orage, après 2 min.
 - On ne se pose pas sous 1 500 m de visibilité ou 500 ft de plafond : l'avion remet les gaz.
+- Vent de travers : dernière observation du terrain, sinon le vent de la mission au sol. Au-delà de la limite de l'avion, il remet les gaz.
+- Givrage : sans réchauffage, la vitesse baisse jusqu'à 25 %, puis le moteur s'arrête au bout de 12 min. Le réchauffage dégivre en 3 min et consomme 10 % de plus.
 - En campagne, l'issue dépend de la pente, de la nuit, de la visibilité et, en panne, de la hauteur.
 - Le vent vaut 70 % à 500 ft, 100 % à 2 500 ft et 120 % à 6 500 ft : l'altitude change la vitesse sol.
 - Le pilote mesure sa vitesse sol sur 5 min et voit la météo à 5 NM.
