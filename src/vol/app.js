@@ -1,6 +1,7 @@
 // Application de la version 2 : navigation, boucle de temps, sauvegarde, gestes. Les règles sont dans moteur.js, le HTML dans ecrans.js.
 import * as ecrans from './ecrans.js';
 import { creerCarte, preparerFond } from './carte.js';
+import { missionDuVol } from './notam.js';
 import { ciel } from '../ciel.js';
 import { REGLES, actionsPossibles, agir, avancer, avionDe, demarrer, enVol, estimer, heureA, puissanceDe, rejouer } from './moteur.js';
 import { distance, solA, terrain } from './monde.js';
@@ -113,7 +114,7 @@ const RENDU = {
     const [d, a] = [terrain(m, m.depart), terrain(m, m.destination)];
     appli.innerHTML = ecrans.preparer({
       mission: m, depart: d.nom, destination: a.nom, nm: distance(d, a), litres: prep.litres, reserve_min: carnet.limites.reserve_min, plan: plan(),
-      dossier: D.sommaire({ id, d: P.dossierDe(m, prep), ouverts: prep.ouverts }), refus: refus(),
+      dossier: D.sommaire({ id, d: P.dossierDe(m, prep), ouverts: prep.ouverts }), refus: avis(),
       remplace: carnet.vol && titreDe(carnet.vol.mission),
     });
     boutonRetard();
@@ -132,7 +133,7 @@ const RENDU = {
   async vol() {
     if (!e || e.phase === 'fini' || !carnet.vol) {
       if (!carnet.vol) return aller('voler', true);
-      mission = await chargerMission(carnet.vol.mission);
+      mission = missionDuVol(await chargerMission(carnet.vol.mission), carnet.vol.journal);
       poser(carnet.vol, refaire(carnet.vol));
       if (e.phase === 'fini') return finir();
     }
@@ -149,7 +150,7 @@ const RENDU = {
   async debriefing(n) {
     const vol = carnet.debriefings[Number(n)];
     if (!vol) return aller('debriefings', true);
-    mission = await chargerMission(vol.mission);
+    mission = missionDuVol(await chargerMission(vol.mission), vol.journal);
     A ??= await import('./analyse.js');
     const b = A.analyser(mission, vol.journal, vol.s, vol.limites);
     revu = { vol, b };
@@ -222,11 +223,13 @@ function plan() {
   return { depart: hA(sol.s), prevu: P.prevoir(mission, prep) };
 }
 const refus = () => { const m = P.masse(mission, prep); return m ? D.refusMasse(m) : ''; };
+// Ce qui empêche de partir, sinon ce qui est arrivé pendant qu'on retardait : le pilote doit le savoir avant de partir.
+const avis = () => refus() || auDepart().messages.filter((x) => x.pause).map((x) => ecrans.html(x.texte)).join(' ');
 function montrerRefus(texte) { const z = $('#refus'); z.innerHTML = texte; z.hidden = !texte; }
 const boutonRetard = () => { $('[data-do=retarder]').textContent = prep.retard ? `Retard : ${ecrans.duree(prep.retard)}` : 'Retarder de 30 min'; };
 function regler(champ, valeur) { // un choix du départ, et tout ce qui en dépend à l'écran
   prep[champ] = valeur;
-  if ($('#calcul')) { $('#calcul').innerHTML = ecrans.resumePlan(plan()); montrerRefus(refus()); }
+  if ($('#calcul')) { $('#calcul').innerHTML = ecrans.resumePlan(plan()); montrerRefus(avis()); }
   if ($('#journal')) $('#journal').innerHTML = D.blocJournal(P.naviguer(mission, prep));
   if ($('#bilan-masse')) $('#bilan-masse').innerHTML = D.bilanMasse(P.masse(mission, prep));
 }
@@ -331,12 +334,12 @@ function lu(reprendre = true) { // passe au message suivant
   messages();
   if (reprendre && !attente().length) temps(voulue);
 }
-function repondre(texte, annulable = false) {
+function repondre(texte, annulable = false, duree_ms = 6000) {
   const z = $('#reponse');
   clearTimeout(minuteur);
   z.hidden = false;
   z.innerHTML = ecrans.reponse(texte, annulable);
-  minuteur = setTimeout(() => { z.hidden = true; }, 6000);
+  minuteur = setTimeout(() => { z.hidden = true; }, duree_ms);
 }
 function actions() {
   $('#actions').innerHTML = e.phase === 'sol' ? ecrans.actionsEscale({ plein: actionsPossibles(e, mission).includes('ravitailler') && e.carburant_l < mission.carburant.max_l - 1 }) : ecrans.actionsVol();
@@ -354,7 +357,7 @@ function ordre(action) {
   if (attente().length) { temps(0); messages(); return; }
   lus = e.messages.length;
   temps(dernier?.type === 'refus' ? 0 : voulue);
-  if (dernier) repondre(dernier.texte, dernier.type === 'action' && action.type !== 'urgence');
+  if (dernier) repondre(dernier.texte, dernier.type === 'action' && action.type !== 'urgence', dernier.type === 'refus' ? 15000 : 6000);
   garder();
 }
 const lignes = () => mission.monde.terrains.filter((t) => t.id !== e.au_sol).map(ligneDe).sort((a, b) => a.nm - b.nm);

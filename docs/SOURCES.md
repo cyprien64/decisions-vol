@@ -30,3 +30,8 @@ Orages, fatigue, pression des passagers et panne électrique : les leçons sont 
 | [FAA, NOTAM, appendice B](https://www.faa.gov/air_traffic/publications/atpubs/notam_html/appendix_b.html) | sens des codes Q employés |
 
 Les NOTAM, terrains, codes et consignes des missions sont inventés. Masses de l'avion et densité du carburant (0,72 kg/l) : hypothèses de l'avion fictif.
+
+## NOTAM : trafic, but et portée de la ligne Q
+
+- Pistes, terrains et obstacles (`IV/NBO/A`, `IV/M/A` ou `E`) : guide NOTAM du NATS (UK NOTAM Guidance, SPC_AIM006).
+- Carburant et balisage (`IV/BO/A`), et tous les autres codes (`IV/M`) : **à vérifier**, table officielle non trouvée. Aucun effet sur le vol.

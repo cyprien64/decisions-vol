@@ -52,9 +52,12 @@ export function creerVolLibre(carte, { depart = carte.depart, destination = cart
     const v = ventA(monde, t_min, 0);
     const plafond_ft = m.plafond_ft < 5000 ? Math.round(m.plafond_ft / 100) * 100 : null;
     const temps = m.orage ? 'TS' : m.visi_m < 1000 ? 'FG' : m.visi_m < 5000 ? 'BR' : undefined;
-    return { t_min, vent: { dir: (Math.round(v.dir / 10) * 10) % 360 || 360, kt: Math.round(v.kt) }, visi_m: Math.min(10000, Math.round(m.visi_m / 100) * 100), plafond_ft, ...(temps && { temps }) };
+    const connue = t.observations[0]; // température et pression de la carte ; dans la brume, l'air est presque saturé
+    const reel = connue.temp_c === undefined ? {} : { temp_c: connue.temp_c, rosee_c: m.visi_m < 5000 ? connue.temp_c - (m.visi_m < 1000 ? 0 : 1) : connue.rosee_c, qnh: connue.qnh };
+    return { t_min, ...reel, vent: { dir: (Math.round(v.dir / 10) * 10) % 360 || 360, kt: Math.round(v.kt) }, visi_m: Math.min(10000, Math.round(m.visi_m / 100) * 100), plafond_ft, ...(temps && { temps }) };
   });
-  monde.terrains = carte.monde.terrains.map((t) => ({ ...t, taf: undefined, observations: t.observations?.length ? observer(t) : [] }));
+  monde.terrains = carte.monde.terrains.map((t) => ({ ...t, taf: t.taf?.length ? [{ de_min: -60, a_min: 480, vent: { dir: (Math.round(face / 10) * 10) % 360 || 360, kt: 8 }, visi_m: 10000, plafond_ft: null }] : undefined, // la prévision est calme : les facteurs sont des surprises
+      observations: t.observations?.length ? observer(t) : [] }));
 
   const liste = facteurs.map((x) => NOMS[x]).join(', ');
   return {
