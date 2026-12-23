@@ -83,7 +83,7 @@ export function resumePlan(plan) {
 // dossier : le HTML de sommaire() (dossier.js) ; refus : refusMasse()
 export function preparer({ mission, depart, destination, nm, litres, reserve_min, plan, remplace, dossier, refus = '' }) {
   return `${fond()}<div class="page"><div class="preparer">
-  <div class="entete large"><button data-aller-a="${lireLibre(mission.id) ? 'libre' : 'voler'}">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p>${pastilles(mission.facteurs)}<dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
+  <div class="entete large"><button data-aller-a="${lireLibre(mission.id) ? 'libre' : 'voler'}">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p><dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
   <section class="bloc"><h2><label for="litres">Carburant${NBSP}: <output id="litres-valeur">${litres} litres</output></label></h2>
     <input type="range" id="litres" min="20" max="${mission.carburant.max_l}" step="1" value="${litres}">
     <p class="discret">Réservoir${NBSP}: ${mission.carburant.max_l} litres. Consommation prévue${NBSP}: ${mission.avion.conso_l_h}${NBSP}l/h. Distance${NBSP}: ${Math.round(nm)}${NBSP}NM.${mission.avion.travers_max_kt ? ` Vent de travers maximum${NBSP}: ${mission.avion.travers_max_kt}${NBSP}kt.` : ''}</p></section>
