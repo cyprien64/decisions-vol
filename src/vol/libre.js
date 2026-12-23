@@ -25,7 +25,7 @@ export function creerVolLibre(carte, { depart = carte.depart, destination = cart
 
   if (a('plafond')) masses.push({ id: 'plafond', type: 'plafond', ...sur(0.85), rayon_nm: Math.min(30, nm * 0.4), plafond_ft: Math.round((b.alt_ft + 1300 / f) / 100) * 100, dx: -u.x * 8 * f, dy: -u.y * 8 * f, debut_min: Math.round(vol_min * 0.2) });
   if (a('visibilite')) masses.push({ id: 'brume', type: 'visi', ...sur(0.8), rayon_nm: Math.min(30, nm * 0.4), visi_m: { 1: 4000, 2: 2500, 3: 1300 }[force], debut_min: Math.round(vol_min * 0.2) });
-  if (a('brouillard')) masses.push({ id: 'brouillard', type: 'brouillard', ...sur(1), rayon_nm: 8, visi_m: 600, plafond_ft: b.alt_ft + 200, debut_min: Math.round(vol_min * 0.5) });
+  if (a('brouillard')) masses.push({ id: 'brouillard', type: 'brouillard', ...sur(1), rayon_nm: 8, visi_m: 600, plafond_ft: b.alt_ft + 200, sommet_ft: b.alt_ft + 900, debut_min: Math.round(vol_min * 0.5) });
   if (a('orage')) { // il coupe la route au moment où l'avion arrive aux deux tiers
     const t_h = (vol_min * 0.65) / 60;
     const kt = 15 * f;

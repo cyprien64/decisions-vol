@@ -32,7 +32,7 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 | `reperes` | `{ type: 'riviere' \| 'cote' \| 'route' \| 'ville', nom, points: [[x, y]] }`, pour le dessin |
 | `vent` | `[{ t_min, dir, kt }]` : passe **progressivement** d'une valeur à la suivante ; le même partout, donné à 2 500 ft |
 | `ciel` | temps général : `{ plafond_ft, visi_m }` ; `plafond_ft` est l'**altitude** de la base des nuages |
-| `masses` | `{ type: 'plafond' \| 'visi' \| 'orage' \| 'brouillard', x, y, rayon_nm, dx, dy, debut_min, fin_min, plafond_ft, visi_m }` ; `x`, `y` à t = 0, même si la masse apparaît plus tard ; `dx`, `dy` en NM/h ; `id` facultatif ; plein effet dans les 60 % du centre, apparition et disparition en 10 min |
+| `masses` | `{ type: 'plafond' \| 'visi' \| 'orage' \| 'brouillard', x, y, rayon_nm, dx, dy, debut_min, fin_min, plafond_ft, visi_m }` ; `x`, `y` à t = 0, même si la masse apparaît plus tard ; `dx`, `dy` en NM/h ; `id` facultatif ; `sommet_ft` facultatif, altitude du haut de la couche : au-dessus, on n'est plus dans les nuages ni dans la brume, mais le sol est caché, et la météo au sol reste celle qui compte pour se poser ; plein effet dans les 60 % du centre, apparition et disparition en 10 min |
 | `givrage` | facultatif : `[{ de_min, a_min }]`, périodes où le carburateur givre |
 | `coucher_min`, `nuit_min` | les deux, ou aucun |
 
