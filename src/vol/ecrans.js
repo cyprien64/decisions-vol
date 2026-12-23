@@ -1,5 +1,7 @@
 // Écrans de la version 2 : chaque fonction reçoit des données et renvoie du HTML. Aucun calcul de vol, aucun événement ici.
 // Structure et textes : Expérience utilisateur, d'après la maquette v2. Classes : v2.css.
+import { lireLibre } from './progression.js';
+
 const NBSP = '\u00a0';
 const html = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replaceAll('\'', '’')
   .replace(/ ([:;?!»])/g, `${NBSP}$1`).replace(/« /g, `«${NBSP}`);
@@ -29,20 +31,51 @@ export const ico = (nom) => `<svg class="icone" aria-hidden="true"><use href="ic
 const fond = (c = { moment: 'jour', temps: 'clair' }) => `<div class="fond ciel" data-moment="${c.moment}" data-temps="${c.temps}"></div>`;
 const HORS_ECRAN = 'style="position:absolute;clip-path:inset(50%)"';
 const titre = (t) => `<h1 tabindex="-1">${html(t)}</h1>`;
+const ligne = (attributs, nom, detail, valeur = '', actif = null) => `<button class="ligne" ${attributs}${actif === null ? '' : ` aria-pressed="${actif}"`}><strong>${html(nom)}</strong><small>${detail}</small>${valeur ? `<b>${valeur}</b>` : ''}</button>`;
+const MARGES = { conservee: ['ok', 'Marge conservée'], reduite: ['vigilance', 'Marge réduite'], perdue: ['danger', 'Marge perdue'] };
+const badge = (marge, texte) => `<span class="marge marge-${marge}">${ico(MARGES[marge][0])}${texte ?? MARGES[marge][1]}</span>`;
+const badgeCourt = (marge) => (MARGES[marge] ? badge(marge, { conservee: 'Conservée', reduite: 'Réduite', perdue: 'Perdue' }[marge]) : '');
+const FACTEUR = {
+  vent: ['Vent', 'vent'], carburant: ['Carburant', 'carburant'], plafond: ['Plafond', 'plafond'], visibilite: ['Visibilité', 'visibilite'], brouillard: ['Brouillard', 'pluie'], orage: ['Orage', 'orage'],
+  nuit: ['Nuit', 'coucher'], panne: ['Panne', 'puissance'], passagers: ['Passagers', 'passagers'], fatigue: ['Fatigue', 'attendre'], piste: ['Piste', 'terrain'], orientation: ['Orientation', 'cap'],
+};
+const enPhrase = (liste) => { const t = liste.filter((f) => FACTEUR[f]).map((f) => FACTEUR[f][0]).join(', '); return t && t[0] + t.slice(1).toLowerCase(); };
+const DIFFICULTES = ['', 'Facile', 'Moyen', 'Difficile'];
+// Une ligne avec une icône ; adresse : un lien vers une autre page, sinon un bouton
+const ligneIcone = ({ attributs, icone, nom, detail, valeur = '', adresse }) => `<${adresse ? `a href="${adresse}"` : 'button'} class="ligne ligne-icone" ${attributs ?? ''}>${ico(icone)}<strong>${html(nom)}</strong><small>${detail}</small>${valeur && `<b>${valeur}</b>`}</${adresse ? 'a' : 'button'}>`;
 
 // ---------- Rubriques ----------
 const RUBRIQUES = [['voler', 'Voler', 'avion'], ['decisions', 'Décisions', 'decisions'], ['debriefings', 'Débriefings', 'debriefings'], ['moi', 'Moi', 'moi'], ['aide', 'Aide', 'aide']];
 export const barre = (actuelle) => RUBRIQUES.map(([id, nom, icone]) => `<a href="#${id}"${id === actuelle ? ' aria-current="page"' : ''}>${ico(icone)}<span>${nom}</span></a>`).join('');
 
-export function voler({ missions, enCours, faites }) {
+const FAIT = `<span class="fait">${ico('ok')}Déjà volé</span>`;
+// faites : ids déjà volés ; filtre : facteur choisi dans « Moi », ou undefined
+export function voler({ missions, enCours, faites, filtre }) {
+  const prochain = missions.find((m) => !faites.has(m.id)) ?? missions[0];
+  const presents = Object.keys(FACTEUR).filter((f) => missions.some((m) => m.facteurs?.includes(f)));
+  const pour = (m) => `data-facteurs="${(m.facteurs ?? []).join(' ')}"`;
+  const detail = (m) => [DIFFICULTES[m.difficulte], enPhrase(m.facteurs ?? []) || html(m.theme)].join(' · ');
   return `${fond()}<div class="page"><div class="entete">${titre('Où vas-tu aujourd\'hui ?')}<p>Prépare ton vol, pilote-le, change d’avis quand tu veux.</p></div>
   ${enCours ? `<section class="bloc"><h2>Vol en cours</h2><p>${html(enCours.titre)}, ${heure(enCours.heure)}</p><div class="rang"><button class="principal" data-aller-a="vol">Reprendre</button></div></section>` : ''}
-  <div class="missions">${missions.map((m) => `<article class="bloc mission">${ico(m.icone)}<h2>${html(m.titre)}</h2><p>${html(m.resume)}</p>
-    <p class="discret">${html(m.theme)} · 3 à 8${NBSP}min · ${['', 'Facile', 'Moyen', 'Difficile'][m.difficulte]}${faites.has(m.id) ? ' · Déjà volé' : ''}</p>
-    <button class="${enCours ? '' : 'principal'}" data-aller-a="preparer/${m.id}">Préparer ce vol</button></article>`).join('')}
-    <article class="bloc mission">${ico('decisions')}<h2>Décisions rapides</h2><p>Cinq histoires à choix, sans carte.</p><p class="discret">4${NBSP}min chacune</p><button data-aller-a="decisions">Voir les histoires</button></article></div>
-  <p class="discret">Terrains, avion et météo fictifs. Outil d’entraînement : il ne remplace ni ton instructeur ni les documents officiels.</p></div>`.replaceAll(' :', `${NBSP}:`);
+  <div class="missions">${presents.length > 1 ? `<div class="filtre large" role="group" aria-label="Choisir par facteur"><button data-filtre="" aria-pressed="${!filtre}">Tous</button>${presents.map((f) => `<button data-filtre="${f}" aria-pressed="${f === filtre}">${ico(FACTEUR[f][1])}${FACTEUR[f][0]}</button>`).join('')}</div><p id="compte" role="status" ${HORS_ECRAN}></p>` : ''}
+    <article class="bloc mission large" ${pour(prochain)}>${ico(prochain.icone)}<h2>${html(prochain.titre)}</h2><p>${html(prochain.resume)}</p>
+      <p class="discret">${detail(prochain)}${faites.has(prochain.id) ? ' · Déjà volé' : ''}</p><button class="${enCours ? '' : 'principal'}" data-aller-a="preparer/${prochain.id}">Préparer ce vol</button></article>
+    ${missions.filter((m) => m !== prochain).map((m) => ligneIcone({ attributs: `${pour(m)} data-aller-a="preparer/${m.id}"`, icone: m.icone, nom: m.titre, detail: detail(m), valeur: faites.has(m.id) ? FAIT : '' })).join('')}
+    ${ligneIcone({ attributs: 'data-aller-a="libre"', icone: 'plus', nom: 'Vol libre', detail: 'Choisis ta carte et tes facteurs' })}</div>
+  <p class="discret">Un vol dure 3 à 8${NBSP}min. Terrains, avion et météo fictifs. Outil d’entraînement${NBSP}: il ne remplace ni ton instructeur ni les documents officiels.</p></div>`;
 }
+const coche = (type, champ, valeur, nom, icone, actif) => `<label class="case"><input type="${type}" name="${champ}" value="${valeur}"${actif ? ' checked' : ''}>${icone ? ico(icone) : ''}<span>${nom}</span></label>`;
+export const compte = (n, f) => (f ? `${n} vol${n > 1 ? 's' : ''} avec le facteur ${FACTEUR[f][0].toLowerCase()}` : 'Tous les vols');
+
+// ---------- Vol libre ----------
+// cartes : [{ id, depart, destination, nm, terrains }]
+export const libre = ({ cartes }) => `${fond()}<div class="page"><form id="form-libre" class="preparer">
+  <div class="entete large"><button type="button" data-aller-a="voler">Retour</button>${titre('Vol libre')}<p>Tu sais ce qui peut arriver, pas où ni quand.</p></div>
+  <section class="bloc"><h2><label for="carte-libre">Ta carte</label></h2><select id="carte-libre" name="carte">${cartes.map((c) => `<option value="${c.id}">${html(c.depart)} vers ${html(c.destination)}, ${Math.round(c.nm)} NM</option>`).join('')}</select>
+    <div class="cases cases-une">${coche('checkbox', 'retour', 'oui', 'Voler dans l’autre sens', 'demi-tour')}</div></section>
+  <fieldset class="bloc"><legend>La force des facteurs</legend><div class="cases cases-trois">${[['1', 'Légère'], ['2', 'Moyenne'], ['3', 'Forte']].map(([v, nom]) => coche('radio', 'force', v, nom, null, v === '2')).join('')}</div></fieldset>
+  <fieldset class="bloc large"><legend>Tes facteurs</legend><p class="discret">Un ou deux suffisent pour un premier essai. Aucun${NBSP}: un vol calme.</p><div class="cases">${Object.entries(FACTEUR).map(([f, [nom, icone]]) => coche('checkbox', 'facteurs', f, nom, icone)).join('')}</div></fieldset>
+  <div class="barre-depart barre-une"><button class="principal">Préparer ce vol</button></div></form></div>`;
 
 // ---------- Préparer ----------
 export const RESERVES = [30, 45, 60, 90];
@@ -53,7 +86,7 @@ export function resumePlan(plan) {
 }
 export function preparer({ mission, depart, destination, nm, litres, reserve_min, plan, bulletins, terrains, coucher, remplace }) {
   return `${fond()}<div class="page"><div class="preparer">
-  <div class="entete large"><button data-aller-a="voler">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p><dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
+  <div class="entete large"><button data-aller-a="${lireLibre(mission.id) ? 'libre' : 'voler'}">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p><dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
   <section class="bloc"><h2><label for="litres">Carburant${NBSP}: <output id="litres-valeur">${litres} litres</output></label></h2>
     <input type="range" id="litres" min="20" max="${mission.carburant.max_l}" step="1" value="${litres}">
     <p class="discret">Réservoir${NBSP}: ${mission.carburant.max_l} litres. Consommation prévue${NBSP}: ${mission.avion.conso_l_h}${NBSP}l/h. Distance${NBSP}: ${Math.round(nm)}${NBSP}NM.${mission.avion.travers_max_kt ? ` Vent de travers maximum${NBSP}: ${mission.avion.travers_max_kt}${NBSP}kt.` : ''}</p></section>
@@ -122,7 +155,6 @@ export const resumeVol = ({ hhmm, est, cible, cap, hauteur_ft, lieux }) => {
 
 // ---------- Feuilles ----------
 export const feuille = (nom, contenu) => `<div class="feuille"><div class="feuille-tete"><h2 id="feuille-titre">${html(nom)}</h2><button data-do="fermer">Fermer</button></div>${contenu}</div>`;
-const ligne = (attributs, nom, detail, valeur = '', actif = null) => `<button class="ligne" ${attributs}${actif === null ? '' : ` aria-pressed="${actif}"`}><strong>${html(nom)}</strong><small>${detail}</small>${valeur ? `<b>${valeur}</b>` : ''}</button>`;
 // l : { id, nom, nm, route, min, autonomie_min, carburant, revetement, ferme }
 export const ligneTerrain = (l, action = 'vers', nom = l.nom) => ligne(`data-${action}="${l.id}"`, nom,
   `${l.ferme ? 'Piste annoncée fermée · ' : ''}Piste ${l.qfu ? `${l.qfu} ` : ''}en ${l.revetement}${l.carburant ? ', carburant' : ''} · ${Math.round(l.nm)}${NBSP}NM ${versDirection(l.route)}`,
@@ -163,7 +195,6 @@ const FINS = {
 };
 const POSE = ['arrivee', 'deroute', 'campagne'];
 export const titreFin = (fin, nom) => FINS[fin.code](nom, fin.issue)[0];
-const MARGES = { conservee: ['ok', 'Marge conservée'], reduite: ['vigilance', 'Marge réduite'], perdue: ['danger', 'Marge perdue'] };
 const MOTIFS = { carburant: 'réserve entamée ensuite', plafond: 'plafond trop bas ensuite', visibilite: 'visibilité trop faible ensuite', orage: 'orage ensuite', nuit: 'nuit ensuite', ferme: 'piste fermée ensuite', vent: 'vent trop fort ensuite', piste: 'piste trop courte' };
 
 function courbe(points, champ, { nom, format, reference }) {
@@ -189,7 +220,6 @@ export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siPa
   }
   const arrivee = b.points.at(-1);
   const dest = b.terrains.find((x) => x.id === mission.destination);
-  const [icone, nomMarge] = MARGES[b.marge];
   const alt = b.moment_cle?.alternative;
   const occasion = !dest.su.encore && dest.su.s !== null ? `Après ${h(dest.su.s)}, ${html(dest.nom)} n’était plus accessible avec ${reserve_min}${NBSP}min de réserve.`
     : dest.su.s === null ? `Dès le départ, ${html(dest.nom)} n’était pas accessible avec ${reserve_min}${NBSP}min de réserve.` : `${html(dest.nom)} est resté accessible avec ${reserve_min}${NBSP}min de réserve jusqu’au bout.`;
@@ -198,7 +228,7 @@ export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siPa
   const dit = (x) => (x.encore ? 'jusqu’à la fin' : x.s === null ? 'jamais' : `jusqu’à ${h(x.s)}`);
   return `${fond(ciel)}<div class="page"><div class="debrief">
   <div class="entete large">${titre(t)}<p>${html(texte)}</p>${POSE.includes(b.fin.code) ? `<p class="gros">${duree(arrivee.autonomie_min)}</p><p>d’autonomie restante. Ta réserve de ${limite_min}${NBSP}min est ${arrivee.autonomie_min >= limite_min ? 'respectée' : 'entamée'}.</p>` : ''}</div>
-  <section class="bloc"><h2>La dernière occasion sûre</h2><p><span class="marge marge-${b.marge}">${ico(icone)}${nomMarge}</span></p><p><strong>${occasion}</strong></p>
+  <section class="bloc"><h2>La dernière occasion sûre</h2><p>${badge(b.marge)}</p><p><strong>${occasion}</strong></p>
     ${alt ? `<p>À ${h(b.moment_cle.s)}, tu pouvais encore aller à ${html(nomDe(alt.terrain))}${NBSP}: posé à ${h(alt.pose_s)}, avec ${duree(alt.autonomie_min)} d’autonomie.</p>` : ''}
     ${b.chance ? '<p>Tu es arrivé, mais la chance a compté autant que tes décisions.</p>' : ''}
     <details${b.terrains.every((x) => x.su.encore) ? '' : ' open'}><summary>Terrain par terrain</summary><ul class="occasions">${b.terrains.map((x) => `<li>${html(x.nom)}${NBSP}: <strong>${dit(x.su)}</strong>${!x.su.encore && x.su.motif ? `, ${MOTIFS[x.su.motif]}` : ''}<div class="piste"><i style="width:${part(x.su).toFixed(0)}%"></i></div>${dit(x.reel) !== dit(x.su) ? `<small class="discret">Avec le vrai temps, que tu ne pouvais pas connaître${NBSP}: ${dit(x.reel)}.</small>` : ''}</li>`).join('')}</ul></details></section>
@@ -214,13 +244,33 @@ export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siPa
 export const relireTexte = (p, hhmm) => `${heure(hhmm)}${NBSP}: autonomie ${duree(p.autonomie_min)}, ${p.phase === 'sol' || p.vsol_kt === 0 ? 'au sol' : `vitesse sol ${p.vsol_kt}${NBSP}kt`}, ${p.plafond_ft === null || p.plafond_ft > 8000 ? 'pas de plafond' : `vrai plafond ${pieds(p.plafond_ft)}`}.`;
 
 // ---------- Débriefings, décisions, moi, aide ----------
-export const debriefings = (vols) => `${fond()}<div class="page"><div class="entete">${titre('Débriefings')}<p>${vols.length ? 'Tes vols passés, à revoir ou à rejouer depuis une minute choisie.' : 'Tes vols terminés apparaîtront ici.'}</p></div>
-  ${vols.length ? `<section class="bloc">${vols.map((v, i) => ligne(`data-aller-a="debriefing/${i}"`, v.titre, `${html(v.fin)} · ${v.date}`)).join('')}</section>` : '<div class="rang"><button class="principal" data-aller-a="voler">Choisir un vol</button></div>'}</div>`;
-export const decisions = () => `${fond()}<div class="page"><div class="entete">${titre('Décisions rapides')}<p>Cinq histoires courtes : tu lis, tu choisis, puis tu débriefes.</p></div>
-  <section class="bloc"><p>Ta progression de la première version est gardée.</p><div class="rang"><a class="principal" id="ouvrir-decisions" href="${globalThis.FICHIERS ? 'https://cyprien64.github.io/decisions-vol/" target="_blank" rel="noopener' : 'decisions.html'}">Ouvrir les cinq histoires</a></div></section></div>`;
-export const moi = ({ vols, reserve_min }) => `${fond()}<div class="page"><div class="entete">${titre('Moi')}<p>${vols} vol${vols > 1 ? 's' : ''} débriefé${vols > 1 ? 's' : ''} sur cet appareil.</p></div>
-  <section class="bloc"><h2 id="titre-reserve">Ta réserve habituelle</h2><div class="choix" role="group" aria-labelledby="titre-reserve">${RESERVES.map((v) => `<button data-reserve="${v}" aria-pressed="${v === reserve_min}">${v}${NBSP}min</button>`).join('')}</div></section>
-  <section class="bloc"><h2>Tes données</h2><p>Elles restent dans ce navigateur. Rien n’est envoyé.</p></section></div>`;
+const definitions = (liste) => liste.map(([mot, sens]) => `<div><dt>${mot}</dt><dd>${sens}</dd></div>`).join('');
+const LIRE = [
+  ['Ta marge', 'Elle juge tes décisions avec ce que tu savais, pas le résultat.'],
+  ['Ta dernière occasion sûre', 'La dernière minute où chaque terrain restait accessible.'],
+  ['Une autre fin', 'Rejoue le vol depuis la minute de ton choix.'],
+];
+// vols : [{ titre, fin, date, marge, facteurs }], du plus récent au plus ancien
+export const debriefings = (vols) => `${fond()}<div class="page"><div class="entete">${titre('Débriefings')}<p>${vols.length ? 'Tes vols passés, avec la marge que tu as gardée.' : 'Après chaque vol, tu retrouveras ici tes décisions.'}</p></div>
+  ${vols.length ? `<div class="missions">${vols.map((v, i) => ligneIcone({ attributs: `data-aller-a="debriefing/${i}"`, icone: v.icone, nom: v.titre, detail: `${html(v.fin)}<br>${v.date}`, valeur: badgeCourt(v.marge) })).join('')}</div>
+  <div class="rang suite"><button data-aller-a="moi">Voir ta progression</button></div>`
+    : `<section class="bloc"><h2>Ce que tu y verras</h2><dl class="definitions">${definitions(LIRE)}</dl><div class="rang"><button class="principal" data-aller-a="voler">Choisir un vol</button></div></section>`}</div>`;
+
+// histoires : scenarios/index.json ; faites : ids déjà lus dans la version 1
+const VERS_HISTOIRES = globalThis.FICHIERS ? 'https://cyprien64.github.io/decisions-vol/decisions.html' : 'decisions.html';
+const ICONE_THEME = { Météo: 'plafond', Carburant: 'carburant', Terrain: 'terrain', Lumière: 'coucher', 'Facteur humain': 'passagers' };
+export const decisions = ({ histoires, faites }) => `${fond()}<div class="page"><div class="entete">${titre('Décisions rapides')}<p>Des histoires à choix, sans carte. Tu lis, tu choisis, tu débriefes.</p></div>
+  <div class="missions">${histoires.map((h) => ligneIcone({ adresse: `${VERS_HISTOIRES}#${h.id}`, icone: ICONE_THEME[h.theme] ?? 'decisions', nom: h.titre, detail: `${html(h.resume)}<br>${DIFFICULTES[h.difficulte]} · ${h.duree_jeu_min}${NBSP}min`, valeur: faites.has(h.id) ? `<span class="fait">${ico('ok')}Déjà lue</span>` : '' })).join('')}</div></div>`;
+
+// progres : progression() ; vols : nombre de vols débriefés
+export const moi = ({ vols, reserve_min, progres }) => `${fond()}<div class="page"><div class="entete">${titre('Moi')}<p>${vols ? `${vols} vol${vols > 1 ? 's' : ''} débriefé${vols > 1 ? 's' : ''} sur cet appareil.` : 'Ta progression se remplira après ton premier vol.'}</p></div>
+  ${progres.length ? `<section class="bloc"><h2>Ta progression par facteur</h2><p class="discret">La marge de ton dernier vol avec chaque facteur. Touche un facteur pour voir ses vols.</p><div class="missions">${progres.map((p) => ligneIcone({ attributs: `data-aller-a="voler/${p.facteur}"`, icone: FACTEUR[p.facteur][1], nom: FACTEUR[p.facteur][0], detail: p.vols ? `${p.vols} vol${p.vols > 1 ? 's' : ''}` : 'Pas encore volé', valeur: badgeCourt(p.marge) })).join('')}</div></section>` : ''}
+  <section class="bloc"><h2 id="titre-reserve">Ta réserve habituelle</h2><p class="discret">Elle sera proposée à chaque préparation.</p><div class="choix" role="group" aria-labelledby="titre-reserve">${RESERVES.map((v) => `<button data-reserve="${v}" aria-pressed="${v === reserve_min}">${v}${NBSP}min</button>`).join('')}</div></section>
+  <section class="bloc"><h2>Tes données</h2><p>Elles restent dans ce navigateur. Rien n’est envoyé. Pour les retrouver sur un autre appareil, enregistre un fichier ici, puis ouvre-le là-bas.</p>
+    <div class="rang suite"><button data-do="exporter"${vols ? '' : ' disabled'}>Enregistrer mes débriefings</button><button data-do="importer">Ouvrir un fichier</button><button data-do="effacer">Tout effacer</button></div>
+    <input type="file" id="fichier" accept="application/json,.json" hidden><p id="etat-donnees" role="status"></p></section></div>`;
+export const feuilleEffacer = () => feuille('Tout effacer ?', '<p>Tes débriefings, ton vol en cours, ta réserve et ta progression dans les décisions rapides seront supprimés de cet appareil. C’est définitif.</p><button class="principal" data-do="effacer-oui">Oui, tout effacer</button>');
+export const importes = (n) => (n === null ? 'Ce fichier ne contient pas de débriefings.' : n ? `${n} débriefing${n > 1 ? 's' : ''} ajouté${n > 1 ? 's' : ''}.` : 'Ces débriefings sont déjà ici.');
 const PREMIER_VOL = [
   ['Prépare', 'Lis la météo, choisis ton carburant et ta réserve, puis touche Partir.'],
   ['Fais passer le temps', 'Touche ×10, ×30 ou ×60. Pause l’arrête. Le temps s’arrête aussi quand on te parle.'],
@@ -244,7 +294,6 @@ const GLOSSAIRE = [
   ['VFR', 'Vol à vue\u00a0: tu dois voir dehors et rester hors des nuages.'],
   ['Vitesse sol', 'Vitesse réelle au-dessus du sol\u00a0: celle de l’avion dans l’air, corrigée du vent.'],
 ];
-const definitions = (liste) => liste.map(([mot, sens]) => `<div><dt>${mot}</dt><dd>${sens}</dd></div>`).join('');
 // r : REGLES du moteur, pour que l'aide dise toujours les vraies valeurs
 export const aide = (r) => `${fond()}<div class="page"><div class="entete">${titre('Aide')}<p>Ton premier vol en quatre étapes.</p></div>
   <section class="bloc"><h2>Ton premier vol</h2><ol class="etapes">${PREMIER_VOL.map(([nom, texte]) => `<li><strong>${nom}.</strong> ${texte}</li>`).join('')}</ol><div class="rang"><button class="principal" data-aller-a="voler">Choisir un vol</button></div></section>

@@ -6,7 +6,10 @@ import { REGLES, actionsPossibles, agir, avancer, avionDe, demarrer, enVol, esti
 import { analyser, prevoir, reserveDe, versTerrain } from './analyse.js';
 import { metar, taf } from './bulletin.js';
 import { derniereObservation, distance, solA, terrain } from './monde.js';
-import { ecrire, lire, ranger } from './carnet.js';
+import { effacer, ecrire, fusionner, lire, ranger } from './carnet.js';
+import { creerVolLibre } from './libre.js';
+import { facteursDe, idLibre, lireLibre, progression } from './progression.js';
+import { lire as lireHistoires } from '../stockage.js';
 
 const $ = (s) => document.querySelector(s);
 const appli = $('#appli');
@@ -46,8 +49,14 @@ async function json(chemin) {
   }
   return charges.get(chemin);
 }
-const chargerMission = (id) => json(`missions/${encodeURIComponent(id)}.json`);
-const titreDe = (id) => missions.find((m) => m.id === id)?.titre ?? id;
+async function chargerMission(id) {
+  const l = lireLibre(id);
+  const carte = await json(`missions/${encodeURIComponent(l ? l.carte : id)}.json`);
+  if (!l) return carte;
+  const [depart, destination] = l.retour ? [carte.destination, carte.depart] : [carte.depart, carte.destination];
+  return { ...creerVolLibre(carte, { depart, destination, facteurs: l.facteurs, force: l.force }), id };
+}
+const titreDe = (id) => (lireLibre(id) ? 'Vol libre' : missions.find((m) => m.id === id)?.titre ?? id);
 const nomDe = (id) => (id ? terrain(mission, id).nom : '');
 const hA = (s) => heureA(mission, s);
 
@@ -68,12 +77,20 @@ function refaire(vol) {
 
 // ---------- Navigation : l'adresse dit l'écran, « Précédent » marche donc partout ----------
 const RENDU = {
-  voler() {
+  voler(facteur) {
     const v = carnet.vol;
     appli.innerHTML = ecrans.voler({
       missions, faites: new Set(carnet.debriefings.map((d) => d.mission)),
-      enCours: v && { titre: titreDe(v.mission), heure: v.heure ?? '' },
+      enCours: v && { titre: titreDe(v.mission), heure: v.heure ?? '' }, filtre: facteur,
     });
+    if (facteur) filtrer(facteur);
+  },
+  async libre() {
+    const cartes = await Promise.all(missions.map((m) => chargerMission(m.id)));
+    appli.innerHTML = ecrans.libre({ cartes: cartes.map((c) => {
+      const [d, a] = [terrain(c, c.depart), terrain(c, c.destination)];
+      return { id: c.id, depart: d.nom, destination: a.nom, nm: distance(d, a) };
+    }) });
   },
   async preparer(id) {
     mission = await chargerMission(id);
@@ -114,6 +131,7 @@ const RENDU = {
     mission = await chargerMission(vol.mission);
     const b = analyser(mission, vol.journal, vol.s, vol.limites);
     revu = { vol, b };
+    if (vol.marge !== b.marge) { vol.marge = b.marge; ecrire(carnet); } // pour les listes, sans refaire l'analyse
     const auSol = b.fin.code === 'reste_au_sol';
     const essai = auSol && rejouer(mission, [{ s: vol.s, type: 'partir', carburant_l: vol.litres ?? mission.carburant.defaut_l }], vol.s + 12 * 3600);
     const p = b.points.at(-1);
@@ -128,13 +146,13 @@ const RENDU = {
     return undefined;
   },
   debriefings() {
-    appli.innerHTML = ecrans.debriefings(carnet.debriefings.map((v) => ({ titre: titreDe(v.mission), fin: v.fin ?? '', date: new Date(v.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) })));
+    appli.innerHTML = ecrans.debriefings(carnet.debriefings.map((v) => ({ titre: titreDe(v.mission), icone: missions.find((m) => m.id === v.mission)?.icone ?? 'avion', marge: v.marge, fin: v.fin ?? '', date: new Date(v.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) })));
   },
-  decisions() { appli.innerHTML = ecrans.decisions(); },
-  moi() { appli.innerHTML = ecrans.moi({ vols: carnet.debriefings.length, reserve_min: carnet.limites.reserve_min }); },
+  async decisions() { appli.innerHTML = ecrans.decisions({ histoires: await json('scenarios/index.json'), faites: new Set(Object.keys(lireHistoires().termines)) }); },
+  moi() { appli.innerHTML = ecrans.moi({ vols: carnet.debriefings.length, reserve_min: carnet.limites.reserve_min, progres: progression(carnet.debriefings, missions) }); },
   aide() { appli.innerHTML = ecrans.aide(REGLES); },
 };
-const RUBRIQUE = { preparer: 'voler', debriefing: 'debriefings' };
+const RUBRIQUE = { preparer: 'voler', libre: 'voler', debriefing: 'debriefings' };
 
 let adresse = location.hash.slice(1) || 'voler';
 async function montrer() {
@@ -166,6 +184,13 @@ const suivreAdresse = () => { // « Précédent », « Suivant », ou adresse ta
 };
 addEventListener('popstate', suivreAdresse);
 addEventListener('hashchange', suivreAdresse);
+
+function filtrer(facteur) { // sans refaire l'écran : la place et le focus ne bougent pas
+  let n = 0;
+  for (const x of appli.querySelectorAll('[data-facteurs]')) { x.hidden = Boolean(facteur) && !x.dataset.facteurs.split(' ').includes(facteur); n += !x.hidden; }
+  for (const b of appli.querySelectorAll('[data-filtre]')) b.setAttribute('aria-pressed', b.dataset.filtre === facteur);
+  $('#compte').textContent = ecrans.compte(n, facteur);
+}
 
 // ---------- Préparer ----------
 const auDepart = () => (prep.retard ? agir(demarrer(mission), mission, { type: 'patienter', minutes: prep.retard }) : demarrer(mission));
@@ -337,6 +362,21 @@ const FAIRE = {
   'cap-ok': () => ordre({ type: 'cap', cap: Number($('#cap').value) }),
   'campagne-confirmer': () => ouvrir(ecrans.feuilleCampagne()),
   patienter: () => ordre({ type: 'patienter', minutes: 30 }),
+  exporter() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ debriefings: carnet.debriefings })], { type: 'application/json' }));
+    a.download = 'decisions-en-vol.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  },
+  importer: () => $('#fichier').click(),
+  effacer: () => ouvrir(ecrans.feuilleEffacer()),
+  'effacer-oui'() {
+    effacer();
+    carnet = lire();
+    e = null;
+    montrer();
+  },
   rejouer() {
     const s = revu.b.points[Number($('#relire').value)].s;
     const vol = { ...revu.vol, s, journal: revu.vol.journal.filter((a) => a.s < s), lus: undefined };
@@ -360,6 +400,7 @@ document.addEventListener('click', (ev) => {
   if (!b) return;
   const d = b.dataset;
   if (d.allerA) aller(d.allerA);
+  else if (d.filtre !== undefined) filtrer(d.filtre);
   else if (d.temps !== undefined) { const v = Number(d.temps); if (v) while (attente().length) lu(false); temps(v); }
   else if (d.reserve) {
     carnet.limites = { ...carnet.limites, reserve_min: Number(d.reserve) };
@@ -382,6 +423,19 @@ document.addEventListener('input', (ev) => {
   if (ev.target.id === 'litres') { prep.litres = v; $('#litres-valeur').textContent = `${v} litres`; montrerPlan(); }
   if (ev.target.id === 'relire') relire(v);
   if (ev.target.id === 'cap') $('#cap-valeur').textContent = ecrans.degres(v);
+});
+document.addEventListener('change', async (ev) => {
+  if (ev.target.id !== 'fichier' || !ev.target.files[0]) return;
+  const [suivant, n] = fusionner(carnet, await ev.target.files[0].text(), missions);
+  carnet = suivant;
+  ecrire(carnet);
+  await montrer();
+  $('#etat-donnees').textContent = ecrans.importes(n);
+});
+document.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const f = new FormData(ev.target);
+  aller(`preparer/${idLibre({ carte: f.get('carte'), facteurs: f.getAll('facteurs'), force: f.get('force'), retour: f.has('retour') })}`);
 });
 document.addEventListener('keydown', (ev) => {
   if (ecran !== 'vol' || !e || feuille.open || ev.metaKey || ev.ctrlKey || ev.altKey) return;
@@ -417,7 +471,7 @@ addEventListener('resize', () => { if (ecran === 'vol' && carte) placerCarte(); 
 
 try {
   missions = await json('missions/index.json');
-  if (carnet.vol && !missions.some((m) => m.id === carnet.vol.mission)) carnet.vol = null; // mission retirée du site
+  if (carnet.vol && !missions.some((m) => m.id === (lireLibre(carnet.vol.mission)?.carte ?? carnet.vol.mission))) carnet.vol = null; // mission retirée du site
   await montrer();
   document.fonts?.ready.then(() => { if (ecran === 'vol' && e) dessiner(); });
 } catch (x) { console.error(x); appli.innerHTML = ecrans.erreur(); }
