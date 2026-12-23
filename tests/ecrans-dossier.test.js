@@ -33,6 +33,7 @@ test('sommaire : seulement les volets connus', () => {
 test('masse : refus avec le chiffre, seulement au-dessus du maximum', () => {
   assert.equal(refusMasse({ total_kg: 900, max_kg: 900 }), '');
   assert.match(refusMasse({ total_kg: 932, max_kg: 900 }), /932.kg, soit 32.kg/);
+  assert.match(refusMasse({ total_kg: 800, max_kg: 900, charge_kg: 330, charge_max_kg: 325 }), /Trop de charge.*5.kg/);
   assert.match(bilanMasse({ ...DOSSIER.masse, total_kg: 932 }), /class="refus"/);
 });
 

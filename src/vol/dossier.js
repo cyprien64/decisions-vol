@@ -10,7 +10,7 @@ const pluriel = (n, mot) => `${n}${NBSP}${mot}${n > 1 ? 's' : ''}`;
 
 // d : { meteo, notams, terrains, navigation, masse } ; un volet sans données n'est pas proposé.
 const VOLETS = {
-  meteo: { nom: 'Météo', icone: 'plafond', resume: (d) => [`${d.meteo.bulletins.length}${NBSP}METAR`, d.meteo.bulletins.some((b) => b.taf) && 'TAF', d.meteo.carte && 'carte', d.meteo.vents && 'vents'].filter(Boolean).join(', ') },
+  meteo: { nom: 'Météo', icone: 'plafond', resume: (d) => [`${d.meteo.bulletins.length}${NBSP}METAR`, d.meteo.bulletins.some((b) => b.taf) && 'TAF', d.meteo.cartes?.length && 'carte', d.meteo.vents && 'vents'].filter(Boolean).join(', ') },
   notam: { nom: 'NOTAM', icone: 'source', resume: (d) => { const n = d.notams.filter((x) => x.retenu).length; return `${pluriel(d.notams.length, 'message')}${n ? `, ${n}${NBSP}dans tes notes` : ''}`; } },
   terrains: { nom: 'Terrains', icone: 'terrain', resume: (d) => pluriel(d.terrains.length, 'fiche') },
   navigation: { nom: 'Navigation', icone: 'aller-vers', resume: (d) => { const { via, points, alt_ft } = d.navigation.choix; return `${via ? `Par ${html(points.find((p) => p.id === via).nom)}` : 'Route directe'}, ${nombre(alt_ft)}${NBSP}ft`; } },
@@ -23,28 +23,32 @@ export const volets = (d) => Object.keys(VOLETS).filter((v) => { const x = d[CLE
 export const sommaire = ({ id, d, ouverts }) => `<section class="bloc large"><h2>Ton dossier de vol</h2><div class="missions">${volets(d).map((v) => ligneIcone({
   attributs: `data-aller-a="dossier/${id}/${v}"`, icone: VOLETS[v].icone, nom: VOLETS[v].nom, detail: VOLETS[v].resume(d), valeur: ouverts.has(v) ? `<span class="fait">${ico('ok')}Ouvert</span>` : '',
 })).join('')}</div></section>`;
-export const refusMasse = ({ total_kg, max_kg }) => (total_kg > max_kg ? `Trop lourd pour partir${NBSP}: ${kg(total_kg)}, soit ${kg(total_kg - max_kg)} de plus que le maximum.` : '');
+// Deux limites : la masse de l'avion, et la charge (personnes et bagages) quand la mission en donne une.
+export function refusMasse({ total_kg, max_kg, charge_kg = 0, charge_max_kg = Infinity }) {
+  if (total_kg > max_kg) return `Trop lourd pour partir${NBSP}: ${kg(total_kg)}, soit ${kg(total_kg - max_kg)} de plus que le maximum.`;
+  return charge_kg > charge_max_kg ? `Trop de charge pour partir${NBSP}: ${kg(charge_kg)} de personnes et de bagages, soit ${kg(charge_kg - charge_max_kg)} de plus que le maximum.` : '';
+}
 
 // groupes : [{ groupe, sens }], dans l'ordre du message
 const decoder = (groupes) => (groupes?.length ? `<details class="decoder"><summary>Décoder</summary><dl class="decode">${groupes.map((g) => `<div><dt>${html(g.groupe)}</dt><dd>${html(g.sens)}</dd></div>`).join('')}</dl></details>` : '');
 const brut = (texte) => `<p class="brut">${String(texte).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</p>`;
 
 // ---------- Météo ----------
-// bulletins : [{ nom, code, metar, metar_groupes, taf, taf_groupes }] ; carte : { svg, legende, validite } ; vents : [{ alt_ft, dir, kt }]
+// bulletins : [{ nom, code, metar, metar_groupes, taf, taf_groupes }] ; cartes : une carteTemps() de planches.js par heure ; cartes_groupes : leurs codes ; vents : [{ alt_ft, dir, kt }]
 const meteo = ({ meteo: m }) => `${m.bulletins.map((b) => `<section class="bloc bulletin"><h2>${html(b.nom)} <span class="code">${html(b.code)}</span></h2>${brut(b.metar)}${decoder(b.metar_groupes)}${b.taf ? brut(b.taf) + decoder(b.taf_groupes) : '<p class="discret">Pas de TAF pour ce terrain.</p>'}</section>`).join('')}
-  ${m.carte ? `<section class="bloc"><h2>Temps significatif</h2><figure class="temsi">${m.carte.svg}<figcaption>${html(m.carte.legende)}</figcaption></figure><p class="discret">Prévision valable à ${heure(m.carte.validite)} UTC.</p></section>` : ''}
+  ${m.cartes?.length ? `<section class="bloc"><h2>Temps significatif prévu</h2>${m.cartes.join('')}${decoder(m.cartes_groupes)}</section>` : ''}
   ${m.vents ? `<section class="bloc"><h2>Vents prévus en altitude</h2><table class="tableau"><thead><tr><th scope="col">Altitude</th><th scope="col">Vient du</th><th scope="col">Vitesse</th></tr></thead><tbody>${m.vents.map((v) => `<tr><th scope="row">${nombre(v.alt_ft)}${NBSP}ft</th><td>${degres(v.dir)}</td><td>${v.kt}${NBSP}kt</td></tr>`).join('')}</tbody></table></section>` : ''}`;
 
 // ---------- NOTAM ----------
 // notams : [{ id, brut, groupes, retenu }], dans l'ordre de publication, jamais triés pour le pilote
 export const boutonNote = (id, retenu) => `<button data-notam="${html(id)}" aria-pressed="${retenu}">${retenu ? 'Dans tes notes' : 'Garder dans mes notes'}</button>`;
-const notam = ({ notams }) => `<p class="discret large sur-ciel">Garde ceux qui comptent pour toi${NBSP}: tu les retrouveras en vol.</p>${notams.map((n) => `<article class="bloc notam"><h2 class="code">${html(n.id)}</h2>${brut(n.brut)}${decoder(n.groupes)}<div class="rang">${boutonNote(n.id, n.retenu)}</div></article>`).join('')}`;
+const notam = ({ notams }) => `<p class="discret large sur-ciel">Garde ceux qui comptent pour toi${NBSP}: tu les retrouveras en vol.</p>${notams.map((n) => `<article class="bloc notam"><h2 style="position:absolute;clip-path:inset(50%)">NOTAM ${html(n.id)}</h2>${brut(n.brut)}${decoder(n.groupes)}<div class="rang">${boutonNote(n.id, n.retenu)}</div></article>`).join('')}`;
 
 // ---------- Terrains ----------
-// terrains : [{ nom, code, role, alt_ft, nm, route, pistes: [{ qfu, long_m, revetement }], circuit, services, eclaire, consignes, plan }] ; plan : SVG de Graphisme
+// terrains : [{ nom, code, role, alt_ft, nm, route, pistes: [{ qfu, long_m, revetement }], circuit, services, eclaire, consignes, plan }] ; plan : planTerrain() de planches.js
 const SERVICES = { carburant: 'Carburant' };
 const fiche = (t) => `<article class="bloc fiche"><h2>${html(t.nom)} <span class="code">${html(t.code)}</span></h2><p class="discret">${t.role ? `${html(t.role)}. ` : ''}${t.nm ? `À ${Math.round(t.nm)}${NBSP}NM ${versDirection(t.route)} du départ.` : ''}</p>
-  ${t.plan ? `<figure class="plan">${t.plan}</figure>` : ''}
+  ${t.plan ?? ''}
   <dl class="donnees">${[
     ['Altitude', `${nombre(t.alt_ft)}${NBSP}ft`],
     ...t.pistes.map((p) => [`Piste ${p.qfu ?? ''}`, `${nombre(p.long_m)}${NBSP}m, ${p.revetement === 'dur' ? 'revêtue' : `en ${p.revetement}`}`]),
@@ -70,9 +74,9 @@ const navigation = ({ navigation: n }) => `<section class="bloc large"><h2>Journ
 export const blocJournal = (n) => `${journal(n)}<p>Il te resterait <strong>${Math.round(n.total.reste_l)}${NBSP}litres</strong>, soit ${duree(n.total.reste_min)}.</p>`;
 
 // ---------- Masse ----------
-// masse : { vide_kg, passagers: [{ nom, kg, a_bord, impose }], bagages_kg, bagages_max_kg, litres, max_l, carburant_kg, total_kg, max_kg }
-export const bilanMasse = (m) => `<p class="gros">${nombre(m.total_kg)}<small>kg</small></p><p>pour ${kg(m.max_kg)} au maximum.</p><div class="piste"><i style="width:${Math.min(100, (m.total_kg / m.max_kg) * 100).toFixed(1)}%"></i></div>
-  <dl class="donnees">${[['Avion vide', m.vide_kg], ['Personnes', m.passagers.filter((p) => p.a_bord).reduce((s, p) => s + p.kg, 0)], ['Bagages', m.bagages_kg], ['Carburant', m.carburant_kg]].map(([a, b]) => `<div><dt>${a}</dt><dd>${kg(b)}</dd></div>`).join('')}</dl>${refusMasse(m) ? `<p class="refus">${refusMasse(m)} Enlève du carburant, des bagages ou un passager.</p>` : ''}`;
+// masse : { vide_kg, passagers: [{ nom, kg, a_bord, impose }], bagages_kg, bagages_max_kg, litres, max_l, carburant_kg, total_kg, max_kg, charge_kg, charge_max_kg }
+export const bilanMasse = (m) => `<p class="gros">${nombre(m.total_kg)}<small>kg</small></p><p>pour ${kg(m.max_kg)} au maximum.${m.charge_max_kg ? ` Personnes et bagages${NBSP}: ${kg(m.charge_kg)} sur ${kg(m.charge_max_kg)}.` : ''}</p><div class="piste"><i style="width:${Math.min(100, (m.total_kg / m.max_kg) * 100).toFixed(1)}%"></i></div>
+  <dl class="donnees">${[['Avion vide', m.vide_kg], ['Personnes', m.passagers.filter((p) => p.a_bord).reduce((s, p) => s + p.kg, 0)], ['Bagages', m.bagages_kg], ['Carburant', m.carburant_kg]].map(([a, b]) => `<div><dt>${a}</dt><dd>${kg(b)}</dd></div>`).join('')}</dl>${refusMasse(m) ? `<p class="refus">${refusMasse(m)}</p>` : ''}`;
 const masse = ({ masse: m }) => `<section class="bloc"><h2>Masse au départ</h2><div id="bilan-masse" aria-live="polite">${bilanMasse(m)}</div></section>
   <section class="bloc"><h2>À bord</h2><div class="cases cases-une">${m.passagers.map((p, i) => (p.impose ? `<p class="impose">${html(p.nom)}, ${kg(p.kg)}</p>` : `<label><input type="checkbox" name="passager" value="${i}"${p.a_bord ? ' checked' : ''}><span>${html(p.nom)}, ${kg(p.kg)}</span></label>`)).join('')}</div>
     ${reglage('bagages', 'Bagages', m.bagages_kg, m.bagages_max_kg, 'kg', 0)}${reglage('litres', 'Carburant', m.litres, m.max_l, 'litres', 20)}</section>`;
