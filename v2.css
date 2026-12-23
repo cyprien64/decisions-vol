@@ -107,6 +107,19 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .mission h2,.mission p{margin:0}
 .mission>.icone{width:44px;height:44px;padding:10px;border-radius:50%;background:var(--action-pale);color:var(--action)}
 .mission button{margin-top:auto}
+.missions+.bloc{margin-top:12px}
+/* Facteurs d'une mission : <ul class="facteurs"><li>icône + mot</li></ul>. Une seule teinte : la pastille informe, elle ne juge pas. */
+.facteurs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0;padding:0;list-style:none}
+.facteurs li,.facteurs li+li{display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 10px 4px 8px;border-radius:99px;background:var(--creux);color:var(--encre);font-size:.8125rem;font-weight:600;line-height:1.3}
+.facteurs .icone{width:18px;height:18px;color:var(--action)}
+/* Vol libre : <div class="cases"><label><input type="checkbox">icône<span>mot</span></label></div> */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,152px),1fr));gap:8px}
+.cases label{display:flex;align-items:center;gap:7px;min-height:48px;padding:8px;border:1.5px solid var(--bord);border-radius:var(--rayon-m);background:var(--panneau);font-size:.9375rem;font-weight:600;cursor:pointer}
+.cases input{flex:none;order:3;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--action)}
+.cases .icone{flex:none;width:20px;height:20px;color:var(--action)}
+.cases label:has(:checked){border-color:var(--action);background:var(--action-pale);box-shadow:inset 0 0 0 1px var(--action)}
+.cases label:has(:focus-visible){outline:3px solid var(--action);outline-offset:3px}
+.cases input:focus-visible{outline:0}
 .resume-vol{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin-top:18px}
 .resume-vol div{display:flex;flex-direction:column}
 .resume-vol dt{order:2;font-size:.875rem}
@@ -116,7 +129,9 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 details{border-top:1px solid var(--trait);margin-top:12px}
 summary{min-height:44px;padding:11px 0;cursor:pointer;font-weight:600;color:var(--action)}
 .brut{font:.875rem/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--creux);border-radius:10px;padding:10px 12px}
-.barre-depart{position:sticky;bottom:calc(var(--bas) + 72px);z-index:3;display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;padding:8px;background:var(--panneau);border-radius:var(--rayon);box-shadow:var(--ombre)}
+.barre-depart{position:sticky;bottom:calc(var(--bas) + 63px);z-index:3;display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:0 -16px;padding:10px 16px;background:var(--panneau);border-top:1px solid var(--trait)}
+/* Sur téléphone, la barre Partir est soudée à la barre du bas : les blocs passent nettement dessous. */
+.page:has(.barre-depart){padding-bottom:calc(var(--bas) + 63px)}
 .barre-depart button{min-height:54px;padding:6px 4px;line-height:1.2}
 
 /* ---------- Voler ---------- */
@@ -192,7 +207,8 @@ dialog::backdrop{background:rgb(6 14 24/.45)}
   .preparer .bloc,.debrief .bloc{margin:0}
   .large{grid-column:1/-1}
   .resume-vol{justify-content:start;gap:56px}
-  .barre-depart{bottom:16px;grid-column:1/-1}
+  .barre-depart{bottom:16px;grid-column:1/-1;margin:0;padding:8px;border:0;border-radius:var(--rayon);box-shadow:var(--ombre)}
+  .page:has(.barre-depart){padding-bottom:32px}
   .haut{inset:16px auto auto 16px;width:372px}
   .bas{inset:auto 16px 16px auto;width:372px}
   .chiffres{padding:20px 22px;gap:18px 14px}

@@ -40,4 +40,8 @@ dessinerCarte(ctx, { x, y, echelle, largeur, hauteur }, {             // à chaq
 - Page : `<div class="fond ciel">` fixe derrière, puis `<main class="page">` avec un `.entete`, puis les `.bloc`.
 - Vol : `.vol` contient `.carte > canvas`, les `.terrain` (boutons transparents posés sur la carte), puis les `.panneau`.
 - Chiffres : `.panneau.ciel.chiffres`, avec l'unité dans `<small>`. Trois grands (`.chiffre-fort`), trois petits.
-- Icônes : `<svg aria-hidden="true"><use href="icones.svg#nom"/></svg>`.
+- Icônes : `<svg aria-hidden="true"><use href="icones.svg#i-nom"/></svg>`.
+- Facteurs d'une mission : `<ul class="facteurs"><li>icône + mot</li></ul>`. Une seule teinte pour tous : la pastille informe, elle ne juge pas.
+- Facteurs du vol libre : `<div class="cases"><label><input type="checkbox">icône<span>mot</span></label></div>`.
+- Icônes des facteurs : `i-vent`, `i-carburant`, `i-plafond`, `i-visibilite`, `i-orage`, `i-brouillard`, `i-nuit`, `i-panne`, `i-passagers`, `i-fatigue`, `i-piste`, `i-orientation`.
+- Sur la carte, les noms de terrains passent avant les villes et les sommets, qui se décalent ou s'effacent.
