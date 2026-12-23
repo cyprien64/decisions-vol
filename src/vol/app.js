@@ -341,12 +341,12 @@ function lu(reprendre = true) { // passe au message suivant
   messages();
   if (reprendre && !attente().length) temps(voulue);
 }
-function repondre(texte, annulable = false) {
+function repondre(texte, annulable = false, duree_ms = 6000) {
   const z = $('#reponse');
   clearTimeout(minuteur);
   z.hidden = false;
   z.innerHTML = ecrans.reponse(texte, annulable);
-  minuteur = setTimeout(() => { z.hidden = true; }, 6000);
+  minuteur = setTimeout(() => { z.hidden = true; }, duree_ms);
 }
 function actions() {
   $('#actions').innerHTML = e.phase === 'sol' ? ecrans.actionsEscale({ plein: actionsPossibles(e, mission).includes('ravitailler') && e.carburant_l < mission.carburant.max_l - 1 }) : ecrans.actionsVol({ radio: true });
@@ -384,7 +384,7 @@ function ordre(action) {
   if (attente().length) { temps(0); return; }
   lus = e.messages.length;
   temps(dernier?.type === 'refus' ? 0 : voulue);
-  if (dernier) repondre(dernier.texte, dernier.type === 'action' && action.type !== 'urgence');
+  if (dernier) repondre(dernier.texte, dernier.type === 'action' && action.type !== 'urgence', dernier.type === 'refus' ? 15000 : 6000);
   arriver();
   garder();
 }

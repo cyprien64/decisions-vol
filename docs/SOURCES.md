@@ -30,3 +30,12 @@ Orages, fatigue, pression des passagers et panne électrique : les leçons sont 
 | [FAA, NOTAM, appendice B](https://www.faa.gov/air_traffic/publications/atpubs/notam_html/appendix_b.html) | sens des codes Q employés |
 
 Les NOTAM, terrains, codes et consignes des missions sont inventés. Masses de l'avion et densité du carburant (0,72 kg/l) : hypothèses de l'avion fictif.
+
+## NOTAM : trafic, but et portée de la ligne Q
+
+- Pistes, terrains et obstacles (`IV/NBO/A`, `IV/M/A` ou `E`) : guide NOTAM du NATS (UK NOTAM Guidance, SPC_AIM006).
+- Carburant et balisage (`IV/BO/A`), et tous les autres codes (`IV/M`) : **à vérifier**, table officielle non trouvée. Aucun effet sur le vol.
+
+## Vent arrière à l'atterrissage
+
+CAA, « Safety Sense 12, Strip Flying » (mai 2024) : vent arrière de 10 % de la vitesse, distance multipliée par 1,20. Le moteur prend 6 kt, soit 10 % d'une vitesse d'approche de 60 kt : hypothèse de l'avion fictif. Ne compte que si le pilote a choisi sa piste.
