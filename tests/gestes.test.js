@@ -36,8 +36,7 @@ test('arrivée : le vent est donné, aucune piste n\'est favorisée', () => {
   assert.match(g.arrivee({ nom: 'Sableval', qfus: ['07', '25'], choisie: '25' }), /Finale piste 25.*pas reçu de vent.*remise_de_gaz/s);
 });
 
-test('journal, notes, vérifications, détail de route', () => {
-  propre(g.feuilleNotes([]));
+test('vérifications, détail de route', () => {
   propre(g.feuilleVerifier({ carburant_l: 40.6, autonomie_min: 95, rechauffage: false, vsol_kt: null, alt_ft: 2500 }));
   assert.equal(g.detailRoute({ cap: 5 }), 'Cap 005° · Aucune observation reçue');
   assert.match(g.pointage({ nom: 'Aigrefond', hhmm: '13:22', prevue: '13:18' }), /Prévu à 13/);

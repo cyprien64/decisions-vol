@@ -1,7 +1,6 @@
 // Gestes en vol : radio, pointage, choix de piste, vérifications. Données -> HTML, rien d'autre.
 // Chargé au départ du vol, avec dossier.css. Les phrases radio viennent du moteur : aucune n'est écrite ici.
 import { degres, duree, feuille, heure, html, ligne, nombre, observationTexte } from './ecrans.js';
-import { brut, decoder, journal } from './dossier.js';
 
 const NBSP = '\u00a0';
 
@@ -24,12 +23,10 @@ export const feuilleAppel = ({ objet, cible }) => feuille(objet === 'urgence' ? 
 // m : { toi, qui, reponse } ; reponse vide : personne n'a répondu
 export const echange = ({ toi, qui, reponse }) => `<div class="echange"><p><strong>Toi${NBSP}:</strong> «${NBSP}${html(toi)}${NBSP}»</p><p>${reponse ? `<strong>${html(qui)}${NBSP}:</strong> «${NBSP}${html(reponse)}${NBSP}»` : 'Pas de réponse.'}</p></div><button class="principal" data-do="lu">Continuer</button>`;
 
-// ---------- Pointage et journal ----------
+// ---------- Pointage ----------
+// Les heures notées s'affichent dans « Mes notes » : feuilleNotes() de dossier.js, avec navigation.reelles = ['13:22', null, …]
 export const boutonPointer = (nom) => `Noter l’heure à ${html(nom)}`;
 export const pointage = ({ nom, hhmm, prevue }) => `${nom} à ${heure(hhmm)}. Prévu à ${heure(prevue)}.`;
-// n : la navigation du dossier, avec reelles : ['13:22', null, …]
-export const feuilleJournal = (n) => feuille('Journal de navigation', journal({ ...n, reelles: n.reelles ?? [] }));
-export const feuilleNotes = (notams) => feuille('Mes notes', notams.length ? notams.map((n) => `<article>${brut(n.brut)}${decoder(n.groupes)}</article>`).join('') : '<p>Tu n’as gardé aucun NOTAM avant de partir.</p>');
 
 // ---------- Arrivée ----------
 // vent : dernier vent reçu, { dir, kt, raf_kt, hhmm }, ou rien. L'écran ne dit pas quelle piste il favorise.

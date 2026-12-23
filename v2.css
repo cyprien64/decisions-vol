@@ -169,7 +169,7 @@ summary{min-height:44px;padding:11px 0;cursor:pointer;font-weight:600;color:var(
 .actions button:active{background:var(--action-pale)}
 @media(hover:hover){.actions button:hover,.temps button:not([aria-pressed=true]):hover{background:var(--creux)}.temps button:not([aria-pressed=true]):hover{background:var(--panneau)}}
 kbd{display:none}
-@media(max-width:374px){.chiffres{gap:8px;padding:12px 14px}.chiffre-fort dd{font-size:1.875rem}.chiffre dd:not(.chiffre-fort dd){font-size:1rem}.chiffre dt{font-size:.75rem}.actions button{font-size:.8125rem}}
+@media(max-width:374px){.chiffres{gap:8px;padding:12px 14px}.chiffre-fort dd{font-size:1.875rem}.chiffre dd:not(.chiffre-fort dd){font-size:1rem}.chiffre dt{font-size:.75rem}.actions button{font-size:.8125rem}.barre-depart button{font-size:.875rem;padding-inline:4px}}
 
 /* ---------- Feuilles ---------- */
 dialog{border:0;color:inherit;background:var(--panneau);padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:80dvh;border-radius:26px 26px 0 0;overflow:auto;overscroll-behavior:contain}
