@@ -35,8 +35,13 @@ test('valeurs affichées', () => {
   assert.match(v.plafond, /^1\u202f000–1\u202f500/);
 });
 
-test('un nuage lointain ne se voit pas en vol', () => {
-  const m = { rayon_nm: 5 };
-  assert.equal(masseVue(m, { x: 80, y: 0 }, { x: 0, y: 0 }, 10000), 0);
-  assert.equal(masseVue(m, { x: 8, y: 0 }, { x: 0, y: 0 }, 10000), 1);
+test('on voit un nuage proche, ou annoncé', () => {
+  const m = { id: 'grain', rayon_nm: 5 };
+  const ici = { x: 0, y: 0 };
+  assert.equal(masseVue(m, { x: 80, y: 0 }, ici, 10000), 0);
+  assert.equal(masseVue(m, { x: 8, y: 0 }, ici, 10000), 1);
+  assert.equal(masseVue(m, { x: 80, y: 0 }, { ...ici, annonces: ['grain'] }, 10000), 1);
+  const observe = (o) => masseVue(m, { x: 80, y: 0 }, { ...ici, observations: { a: o } }, 10000, [{ id: 'a', x: 75, y: 0 }]);
+  assert.equal(observe({ plafond_ft: 900, visi_m: 10000 }), 1);
+  assert.equal(observe({ plafond_ft: null, visi_m: 10000 }), 0);
 });

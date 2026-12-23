@@ -31,7 +31,7 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 | `reperes` | `{ type: 'riviere' \| 'cote' \| 'route' \| 'ville', nom, points: [[x, y]] }`, pour le dessin |
 | `vent` | `[{ t_min, dir, kt }]` : passe **progressivement** d'une valeur à la suivante ; le même partout, donné à 2 500 ft |
 | `ciel` | temps général : `{ plafond_ft, visi_m }` ; `plafond_ft` est l'**altitude** de la base des nuages |
-| `masses` | `{ type: 'plafond' \| 'visi' \| 'orage' \| 'brouillard', x, y, rayon_nm, dx, dy, debut_min, fin_min, plafond_ft, visi_m }` ; `x`, `y` à t = 0, même si la masse apparaît plus tard ; `dx`, `dy` en NM/h ; plein effet dans les 60 % du centre, apparition et disparition en 10 min |
+| `masses` | `{ type: 'plafond' \| 'visi' \| 'orage' \| 'brouillard', x, y, rayon_nm, dx, dy, debut_min, fin_min, plafond_ft, visi_m }` ; `x`, `y` à t = 0, même si la masse apparaît plus tard ; `dx`, `dy` en NM/h ; `id` facultatif ; plein effet dans les 60 % du centre, apparition et disparition en 10 min |
 | `coucher_min`, `nuit_min` | les deux, ou aucun |
 
 **Observations** : `[{ t_min, vent: { dir, kt, raf_kt }, visi_m, plafond_ft, temps }]`, dans l'ordre. `plafond_ft` est ici une **hauteur** au-dessus du terrain, comme dans un METAR. `temps` facultatif : `RA`, `BR`, `FG`, `TS`… Le pilote reçoit la dernière émise. Sans observation, le terrain ne répond pas.
@@ -42,7 +42,7 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 `{ id, quand: [[variable, opérateur, valeur]], type, texte, effet, pause }`. Toutes les conditions doivent être vraies ; un événement n'arrive qu'une fois.
 
 - Variables : `t`, `x`, `y`, `carburant_l`, `autonomie_min`, `alt_ft`, `hauteur_ft`, `plafond_ft`, `visi_m`, `nuit` (0 à 1), `phase`, `cible`, `en_vol`, `au_sol`, `distance:<terrain>`, `fait:<id d'événement>`.
-- Effets : `{ fermer: '<terrain>' }`, `{ ouvrir: '<terrain>' }`, `{ panne: 'radio' }` (plus d'observations), `{ panne: 'position' }` (l'écran cache l'avion), `{ conso_facteur: 1.2 }`, `{ carburant_l: -5 }`.
+- Effets : `{ fermer: '<terrain>' }`, `{ ouvrir: '<terrain>' }`, `{ panne: 'radio' }` (plus d'observations), `{ panne: 'position' }` (l'écran cache l'avion), `{ conso_facteur: 1.2 }`, `{ carburant_l: -5 }`, `{ annoncer: '<id de masse>' }` (la masse se voit alors sur la carte).
 - `pause: false` pour un message anodin.
 
 ## Moteur (`src/vol/moteur.js`)

@@ -94,7 +94,7 @@ export function demarrer(mission) {
     s: 0, x: d.x, y: d.y, cap: route(d, terrain(mission, mission.destination)), alt_ft: d.alt_ft, alt_cible_ft: d.alt_ft,
     carburant_l: mission.carburant.defaut_l, puissance: 'croisiere', conso_facteur: 1,
     phase: 'sol', au_sol: d.id, reste_s: 0, cible: null, cap_voulu: null,
-    fermes: [], pannes: [], urgence: false, nuage_s: 0, orage_s: 0,
+    fermes: [], pannes: [], annonces: [], urgence: false, nuage_s: 0, orage_s: 0,
     parcouru_nm: 0, mesures: [],
     faits: [], observations: {}, messages: [], journal: [], fin: null,
   }, mission), mission);
@@ -125,6 +125,7 @@ function appliquer(etat, effet = {}) {
   const e = { ...etat };
   if (effet.fermer) e.fermes = [...e.fermes, effet.fermer];
   if (effet.ouvrir) e.fermes = e.fermes.filter((id) => id !== effet.ouvrir);
+  if (effet.annoncer) e.annonces = [...e.annonces, effet.annoncer];
   if (effet.panne) e.pannes = [...e.pannes, effet.panne];
   if (effet.conso_facteur) e.conso_facteur = effet.conso_facteur;
   if (effet.carburant_l) e.carburant_l = Math.max(0, e.carburant_l + effet.carburant_l);

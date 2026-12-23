@@ -5,7 +5,7 @@ const texte = (v) => typeof v === 'string' && v.trim() !== '';
 const nombre = Number.isFinite;
 const DONNEE_REELLE = /\bLF[A-Z]{2}\b|\b1[1-3]\d[.,]\d{2,3}\b/;
 const MASSES = ['plafond', 'visi', 'orage', 'brouillard'];
-const EFFETS = ['fermer', 'ouvrir', 'panne', 'conso_facteur', 'carburant_l'];
+const EFFETS = ['annoncer', 'fermer', 'ouvrir', 'panne', 'conso_facteur', 'carburant_l'];
 
 export function valider(m, { publication = true } = {}) {
   const erreurs = [];
@@ -63,6 +63,7 @@ export function valider(m, { publication = true } = {}) {
       exiger(OPERATEURS.includes(op), `evenements[${i}] : opérateur inconnu « ${op} »`);
     }
     for (const k of Object.keys(e.effet ?? {})) exiger(EFFETS.includes(k), `evenements[${i}] : effet inconnu « ${k} »`);
+    if (e.effet?.annoncer) exiger((w.masses ?? []).some((x) => x.id === e.effet.annoncer), `evenements[${i}] : masse inconnue « ${e.effet.annoncer} »`);
     for (const k of ['fermer', 'ouvrir']) if (e.effet?.[k]) exiger(ids.has(e.effet[k]), `evenements[${i}] : terrain inconnu « ${e.effet[k]} »`);
   });
   return erreurs;
