@@ -363,8 +363,7 @@ const FAIRE = {
 };
 function choisirLibre(champ, valeur) {
   const l = { ...carnet.libre };
-  if (champ === 'facteurs') l.facteurs = l.facteurs.includes(valeur) ? l.facteurs.filter((f) => f !== valeur) : [...l.facteurs, valeur];
-  else l[champ] = champ === 'force' ? Number(valeur) : valeur;
+  l[champ] = champ === 'force' ? Number(valeur) : valeur;
   if (l.depart === l.destination) l.destination = carnet.libre.depart;
   carnet.libre = l;
   ecrire(carnet);
@@ -405,6 +404,10 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('input', (ev) => {
   const v = Number(ev.target.value);
   if (ev.target.id === 'litres') { prep.litres = v; $('#litres-valeur').textContent = `${v} litres`; montrerPlan(); }
+  if (ev.target.dataset.facteur) {
+    carnet.libre = { ...carnet.libre, facteurs: [...appli.querySelectorAll('[data-facteur]:checked')].map((x) => x.dataset.facteur) };
+    ecrire(carnet);
+  }
   if (ev.target.id === 'relire') relire(v);
   if (ev.target.id === 'cap') $('#cap-valeur').textContent = ecrans.degres(v);
 });
