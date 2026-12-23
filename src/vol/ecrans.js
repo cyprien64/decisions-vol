@@ -4,9 +4,9 @@ import { NOMS_FACTEURS, cases, ico, pastilles } from './facteurs.js';
 import { lireLibre, proposes } from './progression.js';
 
 const NBSP = '\u00a0';
-const html = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replaceAll('\'', '’')
+export const html = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replaceAll('\'', '’')
   .replace(/ ([:;?!»])/g, `${NBSP}$1`).replace(/« /g, `«${NBSP}`);
-const nombre = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u202f');
+export const nombre = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u202f');
 const deux = (n) => String(n).padStart(2, '0');
 const unite = (n, u) => `${n}<small>${u}</small>`;
 
@@ -28,9 +28,9 @@ const plafondTexte = (ft) => (ft === null ? 'pas de plafond' : `plafond à ${pie
 const TEMPS = { RA: 'pluie', BR: 'brume', FG: 'brouillard', TS: 'orage', SH: 'averses', DZ: 'bruine' };
 export const observationTexte = (o) => [ventTexte(o.vent), visiTexte(o.visi_m), plafondTexte(o.plafond_ft), TEMPS[o.temps]].filter(Boolean).join(', ');
 
-const fond = (c = { moment: 'jour', temps: 'clair' }) => `<div class="fond ciel" data-moment="${c.moment}" data-temps="${c.temps}"></div>`;
+export const fond = (c = { moment: 'jour', temps: 'clair' }) => `<div class="fond ciel" data-moment="${c.moment}" data-temps="${c.temps}"></div>`;
 const HORS_ECRAN = 'style="position:absolute;clip-path:inset(50%)"';
-const titre = (t) => `<h1 tabindex="-1">${html(t)}</h1>`;
+export const titre = (t) => `<h1 tabindex="-1">${html(t)}</h1>`;
 const ligne = (attributs, nom, detail, valeur = '', actif = null) => `<button class="ligne" ${attributs}${actif === null ? '' : ` aria-pressed="${actif}"`}><strong>${html(nom)}</strong><small>${detail}</small>${valeur ? `<b>${valeur}</b>` : ''}</button>`;
 const MARGES = { conservee: ['ok', 'Marge conservée'], reduite: ['vigilance', 'Marge réduite'], perdue: ['danger', 'Marge perdue'] };
 const badge = (marge, texte) => `<span class="marge marge-${marge}">${ico(MARGES[marge][0])}${texte ?? MARGES[marge][1]}</span>`;
@@ -38,7 +38,7 @@ const badgeCourt = (marge) => (MARGES[marge] ? badge(marge, { conservee: 'Conser
 const enPhrase = (liste) => { const t = liste.filter((f) => NOMS_FACTEURS[f]).map((f) => NOMS_FACTEURS[f]).join(', '); return t && t[0] + t.slice(1).toLowerCase(); };
 const DIFFICULTES = ['', 'Facile', 'Moyen', 'Difficile'];
 // Une ligne avec une icône ; adresse : un lien vers une autre page, sinon un bouton
-const ligneIcone = ({ attributs, icone, nom, detail, valeur = '', adresse }) => `<${adresse ? `a href="${adresse}"` : 'button'} class="ligne ligne-icone" ${attributs ?? ''}>${ico(icone)}<strong>${html(nom)}</strong><small>${detail}</small>${valeur && `<b>${valeur}</b>`}</${adresse ? 'a' : 'button'}>`;
+export const ligneIcone = ({ attributs, icone, nom, detail, valeur = '', adresse }) => `<${adresse ? `a href="${adresse}"` : 'button'} class="ligne ligne-icone" ${attributs ?? ''}>${ico(icone)}<strong>${html(nom)}</strong><small>${detail}</small>${valeur && `<b>${valeur}</b>`}</${adresse ? 'a' : 'button'}>`;
 
 // ---------- Rubriques ----------
 const RUBRIQUES = [['voler', 'Voler', 'avion'], ['decisions', 'Décisions', 'decisions'], ['debriefings', 'Débriefings', 'debriefings'], ['moi', 'Moi', 'moi'], ['aide', 'Aide', 'aide']];
@@ -80,7 +80,8 @@ export function resumePlan(plan) {
   const v = [['Départ', heure(plan.depart)], ['Vol prévu', plan.prevu.min === null ? 'Impossible' : duree(plan.prevu.min)], ['Reste prévu', plan.prevu.min === null ? 'Aucun' : duree(plan.prevu.autonomie_min)]];
   return v.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 }
-export function preparer({ mission, depart, destination, nm, litres, reserve_min, plan, bulletins, terrains, coucher, remplace }) {
+// dossier : le HTML de sommaire() (dossier.js), quand la mission en a un ; il remplace alors les blocs Météo et Terrains. refus : refusMasse()
+export function preparer({ mission, depart, destination, nm, litres, reserve_min, plan, bulletins, terrains, coucher, remplace, dossier, refus = '' }) {
   return `${fond()}<div class="page"><div class="preparer">
   <div class="entete large"><button data-aller-a="${lireLibre(mission.id) ? 'libre' : 'voler'}">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p>${pastilles(mission.facteurs)}<dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
   <section class="bloc"><h2><label for="litres">Carburant${NBSP}: <output id="litres-valeur">${litres} litres</output></label></h2>
@@ -89,11 +90,12 @@ export function preparer({ mission, depart, destination, nm, litres, reserve_min
   <section class="bloc"><h2 id="titre-reserve">Ta réserve minimum à l’arrivée</h2>
     <div class="choix" role="group" aria-labelledby="titre-reserve">${RESERVES.map((v) => `<button data-reserve="${v}" aria-pressed="${v === reserve_min}">${v}${NBSP}min</button>`).join('')}</div>
     <p class="discret">Le débriefing la comparera à ton vol.</p></section>
-  <section class="bloc"><h2>Météo</h2><p>${html(mission.prevision.texte)}</p>
+  ${dossier ?? `<section class="bloc"><h2>Météo</h2><p>${html(mission.prevision.texte)}</p>
     ${bulletins.map((b) => `<p><strong>${html(b.nom)}, ${heure(b.heure)}${NBSP}:</strong> ${observationTexte(b.obs)}.</p>`).join('')}
     <details><summary>Voir les messages bruts</summary>${bulletins.map((b) => `<p class="brut">${b.metar}</p>${b.taf ? `<p class="brut">${b.taf}</p>` : ''}`).join('')}</details></section>
   <section class="bloc"><h2>Terrains</h2><ul>${terrains.map((t) => `<li><strong>${html(t.nom)}</strong>${NBSP}: à ${Math.round(t.nm)}${NBSP}NM, piste ${t.qfu ? `${t.qfu} ` : ''}en ${t.revetement} de ${nombre(t.long_m)}${NBSP}m, ${t.carburant ? 'carburant' : 'pas de carburant'}${t.eclaire ? ', éclairé' : ''}</li>`).join('')}</ul>
-    <p class="discret">${coucher ? `Coucher du soleil${NBSP}: ${heure(coucher)}. ` : ''}Heures en UTC.</p></section>
+    <p class="discret">${coucher ? `Coucher du soleil${NBSP}: ${heure(coucher)}. ` : ''}Heures en UTC.</p></section>`}
+  <p class="bloc refus large" id="refus" role="alert"${refus ? '' : ' hidden'}>${refus}</p>
   ${remplace ? `<p class="discret large">Partir remplacera ton vol en cours, «${NBSP}${html(remplace)}${NBSP}».</p>` : ''}
   <div class="barre-depart"><button class="principal" data-do="partir">Partir</button><button data-do="retarder">Retarder de 30${NBSP}min</button><button data-do="renoncer">Renoncer</button></div></div></div>`;
 }
