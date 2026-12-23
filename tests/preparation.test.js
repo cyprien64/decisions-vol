@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { actionPartir, choixDe, choixDuVol, dossierDe, masse, naviguer, prevoir } from '../src/vol/preparation.js';
 import { dossier, feuilleNotes, volets } from '../src/vol/dossier.js';
-import { agir, avancer, demarrer, estFerme } from '../src/vol/moteur.js';
+import { missionDuVol } from '../src/vol/notam.js';
+import { analyser } from '../src/vol/analyse.js';
+import { agir, avancer, demarrer, enVol, estFerme, rejouer } from '../src/vol/moteur.js';
 import { distance, prevue } from '../src/vol/monde.js';
 import { creerVolLibre } from '../src/vol/libre.js';
 import { fusionner } from '../src/vol/carnet.js';
@@ -88,4 +90,33 @@ test('choix : relus dans le journal, et gardés par un fichier importé', () => 
   assert.equal(n, 1);
   assert.deepEqual(carnet.debriefings[0].journal, journal);
   assert.equal(naviguer(m, lus).branches.length, 2);
+});
+
+test('vol d\'avant la 2.1 : rejoué sans les NOTAM ajoutés depuis', () => {
+  for (const [id, lieu] of [['voyant-alternateur', /Grange/], ['ligne-de-grains', /Lande/]]) {
+    const m = lire(id);
+    const t = m.monde.terrains.find((x) => lieu.test(x.nom));
+    const journal = [{ s: 0, type: 'partir', carburant_l: m.carburant.defaut_l }, { s: 180, type: 'aller', terrain: t.id }];
+    const vieux = missionDuVol(m, journal);
+    let e = rejouer(vieux, journal, 180);
+    while (enVol(e)) e = avancer(e, vieux, 60);
+    assert.equal(e.au_sol, t.id, id);
+    const fini = [...journal, { s: e.s, type: 'renoncer' }];
+    assert.equal(analyser(missionDuVol(m, fini), fini, e.s).fin.code, 'deroute');
+    assert.equal(missionDuVol(m, [{ s: 0, ...actionPartir(m, choixDe(m)) }]), m);
+  }
+});
+
+test('relief : le point le plus haut de la route, et un palier n\'est pas une descente', () => {
+  const m = lire('plafond-qui-descend');
+  assert.equal(naviguer(m, choixDe(m)).relief_max_ft, 1900);
+  const journal = [{ s: 0, ...actionPartir(m, { ...choixDe(m), alt_ft: 1500 }) }];
+  const b = analyser(m, journal, 4 * 3600);
+  assert.deepEqual([b.fin.code, b.cause.descente], ['relief', false]);
+});
+
+test('vol libre : METAR complet et TAF', () => {
+  const d = dossierDe(creerVolLibre(lire('vent-de-face'), { facteurs: ['brouillard'] }), choixDe(lire('vent-de-face')));
+  assert.ok(d.meteo.bulletins.every((b) => / \d\d\/\d\d Q\d{4}=$/.test(b.metar)));
+  assert.ok(d.meteo.bulletins.some((b) => b.taf));
 });

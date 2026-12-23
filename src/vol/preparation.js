@@ -1,6 +1,6 @@
 // Le dossier de vol et les choix du départ. Chargé avec l'écran Préparer. Le pilote n'y voit que la prévision et les derniers bulletins.
 // Formes attendues par dossier.js : tests/exemple-dossier.js.
-import { borner, distance, prevue, route, tenirRoute, terrain, ventA } from './monde.js';
+import { borner, distance, prevue, route, solA, tenirRoute, terrain, ventA } from './monde.js';
 import { REGLES, altitudeDe, avionDe, chargeDe, heureA } from './moteur.js';
 import { bulletins, codeDe } from './bulletin.js';
 import { decoder } from './decoder.js';
@@ -34,9 +34,11 @@ export function naviguer(mission, c) {
   let t = debut;
   let ici = depart;
   const branches = [];
+  let relief_ft = 0;
   for (const vers of [points.find((p) => p.id === c.via), arrivee].filter(Boolean)) {
     const nm = distance(ici, vers);
     const r = route(ici, vers);
+    for (let d = 0; d <= nm; d += 0.5) relief_ft = Math.max(relief_ft, solA(mission.monde, { x: ici.x + ((vers.x - ici.x) * d) / nm, y: ici.y + ((vers.y - ici.y) * d) / nm }));
     const milieu = t + (nm / vp_kt) * 30;
     const v = tenirRoute(r, vp_kt, ventA(plan, milieu, c.alt_ft));
     const min = v && (nm / v.vsol_kt) * 60;
@@ -50,7 +52,7 @@ export function naviguer(mission, c) {
   const reste_l = c.litres - somme('carburant_l') - (conso_l_h * REGLES.depart_min) / 60 - circuit_l;
   const vent = ventA(plan, debut, c.alt_ft);
   return {
-    branches, alt_ft: c.alt_ft, vent: { dir: dix(vent.dir), kt: Math.round(vent.kt) },
+    branches, relief_max_ft: Math.ceil(relief_ft / 50) * 50, alt_ft: c.alt_ft, vent: { dir: dix(vent.dir), kt: Math.round(vent.kt) },
     total: { nm: somme('nm'), min: possible ? somme('min') : null, carburant_l: somme('carburant_l'), reste_l, reste_min: (reste_l / conso_l_h) * 60 },
     choix: {
       via: c.via, points: points.map(({ id, nom }) => ({ id, nom })), alt_ft: c.alt_ft, altitudes: altitudes(mission), degagement: c.degagement,

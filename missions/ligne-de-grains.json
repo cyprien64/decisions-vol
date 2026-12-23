@@ -263,13 +263,25 @@
     "taf": [
      {
       "de_min": -60,
-      "a_min": 480,
+      "a_min": 180,
       "vent": {
        "dir": 230,
        "kt": 12
       },
       "visi_m": 10000,
       "plafond_ft": 5700
+     },
+     {
+      "de_min": 180,
+      "a_min": 450,
+      "vent": {
+       "dir": 240,
+       "kt": 18,
+       "raf_kt": 35
+      },
+      "visi_m": 4000,
+      "plafond_ft": 3000,
+      "temps": "TSRA"
      }
     ],
     "code": "XCRC",
@@ -445,13 +457,25 @@
     "taf": [
      {
       "de_min": -60,
-      "a_min": 480,
+      "a_min": 180,
       "vent": {
        "dir": 230,
        "kt": 12
       },
       "visi_m": 10000,
       "plafond_ft": 5700
+     },
+     {
+      "de_min": 180,
+      "a_min": 450,
+      "vent": {
+       "dir": 240,
+       "kt": 18,
+       "raf_kt": 35
+      },
+      "visi_m": 4000,
+      "plafond_ft": 3000,
+      "temps": "TSRA"
      }
     ],
     "code": "XSVR",
@@ -627,13 +651,25 @@
     "taf": [
      {
       "de_min": -60,
-      "a_min": 480,
+      "a_min": 180,
       "vent": {
        "dir": 230,
        "kt": 12
       },
       "visi_m": 10000,
       "plafond_ft": 5600
+     },
+     {
+      "de_min": 180,
+      "a_min": 450,
+      "vent": {
+       "dir": 240,
+       "kt": 18,
+       "raf_kt": 35
+      },
+      "visi_m": 4000,
+      "plafond_ft": 3000,
+      "temps": "TSRA"
      }
     ],
     "code": "XFGV",

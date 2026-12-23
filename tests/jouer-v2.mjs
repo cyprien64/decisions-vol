@@ -240,6 +240,14 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await page.locator('#litres').fill('60');
   assert.ok(await page.locator('#refus').isHidden());
   await page.click('.preparer [data-aller-a="voler"]'); // en paysage, la barre laisse sa place à « Partir »
+  // Retarder : ce qui arrive pendant l'attente se lit avant de partir
+  await page.evaluate(() => { location.hash = 'preparer/deux-portes-fermees'; });
+  await vu('#appli[data-ecran="preparer"] #litres');
+  for (let i = 0; i < 4; i++) await faire('retarder');
+  assert.match(await page.locator('#refus').innerText(), /fermée/);
+  await faire('partir');
+  await vu('.vol');
+  await page.evaluate(() => { location.hash = 'voler'; });
   // Filtre par facteur, puis vol libre : la mission fabriquée survit à un rechargement
   await vu('[data-filtre="orage"]');
   await page.click('[data-filtre="orage"]');

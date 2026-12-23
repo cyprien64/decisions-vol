@@ -1,6 +1,7 @@
 // Application de la version 2 : navigation, boucle de temps, sauvegarde, gestes. Les règles sont dans moteur.js, le HTML dans ecrans.js.
 import * as ecrans from './ecrans.js';
 import { creerCarte, preparerFond } from './carte.js';
+import { missionDuVol } from './notam.js';
 import { ciel } from '../ciel.js';
 import { REGLES, actionsPossibles, agir, avancer, avionDe, demarrer, enVol, estimer, heureA, pointProche, puissanceDe, rejouer, sensDe } from './moteur.js';
 import { borner, derniereObservation, distance, solA, terrain } from './monde.js';
@@ -117,7 +118,7 @@ const RENDU = {
     const [d, a] = [terrain(m, m.depart), terrain(m, m.destination)];
     appli.innerHTML = ecrans.preparer({
       mission: m, depart: d.nom, destination: a.nom, nm: distance(d, a), litres: prep.litres, reserve_min: carnet.limites.reserve_min, plan: plan(),
-      dossier: D.sommaire({ id, d: P.dossierDe(m, prep), ouverts: prep.ouverts }), refus: refus(),
+      dossier: D.sommaire({ id, d: P.dossierDe(m, prep), ouverts: prep.ouverts }), refus: avis(),
       remplace: carnet.vol && titreDe(carnet.vol.mission),
     });
     boutonRetard();
@@ -136,13 +137,13 @@ const RENDU = {
   async vol() {
     if (!e || e.phase === 'fini' || !carnet.vol) {
       if (!carnet.vol) return aller('voler', true);
-      mission = await chargerMission(carnet.vol.mission);
+      mission = missionDuVol(await chargerMission(carnet.vol.mission), carnet.vol.journal);
       poser(carnet.vol, refaire(carnet.vol));
       if (e.phase === 'fini') return finir();
     }
     await Promise.all([charger(), habiller(), (async () => { [A, G, R] = await Promise.all([import('./analyse.js'), import('./gestes.js'), import('./radio.js')]); })()]);
     [vise, etape] = [false, ''];
-    appli.innerHTML = ecrans.vol({ terrains: mission.monde.terrains, premier: !carnet.debriefings.length });
+    appli.innerHTML = ecrans.vol({ terrains: mission.monde.terrains, premier: !carnet.debriefings.length && e.s < 600 });
     carte = creerCarte($('#carte-vol'), mission, { via: viaDe(e.journal), auToucher: (p) => { if (vise) versPoint(p); }, boutons: [...appli.querySelectorAll('.terrain')], auGeste: () => { $('[data-do=cadrer]').textContent = 'Suivre l’avion'; } });
     placerCarte();
     carte.cadrer('suivi');
@@ -155,7 +156,7 @@ const RENDU = {
   async debriefing(n) {
     const vol = carnet.debriefings[Number(n)];
     if (!vol) return aller('debriefings', true);
-    mission = await chargerMission(vol.mission);
+    mission = missionDuVol(await chargerMission(vol.mission), vol.journal);
     A ??= await import('./analyse.js');
     const b = A.analyser(mission, vol.journal, vol.s, vol.limites);
     revu = { vol, b };
@@ -164,7 +165,7 @@ const RENDU = {
     const essai = auSol && rejouer(mission, [{ s: vol.s, type: 'partir', carburant_l: vol.litres ?? mission.carburant.defaut_l }], vol.s + 12 * 3600);
     const p = b.points.at(-1);
     appli.innerHTML = ecrans.debriefer({
-      mission, b, hA, nomDe, reserve_min: A.reserveDe(mission), limite_min: vol.limites.reserve_min, partir: vol.journal.find((a) => a.type === 'partir'),
+      mission, b, hA, nomDe, reserve_min: A.reserveDe(mission), limite_min: vol.limites.reserve_min, journal: vol.journal,
       siParti: essai?.fin && essai, ciel: cielDe(p.s / 60, { plafond_ft: p.plafond_ft, visi_m: p.visi_m }),
     });
     if (b.points.length > 1) {
@@ -228,11 +229,13 @@ function plan() {
   return { depart: hA(sol.s), prevu: P.prevoir(mission, prep) };
 }
 const refus = () => { const m = P.masse(mission, prep); return m ? D.refusMasse(m) : ''; };
+// Ce qui empêche de partir, sinon ce qui est arrivé pendant qu'on retardait : le pilote doit le savoir avant de partir.
+const avis = () => refus() || auDepart().messages.filter((x) => x.pause).map((x) => ecrans.html(x.texte)).join(' ');
 function montrerRefus(texte) { const z = $('#refus'); z.innerHTML = texte; z.hidden = !texte; }
 const boutonRetard = () => { $('[data-do=retarder]').textContent = prep.retard ? `Retard : ${ecrans.duree(prep.retard)}` : 'Retarder de 30 min'; };
 function regler(champ, valeur) { // un choix du départ, et tout ce qui en dépend à l'écran
   prep[champ] = valeur;
-  if ($('#calcul')) { $('#calcul').innerHTML = ecrans.resumePlan(plan()); montrerRefus(refus()); }
+  if ($('#calcul')) { $('#calcul').innerHTML = ecrans.resumePlan(plan()); montrerRefus(avis()); }
   if ($('#journal')) $('#journal').innerHTML = D.blocJournal(P.naviguer(mission, prep));
   if ($('#bilan-masse')) $('#bilan-masse').innerHTML = D.bilanMasse(P.masse(mission, prep));
 }
@@ -288,7 +291,12 @@ function temps(v) {
   if (ecran !== 'vol' || !e) return;
   if (!enVol(e)) v = 0; // au sol, le temps avance par les actions
   vitesse = v;
-  if (v) { voulue = v; $('#arrivee').hidden = true; if (vise) { vise = false; messages(); } }
+  if (v) {
+    voulue = v;
+    $('#arrivee').hidden = true;
+    $('.astuce')?.remove(); // l'astuce du premier vol a servi
+    if (vise) { vise = false; messages(); }
+  }
   for (const b of appli.querySelectorAll('[data-temps]')) b.setAttribute('aria-pressed', Number(b.dataset.temps) === v);
   if (v) { horloge = performance.now(); reste_s = 0; image = requestAnimationFrame(boucle); return; }
   if (!$('#chiffres')) return;

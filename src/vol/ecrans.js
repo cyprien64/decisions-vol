@@ -211,18 +211,23 @@ const sources = (s) => `<details><summary>Ce que disent les textes officiels</su
 
 // b : analyser() ; hA(s) : heure "HH:MM" ; nomDe(id) ; reserve_min : réserve de la mission ; siParti : fin du vol sans intervenir, si le pilote a renoncé
 // Ce que le pilote avait décidé avant de partir, face à ce qui s'est passé. Des faits, pas de note.
-// partir : la première action « partir » du journal ; un vol enregistré avant la version 2.1 n'a pas de notes
-export function preparation({ mission, b, nomDe, partir }) {
+// journal : les actions du pilote ; un vol enregistré avant la version 2.1 n'a pas de notes, donc pas de bloc
+// b.terrains[].notams : [{ id, effet }], actifs pendant le vol ; à défaut, notam : celui qui fermait la piste
+const EFFETS = { ferme: (t) => `fermait ${t}`, sans_carburant: (t) => `annonçait qu’il n’y avait pas de carburant à ${t}`, sans_balisage: (t) => `annonçait le balisage en panne à ${t}` };
+export function preparation({ mission, b, nomDe, journal = [] }) {
+  const partir = journal.find((a) => a.type === 'partir');
   if (!partir?.notes) return '';
   const { via, alt_ft, degagement, notes } = partir;
-  const fermes = b.terrains.filter((t) => t.notam);
+  // Un NOTAM n'est cité que s'il touchait un terrain visé, ou si le pilote l'avait gardé : sinon, ce serait un reproche injuste.
+  const vises = new Set([mission.destination, degagement, b.fin.terrain, ...journal.map((a) => a.terrain ?? a.vers)]);
+  const cites = b.terrains.flatMap((t) => (t.notams ?? (t.notam ? [{ id: t.notam, effet: 'ferme' }] : [])).filter((n) => EFFETS[n.effet] && (vises.has(t.id) || notes.includes(n.id))).map((n) => ({ ...n, nom: t.nom })));
   return `<section class="bloc"><h2>Ta préparation</h2><ul>${[
     `Route ${via ? `par ${html(mission.points.find((p) => p.id === via).nom)}` : 'directe'}${alt_ft ? `, à ${pieds(alt_ft)}` : ''}.`,
     !degagement ? 'Tu es parti sans choisir de terrain de dégagement.' : `Dégagement prévu${NBSP}: ${html(nomDe(degagement))}.${b.fin.terrain === degagement ? ' C’est là que tu t’es posé.' : ''}`,
-    ...fermes.map((t) => `Le NOTAM ${html(t.notam)} fermait ${html(t.nom)}. ${notes.includes(t.notam) ? 'Il était dans tes notes.' : 'Il n’était pas dans tes notes.'}`),
+    ...cites.map((n) => `Le NOTAM ${html(n.id)} ${EFFETS[n.effet](html(n.nom))}. ${notes.includes(n.id) ? 'Il était dans tes notes.' : 'Il n’était pas dans tes notes.'}`),
   ].map((l) => `<li>${l}</li>`).join('')}</ul></section>`;
 }
-export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel, partir }) {
+export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel, journal }) {
   const code = codeFin(b.fin, b.points.length > 1);
   const [t, texte] = FINS[code](nomDe(b.fin.terrain), b.fin.issue);
   const h = (s) => heure(hA(s));
@@ -238,20 +243,22 @@ export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siPa
   const occasion = !dest.su.encore && dest.su.s !== null ? `Après ${h(dest.su.s)}, ${html(dest.nom)} n’était plus accessible avec ${reserve_min}${NBSP}min de réserve.`
     : dest.su.s === null ? `Dès le départ, ${html(dest.nom)} n’était pas accessible avec ${reserve_min}${NBSP}min de réserve.` : `${html(dest.nom)} est resté accessible avec ${reserve_min}${NBSP}min de réserve jusqu’au bout.`;
   const accident = b.fin.code in CAUSES;
+  // On peut toucher le relief sans jamais descendre : la cause ne parle de descente que s'il y en a eu une.
+  const enPalier = b.fin.code === 'relief' && Math.max(...b.points.map((p) => p.alt_ft)) - arrivee.alt_ft < 200;
   const { debut_s = null, alerte_s = null, derniere_s = null, alternative = null } = b.cause ?? {};
   const possible = (s, a) => `<p>À ${h(s)}, tu pouvais encore aller à ${html(nomDe(a.terrain))}${NBSP}: posé à ${h(a.pose_s)}, avec ${duree(a.autonomie_min)} d’autonomie.</p>`;
   const [debut, finVol] = [b.points[0].s, arrivee.s];
   const part = (x) => (x.encore ? 100 : x.s === null ? 0 : Math.max(2, ((x.s - debut) / (finVol - debut)) * 100));
   const dit = (x) => (x.encore ? 'jusqu’à la fin' : x.s === null ? 'jamais' : `jusqu’à ${h(x.s)}`);
   return `${fond(ciel)}<div class="page"><div class="debrief">
-  <div class="entete large">${titre(t)}<p>${html(texte)}</p>${POSE.includes(code) ? `<p class="gros">${duree(arrivee.autonomie_min)}</p><p>d’autonomie restante. Ta réserve de ${limite_min}${NBSP}min est ${arrivee.autonomie_min >= limite_min ? 'respectée' : 'entamée'}.</p>` : ''}${accident && CAUSES[b.fin.code] && debut_s !== null ? `<p class="gros">${h(debut_s)}</p><p>${CAUSES[b.fin.code]}.</p>` : ''}</div>
+  <div class="entete large">${titre(t)}<p>${html(texte)}</p>${POSE.includes(code) ? `<p class="gros">${duree(arrivee.autonomie_min)}</p><p>d’autonomie restante. Ta réserve de ${limite_min}${NBSP}min est ${arrivee.autonomie_min >= limite_min ? 'respectée' : 'entamée'}.</p>` : ''}${accident && CAUSES[b.fin.code] && debut_s !== null ? `<p class="gros">${h(debut_s)}</p><p>${enPalier ? 'Vol trop bas vers le relief' : CAUSES[b.fin.code]}.</p>` : ''}</div>
   <section class="bloc"><h2>${accident ? 'Ce qui restait possible' : 'La dernière occasion sûre'}</h2><p>${badge(b.marge)}</p>${accident ? '' : `<p><strong>${occasion}</strong></p>`}
     ${accident && alerte_s !== null ? `<p><strong>Premier signe visible à ${h(alerte_s)}.</strong></p>` : ''}${accident ? (alternative && alerte_s !== null ? possible(alerte_s, alternative) : '') + (derniere_s !== null ? `<p>Te dérouter suffisait jusqu’à ${h(derniere_s)}.</p>` : '') : alt ? possible(b.moment_cle.s, alt) : ''}
     ${b.chance ? '<p>Tu es arrivé, mais la chance a compté autant que tes décisions.</p>' : ''}
     <details${accident || b.terrains.every((x) => x.su.encore) ? '' : ' open'}><summary>Terrain par terrain</summary><ul class="occasions">${b.terrains.map((x) => `<li>${html(x.nom)}${NBSP}: <strong>${dit(x.su)}</strong>${!x.su.encore && x.su.motif ? `, ${MOTIFS[x.su.motif]}` : ''}<div class="piste"><i style="width:${part(x.su).toFixed(0)}%"></i></div>${dit(x.reel) !== dit(x.su) ? `<small class="discret">Avec le vrai temps, que tu ne pouvais pas connaître${NBSP}: ${dit(x.reel)}.</small>` : ''}</li>`).join('')}</ul></details></section>
   <section class="bloc"><h2>Revoir le vol</h2><div class="relecture"><canvas id="carte-relecture" role="img" aria-label="Trajet du vol"></canvas></div>
     <input type="range" id="relire" min="0" max="${b.points.length - 1}" value="${b.points.length - 1}" aria-label="Minute du vol"><p id="relire-texte" aria-live="polite"></p><button data-do="rejouer">Rejouer à partir d’ici</button></section>
-  ${preparation({ mission, b, nomDe, partir })}
+  ${preparation({ mission, b, nomDe, journal })}
   ${lecons}
   <section class="bloc"><h2>Le détail du vol</h2>
   ${courbe(b.points, 'autonomie_min', { nom: 'Ton autonomie', format: duree, reference: { valeur: limite_min, texte: `ta limite de ${limite_min}${NBSP}min` } })}
@@ -331,7 +338,7 @@ export const aide = (r) => `${fond()}<div class="page"><div class="entete">${tit
   ])}</dl></details>
     <details><summary>Lire le débriefing</summary><p>La marge juge tes décisions, avec ce que tu pouvais savoir à ce moment-là. Le résultat dit seulement comment le vol a fini. On peut arriver avec une marge perdue, par chance.</p><p>La dernière occasion sûre est la dernière minute où tu pouvais encore rejoindre un terrain en gardant ta réserve.</p></details>
     <details><summary>Glossaire</summary><dl class="definitions">${definitions(GLOSSAIRE)}</dl></details>
-    <details><summary>Ce que le simulateur suppose</summary><ul><li>Départ${NBSP}: ${r.depart_min}${NBSP}min. Circuit et atterrissage${NBSP}: ${r.circuit_min}${NBSP}min, ${r.circuit_urgence_min}${NBSP}min si tu déclares une urgence. Plein${NBSP}: ${r.plein_min}${NBSP}min.</li><li>Dans un nuage, tu perds le contrôle après ${r.nuage_max_s / 60}${NBSP}min.</li><li>Le vent est plus faible près du sol et plus fort en altitude.</li><li>Ta vitesse sol affichée est une moyenne sur ${r.mesure_s / 60}${NBSP}min${NBSP}: elle réagit avec retard.</li><li>Même vol et mêmes actions, même résultat. Il n’y a pas de hasard.</li></ul></details>
+    <details><summary>Ce que le simulateur suppose</summary><ul><li>Départ${NBSP}: ${r.depart_min}${NBSP}min. Circuit et atterrissage${NBSP}: ${r.circuit_min}${NBSP}min, ${r.circuit_urgence_min}${NBSP}min si tu déclares une urgence. Plein${NBSP}: ${r.plein_min}${NBSP}min.</li><li>Un litre d’essence pèse 0,72${NBSP}kg${NBSP}: une hypothèse, pour un avion fictif.</li><li>Dans un nuage, tu perds le contrôle après ${r.nuage_max_s / 60}${NBSP}min.</li><li>Le vent est plus faible près du sol et plus fort en altitude.</li><li>Ta vitesse sol affichée est une moyenne sur ${r.mesure_s / 60}${NBSP}min${NBSP}: elle réagit avec retard.</li><li>Même vol et mêmes actions, même résultat. Il n’y a pas de hasard.</li></ul></details>
     <details><summary>Raccourcis clavier</summary><p>Espace${NBSP}: pause. 1, 2, 3${NBSP}: vitesse du temps. T${NBSP}: aller à. D${NBSP}: demi-tour. R${NBSP}: radio. H${NBSP}: altitude. P${NBSP}: plus.</p></details></section>
   <p class="discret">Terrains, avion et météo fictifs. Outil d’entraînement${NBSP}: il ne remplace ni ton instructeur ni les documents officiels.</p></div>`;
 export const erreur = () => `${fond({ moment: 'jour', temps: 'neutre' })}<div class="page"><div class="entete">${titre('Chargement impossible')}<p>Vérifie ta connexion, puis recharge la page.</p></div></div>`;

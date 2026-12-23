@@ -83,6 +83,12 @@ rejouer(mission, e.journal, e.s);                // retrouve l'état : la sauveg
 
 | Action | Quand | Paramètres |
 |---|---|---|
+| `radio` | en vol ou au sol | `a` (terrain ou `info`), `objet` : `observation`, `piste`, `position`, `difficulte` ou `urgence` ; pour les deux derniers, `nature` (`meteo`, `carburant`, `moteur`, `electrique`, `perdu`) et `intentions` (`cible`, `cap`, `demi_tour`, `campagne`). Radio en panne ou terrain sans observation : aucune réponse, rien ne change. Les phrases : `echange(mission, etat, message)` dans `src/vol/radio.js` |
+| `aller` vers un point | en vol | `x`, `y` : l'avion y passe, puis reprend sa cible ; sans cible, il y tourne |
+| `pointer` | à moins de 3 NM d'un `points[]` pas encore noté | |
+| `piste` | en approche | `qfu`. Le vent arrière allonge alors l'atterrissage de 20 % par 6 kt. Sans choix, il ne compte pas |
+| `remise_de_gaz` | en approche | |
+| `verifier` | en vol | sans effet, sert au débriefing |
 | `partir` | au sol | `carburant_l` (premier départ seulement), `vers` (destination par défaut) ; facultatifs : `via` (un `points[].id` : l'avion y passe d'abord), `alt_ft`, `degagement`, `passagers` (rangs, le pilote est 0), `bagages_kg`, `notes` (numéros de NOTAM). Refusé si la piste est fermée, ou si la masse ou la charge dépasse. `degagement` et `notes` ne changent pas le vol : ils servent au débriefing |
 | `patienter` | au sol | `minutes` |
 | `ravitailler` | au sol, si carburant | `carburant_l` (plein par défaut) ; prend 20 min |
@@ -109,7 +115,8 @@ Fin : `{ code, issue: 'bonne' | 'mitigee' | 'mauvaise', s, terrain }` ; codes : 
 - `fin` (résultat) et `marge` (`conservee`, `reduite`, `perdue` : qualité des décisions, sur ce que le pilote pouvait savoir) ; `chance` si le vol finit bien malgré une marge perdue ;
 - `terrains[]` : `reel` et `su`, chacun `{ s, motif, encore }`. `s` est la dernière minute où l'on pouvait s'y poser avec la réserve, `null` si jamais ; `motif` dit pourquoi ensuite (`carburant`, `plafond`, `visibilite`, `orage`, `nuit`, `ferme`, `vent`, `piste`) ; `encore` si c'était possible jusqu'au bout ; `notam` : numéro du NOTAM qui fermait ce terrain pendant le vol, ou `null` ;
 - `moment_cle` : `{ s, alternative: { terrain, pose_s, autonomie_min } }`, ou `null` ; l'alternative est un terrain que le pilote croyait possible et où il se serait vraiment posé ;
-- `cause` : `{ debut_s, alerte_s, alternative, derniere_s }` après un accident (nuages, orage, relief, givre), sinon `null` : début du danger, premier signe visible, terrain encore possible à ce moment (ou `null`), dernière minute où se dérouter suffisait ;
+- `carburant` : `{ reserve_s, mayday_s }`, minute où l'autonomie est passée sous la réserve, et MAYDAY CARBURANT ; `terrains[].notams` : `[{ id, effet }]` en vigueur pendant le vol ;
+- `cause` : `{ debut_s, alerte_s, descente` (relief : faux si le vol était en palier)`, alternative, derniere_s }` après un accident (nuages, orage, relief, givre), sinon `null` : début du danger, premier signe visible, terrain encore possible à ce moment (ou `null`), dernière minute où se dérouter suffisait ;
 - `points[]` : une ligne par minute de vol, pour le trajet et les courbes ;
 - `options[]` : terrains possibles à chaque minute ; `limites[]` ; `urgence: { declaree_s, utile_s }` ; `messages[]`.
 
