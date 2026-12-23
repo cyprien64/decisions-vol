@@ -164,6 +164,24 @@ async function jouer(format, { defaultBrowserType, ...options }) {
     await controler(r);
     await photo(`9-${r}`);
   }
+  // Vol libre : choisir des facteurs, partir, retrouver le vol après un rechargement
+  await page.click('.barre a[href="#voler"]');
+  await page.click('[data-aller-a="libre"]');
+  await page.click('[data-libre="facteurs"][data-valeur="orage"]');
+  await page.click('[data-libre="force"][data-valeur="3"]');
+  assert.equal(await page.locator('[data-valeur="orage"]').getAttribute('aria-pressed'), 'true');
+  await controler('vol libre');
+  await photo('8-libre');
+  await page.click('[data-aller-a="preparer/vol-libre"]');
+  assert.match(await page.locator('.entete').innerText(), /orage/);
+  await faire('partir');
+  await vu('.vol');
+  await page.reload();
+  await vu('.vol [data-do="aller"]');
+  await page.goBack().catch(() => {});
+  await page.goto(`${base}${depart}#voler`);
+  await vu('[data-aller-a="vol"]');
+
   // Fluidité : durée entre deux images à ×60
   await page.click('.barre a[href="#voler"]');
   await page.click('[data-aller-a="vol"]');

@@ -40,6 +40,7 @@ export function voler({ missions, enCours, faites }) {
   <div class="missions">${missions.map((m) => `<article class="bloc mission">${ico(m.icone)}<h2>${html(m.titre)}</h2><p>${html(m.resume)}</p>
     <p class="discret">${html(m.theme)} · 3 à 8${NBSP}min · ${['', 'Facile', 'Moyen', 'Difficile'][m.difficulte]}${faites.has(m.id) ? ' · Déjà volé' : ''}</p>
     <button class="${enCours ? '' : 'principal'}" data-aller-a="preparer/${m.id}">Préparer ce vol</button></article>`).join('')}
+    <article class="bloc mission">${ico('cap')}<h2>Vol libre</h2><p>Ta route, tes facteurs : vent, orage, nuit, panne, brouillard…</p><p class="discret">Douze facteurs à combiner</p><button data-aller-a="libre">Composer un vol</button></article>
     <article class="bloc mission">${ico('decisions')}<h2>Décisions rapides</h2><p>Cinq histoires à choix, sans carte.</p><p class="discret">4${NBSP}min chacune</p><button data-aller-a="decisions">Voir les histoires</button></article></div>
   <p class="discret">Terrains, avion et météo fictifs. Outil d’entraînement : il ne remplace ni ton instructeur ni les documents officiels.</p></div>`.replaceAll(' :', `${NBSP}:`);
 }
