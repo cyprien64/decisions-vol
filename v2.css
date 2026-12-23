@@ -1,0 +1,267 @@
+/* Décisions en vol, version 2 : « Carte + ciel ».
+   La carte occupe tout l'écran, les commandes flottent dessus, les grands chiffres sont posés sur le ciel.
+   Bleu = ce qu'on touche. Magenta = la route, sur la carte seulement. Vert, ambre, rouge = au débriefing seulement, avec icône et mot. */
+@font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+:root{
+  color-scheme:light;
+  --fond:#eef3f7; --panneau:#ffffff; --creux:#e8eef4; --trait:#d3dce5; --bord:#74879a;
+  --encre:#0c1b2a; --encre-2:#4a5b6b;
+  --action:#0a5cc4; --action-survol:#084a9f; --sur-action:#ffffff; --action-pale:#dfebfa;
+  --ok:#17683a; --ok-pale:#dcefdf; --vigilance:#7d4e00; --vigilance-pale:#fbe9bf; --danger:#a8231a; --danger-pale:#fbdfda;
+  --jour:#0d58a6,#1f66ab 60%,#2b6aa3; --soir:#38306e,#7a3c72 55%,#a0463f; --nuit:#060c22,#1a2a57;
+  --couvert:#3b4c5e,#506272; --orage:#1f2338,#33374f; --brume:#53606a,#67737b; --neutre:#1d4a72,#3d7096;
+  --ombre:0 1px 2px rgb(12 27 42/.18),0 6px 20px rgb(12 27 42/.16);
+  --rayon:22px; --rayon-m:14px;
+  --haut:env(safe-area-inset-top,0px); --bas:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  color-scheme:dark;
+  --fond:#0b131c; --panneau:#14202c; --creux:#1e2d3b; --trait:#2f4152; --bord:#7f95a9;
+  --encre:#f1f6fb; --encre-2:#a9bac9;
+  --action:#84c0ff; --action-survol:#a8d3ff; --sur-action:#06233f; --action-pale:#1c3a57;
+  --ok:#8fdba6; --ok-pale:#1b3d29; --vigilance:#f5c866; --vigilance-pale:#443510; --danger:#ffab9f; --danger-pale:#4d211c;
+  --jour:#0a3a6e,#17568d; --soir:#2a2456,#5f305c 60%,#873f3c; --couvert:#2b3947,#435362; --orage:#171a2b,#363a52; --brume:#3c474f,#515c63; --neutre:#12293e,#24465f;
+  --ombre:0 0 0 1px rgb(255 255 255/.07),0 6px 20px rgb(0 0 0/.45);
+}}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --fond:#0b131c; --panneau:#14202c; --creux:#1e2d3b; --trait:#2f4152; --bord:#7f95a9;
+  --encre:#f1f6fb; --encre-2:#a9bac9;
+  --action:#84c0ff; --action-survol:#a8d3ff; --sur-action:#06233f; --action-pale:#1c3a57;
+  --ok:#8fdba6; --ok-pale:#1b3d29; --vigilance:#f5c866; --vigilance-pale:#443510; --danger:#ffab9f; --danger-pale:#4d211c;
+  --jour:#0a3a6e,#17568d; --soir:#2a2456,#5f305c 60%,#873f3c; --couvert:#2b3947,#435362; --orage:#171a2b,#363a52; --brume:#3c474f,#515c63; --neutre:#12293e,#24465f;
+  --ombre:0 0 0 1px rgb(255 255 255/.07),0 6px 20px rgb(0 0 0/.45);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+*{min-width:0}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 1rem/1.5 "Hanken Grotesk",system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+h1{font-size:clamp(1.75rem,1.4rem + 1.6vw,2.5rem);line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:1.25rem;line-height:1.25;font-weight:700;margin:0}
+p{margin:0;max-width:62ch}
+button,input{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--action);outline-offset:3px}
+.icone{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Ciel ---------- */
+.ciel{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:linear-gradient(var(--neutre))}
+.ciel::before,.ciel::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ciel[data-moment=jour]{background:linear-gradient(var(--jour))}
+.ciel[data-moment=soir]{background:linear-gradient(var(--soir))}
+.ciel[data-moment=nuit]{background:linear-gradient(var(--nuit))}
+.ciel[data-moment=nuit][data-temps=clair]::after,.ciel[data-moment=nuit][data-temps=nuages]::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='20' cy='30' r='1'/%3E%3Ccircle cx='90' cy='14' r='1.400' /%3E%3Ccircle cx='150' cy='52' r='.9'/%3E%3Ccircle cx='210' cy='24' r='1.200'/%3E%3Ccircle cx='60' cy='86' r='.8'/%3E%3Ccircle cx='180' cy='110' r='1'/%3E%3Ccircle cx='118' cy='130' r='.8'/%3E%3C/g%3E%3C/svg%3E")}
+.ciel[data-temps=nuages]::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300'%3E%3Cg fill='%23fff'%3E%3Cpath fill-opacity='.1' d='M330 118c-26 0-34-22-18-34 4-24 36-30 50-14 16-32 70-30 82 4 30-10 58 12 48 34 22 2 26 10 14 10z'/%3E%3Cpath fill-opacity='.08' d='M430 196c-34 0-40-30-16-42 6-30 48-38 66-16 22-40 90-36 104 8 36-8 62 20 56 50z'/%3E%3Cpath fill-opacity='.08' d='M-20 262c10-30 50-34 66-12 22-34 80-28 92 8 24-6 44 4 48 20z'/%3E%3C/g%3E%3C/svg%3E") right top/clamp(420px,100%,900px) auto no-repeat}
+.ciel[data-temps=couvert]{background:linear-gradient(var(--couvert))}
+.ciel[data-temps=orage]{background:linear-gradient(var(--orage))}
+.ciel[data-temps=pluie]{background:linear-gradient(var(--orage))}
+.ciel[data-temps=brume]{background:linear-gradient(var(--brume))}
+.ciel[data-temps=neutre]{background:linear-gradient(var(--neutre))}
+.ciel[data-moment=nuit]:is([data-temps=couvert],[data-temps=brume],[data-temps=neutre]){background:linear-gradient(#101828,#2a3446)}
+.ciel:is([data-temps=couvert],[data-temps=orage],[data-temps=pluie])::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' fill-opacity='.06' d='M0 0h600v54q-40 26-90 6t-110 14-120-10-130 12-150-20z'/%3E%3Cpath fill='%23fff' fill-opacity='.07' d='M0 0h600v84q-60 30-130 8t-150 16-140-12-180 4z'/%3E%3C/svg%3E") top/100% 74px no-repeat}
+.ciel:is([data-temps=orage],[data-temps=pluie])::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='70'%3E%3Cpath stroke='%23fff' stroke-opacity='.15' stroke-width='1.500' stroke-linecap='round' d='M12 6l-5 18M42 0l-5 18M28 34l-5 18M56 44l-5 18'/%3E%3C/svg%3E")}
+/* Soleil : seulement quand le ciel est vraiment clair */
+.ciel[data-moment=jour][data-temps=clair]::before{background:radial-gradient(circle at 100% 0,rgb(255 236 170/.5) 0 34px,rgb(255 236 170/.16) 35px 74px,transparent 75px)}
+.ciel[data-moment=soir][data-temps=clair]::before{background:radial-gradient(circle at 100% 100%,rgb(255 196 120/.4) 0 34px,rgb(255 196 120/.14) 35px 80px,transparent 81px)}
+
+/* ---------- Éléments communs ---------- */
+[hidden]{display:none!important}
+h1:focus{outline:none}
+.discret{color:var(--encre-2);font-size:.875rem}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--bord);border-radius:var(--rayon-m);background:var(--panneau);font-weight:600}
+@media(hover:hover){button:hover{border-color:var(--action)}}
+button.principal{background:var(--action);border-color:var(--action);color:var(--sur-action);font-weight:700}
+button.principal:hover{background:var(--action-survol)}
+[aria-pressed=true]{background:var(--action-pale);border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action)}
+.rang{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+dl,dd{margin:0}
+.gros{font-size:clamp(3rem,2.2rem + 4vw,4.5rem);font-weight:300;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--creux);border:1px solid var(--bord)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:var(--action);border:3px solid var(--panneau);box-shadow:0 0 0 1px var(--bord)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--creux);border:1px solid var(--bord)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--action);border:3px solid var(--panneau)}
+
+/* ---------- Cinq rubriques : en bas sur iPhone, en haut au milieu sur iPad et Mac ---------- */
+.barre{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(var(--bas) + 4px);background:var(--panneau);border-top:1px solid var(--trait)}
+.barre a{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.75rem;font-weight:600;color:var(--encre-2);text-decoration:none;border-radius:var(--rayon-m)}
+.barre [aria-current]{color:var(--action)}
+.barre [aria-current] .icone{fill:var(--action-pale)}
+
+/* ---------- Pages posées sur le ciel ---------- */
+.fond{position:fixed;inset:0;z-index:-1}
+.page{max-width:1120px;margin:auto;padding:calc(var(--haut) + 20px) 16px calc(var(--bas) + 88px)}
+.entete{color:#fff;padding:4px 4px 20px}
+.entete p{margin-top:6px;font-size:1.0625rem}
+.entete button{background:none;border-color:rgb(255 255 255/.65);color:#fff}
+.entete h1{margin-top:12px}
+.page>.discret,.debrief>.discret{color:#fff;margin-top:16px}
+.bloc{background:var(--panneau);border-radius:var(--rayon);padding:18px;margin-bottom:12px;box-shadow:var(--ombre)}
+.bloc h2{margin-bottom:8px}
+.bloc p+p{margin-top:8px}
+.bloc ul:not([class]){margin:0;padding-left:20px}
+.bloc li+li{margin-top:4px}
+.missions{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.mission{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0}
+.mission h2,.mission p{margin:0}
+.mission>.icone{width:44px;height:44px;padding:10px;border-radius:50%;background:var(--action-pale);color:var(--action)}
+.mission button{margin-top:auto}
+.missions+.bloc{margin-top:12px}
+/* Facteurs d'une mission : <ul class="facteurs"><li>icône + mot</li></ul>. Une seule teinte : la pastille informe, elle ne juge pas. */
+.facteurs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0;padding:0;list-style:none}
+.facteurs li,.facteurs li+li{display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 10px 4px 8px;border-radius:99px;background:var(--creux);color:var(--encre);font-size:.8125rem;font-weight:600;line-height:1.3}
+.facteurs .icone{width:18px;height:18px;color:var(--action)}
+/* Vol libre : <div class="cases"><label><input type="checkbox">icône<span>mot</span></label></div> */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,152px),1fr));gap:8px}
+.cases label{display:flex;align-items:center;gap:7px;min-height:48px;padding:8px;border:1.5px solid var(--bord);border-radius:var(--rayon-m);background:var(--panneau);font-size:.9375rem;font-weight:600;cursor:pointer}
+.cases input{flex:none;order:3;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--action)}
+.cases .icone{flex:none;width:20px;height:20px;color:var(--action)}
+.cases label:has(:checked){border-color:var(--action);background:var(--action-pale);box-shadow:inset 0 0 0 1px var(--action)}
+.cases label:has(:focus-visible){outline:3px solid var(--action);outline-offset:3px}
+.cases input:focus-visible{outline:0}
+.resume-vol{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin-top:18px}
+.resume-vol div{display:flex;flex-direction:column}
+.resume-vol dt{order:2;font-size:.875rem}
+.resume-vol dd{font-size:clamp(1.75rem,1.2rem + 2.4vw,2.75rem);font-weight:300;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.choix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.choix button{padding:8px 4px}
+details{border-top:1px solid var(--trait);margin-top:12px}
+summary{min-height:44px;padding:11px 0;cursor:pointer;font-weight:600;color:var(--action)}
+.brut{font:.875rem/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--creux);border-radius:10px;padding:10px 12px}
+.barre-depart{position:sticky;bottom:calc(var(--bas) + 63px);z-index:3;display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:0 -16px;padding:10px 16px;background:var(--panneau);border-top:1px solid var(--trait)}
+/* Sur téléphone, la barre Partir est soudée à la barre du bas : les blocs passent nettement dessous. */
+.page:has(.barre-depart){padding-bottom:calc(var(--bas) + 63px)}
+.barre-depart button{min-height:54px;padding:6px 4px;line-height:1.2}
+
+/* ---------- Voler ---------- */
+.vol{position:fixed;inset:0;height:100dvh;overflow:hidden;background:var(--creux)}
+.carte{position:absolute;inset:0;overflow:hidden}
+.carte canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* Le canvas dessine le terrain et son nom ; le bouton posé dessus garde le toucher, le clavier et VoiceOver. */
+.terrain{position:absolute;left:0;top:0;width:56px;height:56px;min-height:0;margin:-28px 0 0 -28px;padding:0;border:0;border-radius:50%;background:none;will-change:transform}
+.terrain>*{position:absolute;clip-path:inset(50%);white-space:nowrap}
+.panneau{background:var(--panneau);border-radius:var(--rayon);box-shadow:var(--ombre)}
+.haut{position:absolute;z-index:2;inset:calc(var(--haut) + 8px) 8px auto;display:grid;gap:8px}
+.chiffres{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px 14px;padding:14px 18px 15px}
+.panneau.ciel{background-color:#29475f}
+.chiffre{display:flex;flex-direction:column}
+.chiffre dt{order:2;font-size:.8125rem;line-height:1.25;font-weight:500}
+.chiffre dd{font-weight:600;font-size:1.1875rem;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chiffre-fort dd{font-size:2.375rem;font-weight:300;line-height:1.02;letter-spacing:-.04em}
+.chiffre dd small{font-size:.58em;font-weight:500;letter-spacing:0;margin:0 .1em}
+/* Message et réponse : neutres, jamais une couleur d'alerte pendant le vol */
+.message{padding:12px 12px 12px 16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;line-height:1.35}
+.reponse{justify-self:start;display:flex;gap:4px;align-items:center;min-height:44px;padding:0 6px 0 16px;border-radius:99px;font-weight:600;background:var(--encre);color:var(--panneau)}
+.reponse button{border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:8px 10px}
+.reponse span:last-child{padding-right:10px}
+.bas{position:absolute;z-index:2;inset:auto 8px calc(var(--bas) + 8px);display:grid;gap:8px}
+.vues{justify-self:end;border:0;border-radius:99px;box-shadow:var(--ombre);color:var(--action)}
+.se-poser{min-height:56px;font-size:1.125rem;border-radius:var(--rayon);box-shadow:var(--ombre)}
+.commandes{padding:10px;display:grid;gap:8px}
+.temps{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:4px;padding:4px;background:var(--creux);border-radius:var(--rayon-m)}
+.temps button{border:0;border-radius:11px;background:none;padding:4px;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:6px}
+.temps .icone{width:20px;height:20px}
+.temps [aria-pressed=true]{background:var(--action);color:var(--sur-action);box-shadow:none}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.actions button{min-height:64px;padding:4px 2px;border:0;background:none;font-size:.875rem;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.actions .icone,.ligne>.icone{color:var(--action)}
+.actions button:active{background:var(--action-pale)}
+@media(hover:hover){.actions button:hover,.temps button:not([aria-pressed=true]):hover{background:var(--creux)}.temps button:not([aria-pressed=true]):hover{background:var(--panneau)}}
+kbd{display:none}
+@media(max-width:374px){.chiffres{gap:8px;padding:12px 14px}.chiffre-fort dd{font-size:1.875rem}.chiffre dd{font-size:1rem}.chiffre dt{font-size:.75rem}.actions button{font-size:.8125rem}}
+
+/* ---------- Feuilles ---------- */
+dialog{border:0;color:inherit;background:var(--panneau);padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:80dvh;border-radius:26px 26px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(6 14 24/.45)}
+.feuille{padding:18px 16px calc(var(--bas) + 16px);display:grid;gap:8px}
+.feuille-tete{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.feuille-tete button{border:0;background:var(--creux);border-radius:99px}
+.ligne{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;padding:12px 16px;text-align:left;border-color:var(--trait);line-height:1.3}
+.ligne strong{grid-column:1;font-weight:700}
+.ligne small{grid-column:1;font-size:.875rem;font-weight:500;color:var(--encre-2)}
+.ligne b{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ---------- Débriefer ---------- */
+.entete .gros{margin-top:18px;font-size:clamp(3.5rem,2.6rem + 4vw,5rem)}
+.relecture{position:relative;aspect-ratio:7/4;border-radius:var(--rayon-m);overflow:hidden;background:var(--creux)}
+.relecture :is(svg,canvas){position:absolute;inset:0;width:100%;height:100%}
+.occasions{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:14px}
+.piste{height:12px;border-radius:6px;background:var(--creux);overflow:hidden;margin-top:6px}
+.piste i{display:block;height:100%;border-radius:6px;background:var(--action)}
+.courbe{width:100%;height:140px;display:block}
+.marge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 12px 4px 8px;font-size:.875rem;font-weight:700}
+.marge .icone{width:20px;height:20px}
+.marge-conservee{background:var(--ok-pale);color:var(--ok)}
+.marge-reduite{background:var(--vigilance-pale);color:var(--vigilance)}
+.marge-perdue{background:var(--danger-pale);color:var(--danger)}
+
+/* ---------- iPad et Mac ---------- */
+@media(min-width:820px){
+  .barre{inset:calc(var(--haut) + 14px) auto auto 50%;transform:translateX(-50%);display:flex;gap:2px;padding:5px;border:0;border-radius:99px;box-shadow:var(--ombre)}
+  .barre a{flex-direction:row;gap:8px;min-height:44px;padding:0 16px;font-size:.9375rem;border-radius:99px;white-space:nowrap}
+  .barre a .icone{width:20px;height:20px}
+  .barre [aria-current]{background:var(--action-pale)}
+  .page{padding:calc(var(--haut) + 104px) 24px 32px}
+  .preparer,.debrief{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .preparer .bloc,.debrief .bloc{margin:0}
+  .large{grid-column:1/-1}
+  .resume-vol{justify-content:start;gap:56px}
+  .barre-depart{bottom:16px;grid-column:1/-1;margin:0;padding:8px;border:0;border-radius:var(--rayon);box-shadow:var(--ombre)}
+  .page:has(.barre-depart){padding-bottom:32px}
+  .haut{inset:16px auto auto 16px;width:372px}
+  .bas{inset:auto 16px 16px auto;width:372px}
+  .chiffres{padding:20px 22px;gap:18px 14px}
+  .chiffre-fort dd{font-size:2.75rem}
+  .chiffre dd:not(.chiffre-fort dd){font-size:1.25rem}
+  .chiffre-fort dd{font-size:2.625rem}
+  kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:5px;background:var(--creux);color:var(--encre-2);font:600 .75rem ui-monospace,Menlo,monospace}
+  dialog{margin:auto;border-radius:26px}
+}
+/* iPhone à l'horizontale : chiffres à gauche, commandes à droite, carte au milieu */
+@media(max-height:480px) and (orientation:landscape){
+  .haut{inset:8px auto auto max(8px,env(safe-area-inset-left));width:min(300px,42vw)}
+  .bas{inset:auto max(8px,env(safe-area-inset-right)) 8px auto;width:min(330px,44vw)}
+  .chiffres{padding:10px 14px;gap:6px 10px}.chiffre-fort dd{font-size:1.75rem}.chiffre dd{font-size:1rem}
+  .message{grid-template-columns:1fr;max-height:44dvh;overflow:auto}
+  kbd{display:none}
+}
+@media(prefers-contrast:more){.ciel{background:#0c1b2a!important}.ciel::before,.ciel::after{display:none}.panneau,.bloc,.barre{border:1px solid var(--bord)}}
+
+/* Aide et prise en main (structure UX) */
+.astuce{margin:0;padding:12px 14px}
+.vol:has(#message:not([hidden])) .astuce,.vol:not(:has([data-temps="0"][aria-pressed="true"])) .astuce{display:none}
+.etapes{margin:0 0 14px;padding-left:22px}.etapes li+li{margin-top:8px}
+.definitions{margin:0}.definitions dt{font-weight:600}.definitions dd{margin:0 0 10px}
+
+/* Listes, filtre et vol libre (structure UX) */
+.missions>.large{grid-column:1/-1}
+.missions .ligne{margin:0;box-shadow:none}
+.page>.missions>.ligne{box-shadow:var(--ombre)}
+a.ligne{min-height:44px;border:1.5px solid var(--trait);border-radius:var(--rayon-m);background:var(--panneau);color:inherit;text-decoration:none}
+.ligne-icone{grid-template-columns:28px 1fr auto;align-content:center}
+.ligne-icone>.icone{grid-column:1;grid-row:1/3;align-self:center;width:26px;height:26px}
+.ligne-icone>:is(strong,small){grid-column:2}
+.ligne-icone>b{grid-column:3;font-size:.875rem}
+.fait{display:inline-flex;align-items:center;gap:4px;color:var(--encre-2);font-size:.875rem;font-weight:600}
+.fait .icone{width:18px;height:18px}
+.filtre{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.filtre button{flex:none;display:flex;align-items:center;gap:6px;border-radius:99px;padding:8px 14px}
+.filtre .icone{width:20px;height:20px}
+.suite{margin-top:12px}
+button:disabled{opacity:.5}
+fieldset{border:0;min-width:0}
+legend{float:left;width:100%;padding:0;margin-bottom:8px;font-size:1.25rem;font-weight:700}
+legend+*{clear:both}
+select{width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--bord);border-radius:var(--rayon-m);background:var(--panneau);color:inherit;font:inherit;font-weight:600}
+.cases-une{grid-template-columns:1fr;margin-top:8px}.cases-trois{grid-template-columns:repeat(3,1fr)}
+.cases-trois label{justify-content:center}.cases-trois input{position:absolute;opacity:0}
+.discret+:is(.cases,.missions,.choix){margin-top:10px}
+.barre-une{grid-template-columns:1fr}
+@media(min-width:820px){.filtre{flex-wrap:wrap;margin:0;padding:0}}
+/* iPhone à l'horizontale : la barre Partir prend la place des rubriques, sinon elles cachent un tiers de l'écran. */
+@media(max-height:480px) and (max-width:819px){
+  body:has(.barre-depart) .barre{display:none}
+  .barre-depart{bottom:0;padding-bottom:calc(var(--bas) + 10px)}
+  .page:has(.barre-depart){padding-bottom:0}
+}

@@ -132,8 +132,10 @@ try {
     const connu = scenarios.some((s) => s.id === donnees.en_cours.scenario);
     garder(connu ? restaurer(await charger(donnees.en_cours.scenario), donnees.en_cours) : null);
   }
-  history.replaceState(null, '');
+  const demandee = location.hash.slice(1); // lien direct depuis la version 2 : decisions.html#<histoire>
+  history.replaceState(null, '', location.pathname);
   afficher('accueil', false);
+  if (scenarios.some((s) => s.id === demandee)) await ACTIONS.debut({ dataset: { scenario: demandee } });
 } catch (e) { echec(e); }
 
 navigator.serviceWorker?.register('sw.js').catch(() => {}); // sans hors ligne, le site marche quand même

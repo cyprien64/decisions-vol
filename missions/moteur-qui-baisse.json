@@ -1,0 +1,551 @@
+{
+ "format": 1,
+ "id": "moteur-qui-baisse",
+ "titre": "Le moteur baisse",
+ "theme": "Panne",
+ "difficulte": 2,
+ "facteurs": [
+  "panne",
+  "plafond"
+ ],
+ "resume": "Il fait doux et humide. Le régime baisse, et tu n’as touché à rien.",
+ "briefing": "Tu vas de Fontanelle à Rivemont par temps doux et très humide. L’avion a un moteur à carburateur, avec une commande de réchauffage dans le menu Plus. Les Saules est un terrain en herbe à mi-chemin.",
+ "depart": "fontanelle",
+ "destination": "rivemont",
+ "heure": "09:30",
+ "avion": {
+  "nom": "Avion école fictif",
+  "fictif": true,
+  "tas_kt": 100,
+  "conso_l_h": 30,
+  "montee_ft_min": 500
+ },
+ "carburant": {
+  "defaut_l": 55,
+  "max_l": 75,
+  "reserve_min": 30
+ },
+ "prevision": {
+  "texte": "Vent faible. Air humide, nuages vers 3 500 ft. Visibilité 8 km.",
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 210,
+    "kt": 6
+   }
+  ],
+  "ciel": {
+   "plafond_ft": 3500,
+   "visi_m": 9000
+  }
+ },
+ "monde": {
+  "largeur_nm": 115,
+  "hauteur_nm": 80,
+  "terrains": [
+   {
+    "id": "fontanelle",
+    "nom": "Fontanelle",
+    "x": 16,
+    "y": 54,
+    "alt_ft": 250,
+    "piste": {
+     "long_m": 1000,
+     "revetement": "dur",
+     "qfu": "03/21"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3300
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3300
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3300
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3300
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3300
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3300
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3300
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3300
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3300
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3300
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 210,
+       "kt": 6
+      },
+      "visi_m": 9000,
+      "plafond_ft": 3300
+     }
+    ]
+   },
+   {
+    "id": "rivemont",
+    "nom": "Rivemont",
+    "x": 98,
+    "y": 34,
+    "alt_ft": 300,
+    "piste": {
+     "long_m": 1100,
+     "revetement": "dur",
+     "qfu": "02/20"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": true,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3200
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3200
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3200
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3200
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3200
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3200
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3200
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3200
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3200
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 3200
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 210,
+       "kt": 6
+      },
+      "visi_m": 9000,
+      "plafond_ft": 3200
+     }
+    ]
+   },
+   {
+    "id": "saules",
+    "nom": "Les Saules",
+    "x": 54,
+    "y": 36,
+    "alt_ft": 280,
+    "piste": {
+     "long_m": 700,
+     "revetement": "herbe",
+     "qfu": "04/22"
+    },
+    "services": [],
+    "eclaire": false,
+    "observations": []
+   },
+   {
+    "id": "montaigre",
+    "nom": "Montaigre",
+    "x": 72,
+    "y": 64,
+    "alt_ft": 700,
+    "piste": {
+     "long_m": 850,
+     "revetement": "dur",
+     "qfu": "01/19"
+    },
+    "services": [
+     "carburant"
+    ],
+    "eclaire": false,
+    "observations": [
+     {
+      "t_min": -30,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 2800
+     },
+     {
+      "t_min": 0,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 2800
+     },
+     {
+      "t_min": 30,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 2800
+     },
+     {
+      "t_min": 60,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 2800
+     },
+     {
+      "t_min": 90,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 2800
+     },
+     {
+      "t_min": 120,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 2800
+     },
+     {
+      "t_min": 150,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 2800
+     },
+     {
+      "t_min": 180,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 2800
+     },
+     {
+      "t_min": 210,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 2800
+     },
+     {
+      "t_min": 240,
+      "vent": {
+       "dir": 210,
+       "kt": 4
+      },
+      "visi_m": 8000,
+      "plafond_ft": 2800
+     }
+    ],
+    "taf": [
+     {
+      "de_min": -60,
+      "a_min": 480,
+      "vent": {
+       "dir": 210,
+       "kt": 6
+      },
+      "visi_m": 9000,
+      "plafond_ft": 2800
+     }
+    ]
+   }
+  ],
+  "relief": [
+   {
+    "x": 74,
+    "y": 58,
+    "rayon_nm": 13,
+    "sommet_ft": 1500
+   }
+  ],
+  "reperes": [
+   {
+    "type": "riviere",
+    "nom": "La Fontanelle",
+    "points": [
+     [
+      30,
+      0
+     ],
+     [
+      36,
+      40
+     ],
+     [
+      28,
+      80
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Rive-Ville",
+    "points": [
+     [
+      88,
+      26
+     ]
+    ]
+   },
+   {
+    "type": "route",
+    "nom": "Route de Rivemont",
+    "points": [
+     [
+      0,
+      60
+     ],
+     [
+      50,
+      46
+     ],
+     [
+      114.5,
+      28
+     ]
+    ]
+   }
+  ],
+  "vent": [
+   {
+    "t_min": 0,
+    "dir": 210,
+    "kt": 6
+   }
+  ],
+  "ciel": {
+   "plafond_ft": 3500,
+   "visi_m": 8000
+  },
+  "masses": [],
+  "givrage": [
+   {
+    "de_min": 18,
+    "a_min": 75
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "regime",
+   "quand": [
+    [
+     "t",
+     ">=",
+     21
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "instruments",
+   "texte": "Le régime du moteur a un peu baissé. Tu n’as pas touché à la manette."
+  },
+  {
+   "id": "bruit",
+   "quand": [
+    [
+     "t",
+     ">=",
+     25
+    ],
+    [
+     "en_vol",
+     "=",
+     true
+    ]
+   ],
+   "type": "passager",
+   "texte": "« Le bruit a changé, non ? »"
+  }
+ ],
+ "lecons": [
+  "Une baisse de régime sans raison, par temps humide, fait penser au givrage du carburateur, même s’il fait doux.",
+  "Agis au premier signe : dégivrer prend du temps."
+ ],
+ "sources": {
+  "SERA2015": {
+   "titre": "Règlement (UE) 923/2012, SERA.2015 : autorité du commandant de bord",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  },
+  "SERA11013": {
+   "titre": "Règlement (UE) 923/2012, SERA.11013 a) : panne d’un système de l’avion",
+   "url": "https://www.ecologie.gouv.fr/sites/default/files/documents/sera_complet_version17012026.pdf",
+   "consulte": "2026-12-23",
+   "statut": "verifie"
+  }
+ }
+}

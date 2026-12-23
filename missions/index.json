@@ -1,0 +1,15 @@
+[
+ {"id": "premier-vol", "titre": "Une averse sur la route", "theme": "Météo", "icone": "pluie", "difficulte": 1, "facteurs": ["plafond", "visibilite"], "resume": "Un vol court par beau temps. Il y a juste une averse au milieu."},
+ {"id": "vent-de-face", "titre": "Le vent mange le carburant", "theme": "Carburant", "icone": "carburant", "difficulte": 1, "facteurs": ["vent", "carburant", "passagers"], "resume": "Le vent annoncé était faible. Celui que tu vas rencontrer ne l'est pas."},
+ {"id": "plafond-qui-descend", "titre": "Le plafond descend", "theme": "Météo", "icone": "plafond", "difficulte": 2, "facteurs": ["plafond", "visibilite"], "resume": "Les nuages étaient hauts au départ. Ils ne le restent pas."},
+ {"id": "vent-de-travers", "titre": "Le vent souffle en travers", "theme": "Vent", "icone": "vent", "difficulte": 2, "facteurs": ["vent", "piste"], "resume": "La piste est ouverte, le ciel est bleu, et pourtant."},
+ {"id": "piste-bloquee", "titre": "La piste est bloquée", "theme": "Terrain", "icone": "terrain", "difficulte": 2, "facteurs": ["piste", "carburant"], "resume": "Tout va bien, jusqu’au moment où ta destination ferme."},
+ {"id": "passagers-presses", "titre": "Ils sont pressés", "theme": "Pression", "icone": "passagers", "difficulte": 2, "facteurs": ["passagers", "plafond", "visibilite"], "resume": "Un mariage à 11 h 30, et des nuages bas sur la côte."},
+ {"id": "brouillard-tenace", "titre": "Le brouillard reste", "theme": "Météo", "icone": "visibilite", "difficulte": 2, "facteurs": ["brouillard", "visibilite", "carburant"], "resume": "Il devait se lever à 9 heures."},
+ {"id": "moteur-qui-baisse", "titre": "Le moteur baisse", "theme": "Panne", "icone": "puissance", "difficulte": 2, "facteurs": ["panne", "plafond"], "resume": "Il fait doux et humide. Le régime baisse, et tu n’as touché à rien."},
+ {"id": "nuit-qui-approche", "titre": "La nuit approche", "theme": "Nuit", "icone": "coucher", "difficulte": 3, "facteurs": ["nuit", "vent", "passagers"], "resume": "Tu dois arriver avant la nuit. Le vent n’est pas d’accord."},
+ {"id": "ligne-de-grains", "titre": "La ligne de grains", "theme": "Orage", "icone": "orage", "difficulte": 3, "facteurs": ["orage", "vent", "visibilite"], "resume": "Des orages isolés étaient annoncés pour ce soir. Ils arrivent maintenant, en ligne."},
+ {"id": "deux-portes-fermees", "titre": "Deux portes fermées", "theme": "Terrain", "icone": "derouter", "difficulte": 3, "facteurs": ["piste", "plafond", "carburant"], "resume": "Ta destination ferme, et ton plan B se couvre."},
+ {"id": "voyant-alternateur", "titre": "Un voyant s’allume", "theme": "Panne", "icone": "danger", "difficulte": 3, "facteurs": ["panne", "nuit", "plafond"], "resume": "Le moteur tourne bien. L’électricité, elle, s’en va."},
+ {"id": "dernier-retour", "titre": "Le dernier retour", "theme": "Fatigue", "icone": "moi", "difficulte": 3, "facteurs": ["fatigue", "plafond", "nuit", "vent", "carburant"], "resume": "Longue journée, météo moyenne, et la maison au bout."}
+]

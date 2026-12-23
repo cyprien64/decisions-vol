@@ -1,0 +1,70 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { aide, debriefer, observationTexte, resumeVol, titreFin, vol } from '../src/vol/ecrans.js';
+import { REGLES, agir, avancer, demarrer } from '../src/vol/moteur.js';
+import { analyser } from '../src/vol/analyse.js';
+
+const mission = JSON.parse(readFileSync(new URL('../missions/vent-de-face.json', import.meta.url)));
+const CODES = ['arrivee', 'deroute', 'reste_au_sol', 'campagne', 'panne_seche', 'relief', 'perte_de_controle', 'orage', 'sortie_de_piste'];
+
+test('vent : élision devant une voyelle', () => {
+  const o = (dir) => observationTexte({ vent: { dir, kt: 10 }, visi_m: 10000, plafond_ft: null });
+  assert.match(o(270), /vent d’ouest/);
+  assert.match(o(180), /vent de sud/);
+});
+
+test('chaque fin a un titre', () => { for (const code of CODES) assert.ok(titreFin({ code, issue: 'mauvaise' }, 'Sableval'), code); });
+
+test('aide : valeurs du moteur, aucun trou', () => {
+  const t = aide(REGLES);
+  assert.doesNotMatch(t, /undefined|NaN/);
+  assert.match(t, /Glossaire/);
+});
+
+test('résumé pour VoiceOver', () => {
+  const t = resumeVol({ hhmm: '10:24', cap: 90, hauteur_ft: 2510, lieux: [{ nom: 'Les Ormes', nm: 60.6, route: 270 }],
+    est: { autonomie_min: 95, vsol_kt: 69, plafond_ft: { min: 1500, max: 2000 }, visi_m: { min: 5000, max: 8000 } } });
+  assert.match(t, /cap 090°.*Plafond estimé entre.*Les Ormes.*61 milles nautiques à l’ouest\.$/);
+});
+
+test('astuce au premier vol seulement', () => {
+  assert.match(vol({ terrains: [], premier: true }), /astuce/);
+  assert.doesNotMatch(vol({ terrains: [] }), /astuce/);
+});
+
+test('débriefing : revenir au départ après un vol n\'est pas « rester au sol »', () => {
+  let e = avancer(agir(demarrer(mission), mission, { type: 'partir', carburant_l: 62 }), mission, 1500);
+  e = agir(e, mission, { type: 'aller', terrain: mission.depart });
+  while (e.phase !== 'sol') e = avancer(e, mission, 60);
+  e = agir(e, mission, { type: 'renoncer' });
+  assert.equal(e.fin.code, 'reste_au_sol');
+  const t = debriefer({ mission, b: analyser(mission, e.journal, e.s, { reserve_min: 45 }), hA: () => '10:00', nomDe: () => 'Montbrun', reserve_min: 30, limite_min: 45, ciel: undefined });
+  assert.match(t, /De retour à Montbrun.*autonomie restante/s);
+  assert.doesNotMatch(t, /resté au sol/);
+  assert.equal(titreFin(e.fin, 'Montbrun', true), 'De retour à Montbrun');
+  assert.equal(titreFin(e.fin, 'Montbrun', false), 'Tu es resté au sol');
+});
+
+test('débriefing : un accident parle de sa cause, pas de l\'autonomie', () => {
+  const s = 3000;
+  const nuages = JSON.parse(JSON.stringify(mission));
+  nuages.monde.masses = [{ type: 'plafond', x: 60, y: 30, rayon_nm: 200, dx: 0, dy: 0, debut_min: 5, plafond_ft: 700 }];
+  const b = analyser(nuages, [{ s: 0, type: 'partir', carburant_l: 62 }], 40000, { reserve_min: 45 });
+  assert.equal(b.fin.code, 'perte_de_controle');
+  const dire = (cause) => debriefer({ mission, b: { ...b, cause }, hA: (x) => (x === s ? '10:50' : '10:00'), nomDe: () => 'Les Ormes', reserve_min: 30, limite_min: 45, ciel: undefined });
+  for (const t of [dire(null), dire({ debut_s: s, alerte_s: 2400, alternative: { terrain: 'ormes', pose_s: s, autonomie_min: 60 } })]) assert.doesNotMatch(t, /undefined|NaN|autonomie restante|jusqu’au bout/);
+  assert.match(dire({ debut_s: s, alerte_s: null, alternative: null }), /10.h.50<\/p><p>Entrée dans les nuages/);
+});
+
+test('débriefing : sans intervenir et en campagne', () => {
+  for (const campagne of [false, true]) {
+    let e = agir(demarrer(mission), mission, { type: 'partir', carburant_l: 62 });
+    while (!e.fin && e.s < 40000) {
+      e = avancer(e, mission, 60);
+      if (campagne && e.s > 1800 && e.phase === 'vol') e = agir(e, mission, { type: 'campagne' });
+    }
+    const t = debriefer({ mission, b: analyser(mission, e.journal, e.s, { reserve_min: 45 }), hA: () => '10:00', nomDe: (id) => id ?? '', reserve_min: 30, limite_min: 45, ciel: undefined });
+    assert.doesNotMatch(t, /undefined|NaN|null/, e.fin.code);
+  }
+});

@@ -34,3 +34,21 @@ p = rejouerDepuis(p, 1);           // garde la décision 0, rejoue à partir de 
 - `chance` : `true` quand le vol finit bien malgré une marge perdue.
 - `limites[i]` : `franchie`, `valeur`, `decision` et `poursuit`.
 - Les décisions sont numérotées à partir de 0.
+
+## Version 2 : le vol continu
+
+`index.html` et `v2.css` portent le simulateur ; `decisions.html` et `style.css` gardent les cinq histoires de la version 1.
+
+| Fichier | Rôle |
+|---|---|
+| `src/vol/monde.js`, `moteur.js`, `analyse.js`, `bulletin.js` | règles du vol, débriefing, METAR et TAF ; fonctions pures (`docs/FORMAT-MISSIONS.md`) |
+| `src/vol/app.js` | navigation (`#voler`, `#preparer/<id>`, `#vol`, `#debriefing/<n>`), boucle de temps, gestes, pause au verrouillage |
+| `src/vol/ecrans.js` | HTML et textes, à partir de données (Expérience utilisateur) |
+| `src/vol/carte.js` | cadrage, gestes, ce que le pilote voit ; le dessin est dans `src/carte-rendu.js` (Graphisme) |
+| `src/vol/facteurs.js` | noms, pastilles et cases des facteurs |
+| `src/vol/progression.js` | progression par facteur ; identifiant d'un vol libre, `libre:<carte>:<facteurs>:<force>:<sens>` : il suffit à refaire la mission |
+| `src/vol/libre.js` | `creerVolLibre(carte, { depart, destination, heure, facteurs, force })` : mission fabriquée, sans hasard |
+| `src/vol/carnet.js` | sauvegarde, clé `simulateur-decisions:v2` |
+| `missions/index.json` | menu des missions |
+
+`node outils/apercu.js` produit tout le site en un seul fichier, sans requête réseau. `node tests/jouer-v2.mjs` joue un vol complet dans un navigateur et prend une image de chaque écran ; les images de Safari sont jointes aux tests GitHub (`captures-safari`).
