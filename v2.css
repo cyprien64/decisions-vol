@@ -265,3 +265,7 @@ select{width:100%;min-height:48px;padding:8px 12px;border:1.5px solid var(--bord
   .barre-depart{bottom:0;padding-bottom:calc(var(--bas) + 10px)}
   .page:has(.barre-depart){padding-bottom:0}
 }
+
+/* Dossier de vol : le reste est dans dossier.css, chargée à son ouverture */
+.preparer>.filtre,.preparer>.bloc,.preparer>.rang{min-width:0}
+.refus{margin-top:10px;font-weight:600}
