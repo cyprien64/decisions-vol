@@ -99,7 +99,7 @@ const RENDU = {
       poser(carnet.vol, refaire(carnet.vol));
       if (e.phase === 'fini') return finir();
     }
-    appli.innerHTML = ecrans.vol({ terrains: mission.monde.terrains });
+    appli.innerHTML = ecrans.vol({ terrains: mission.monde.terrains, premier: !carnet.debriefings.length });
     carte = creerCarte($('#carte-vol'), mission, { boutons: [...appli.querySelectorAll('.terrain')], auGeste: () => { $('[data-do=cadrer]').textContent = 'Suivre l’avion'; } });
     placerCarte();
     carte.cadrer('suivi');
@@ -203,7 +203,7 @@ function chiffrer() {
 }
 function resumer() {
   $('#resume').textContent = ecrans.resumeVol({
-    hhmm: hA(e.s), est: estimation(), cible: nomDe(e.cible), cap: e.cap,
+    hhmm: hA(e.s), est: estimation(), cible: nomDe(e.cible), cap: e.cap, hauteur_ft: e.hauteur_ft,
     lieux: mission.monde.terrains.map((t) => ({ nom: t.nom, ...versTerrain(mission, e, t.id) })).sort((a, b) => a.nm - b.nm),
   });
 }

@@ -211,3 +211,9 @@ dialog::backdrop{background:rgb(6 14 24/.45)}
   kbd{display:none}
 }
 @media(prefers-contrast:more){.ciel{background:#0c1b2a!important}.ciel::before,.ciel::after{display:none}.panneau,.bloc,.barre{border:1px solid var(--bord)}}
+
+/* Aide et prise en main (structure UX) */
+.astuce{margin:0;padding:12px 14px}
+.vol:has(#message:not([hidden])) .astuce,.vol:not(:has([data-temps="0"][aria-pressed="true"])) .astuce{display:none}
+.etapes{margin:0 0 14px;padding-left:22px}.etapes li+li{margin-top:8px}
+.definitions{margin:0}.definitions dt{font-weight:600}.definitions dd{margin:0 0 10px}
