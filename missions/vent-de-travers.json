@@ -9,7 +9,7 @@
   "piste"
  ],
  "resume": "La piste est ouverte, le ciel est bleu, et pourtant.",
- "briefing": "Tu vas de Charmeval à Beaulieu-la-Plaine, dont la piste est orientée est-ouest. Ton avion fictif accepte 17 kt de vent de travers, rafales comprises. Noirlac a une piste nord-sud et du carburant.",
+ "briefing": "Tu vas de Charmeval à Beaulieu-la-Plaine, dont la piste est orientée est-ouest. Ton avion fictif accepte 17 kt de vent de travers, rafales comprises. Noirlac a une piste nord-sud.",
  "depart": "charmeval",
  "destination": "beaulieu",
  "heure": "10:30",
@@ -19,12 +19,15 @@
   "tas_kt": 100,
   "conso_l_h": 30,
   "montee_ft_min": 500,
-  "travers_max_kt": 17
+  "travers_max_kt": 17,
+  "masse_vide_kg": 620,
+  "masse_max_kg": 945
  },
  "carburant": {
   "defaut_l": 55,
   "max_l": 75,
-  "reserve_min": 30
+  "reserve_min": 30,
+  "densite_kg_l": 0.72
  },
  "prevision": {
   "texte": "Vent de nord 10 kt, qui se renforce dans l’après-midi. Ciel dégagé, visibilité supérieure à 10 km.",
@@ -38,7 +41,8 @@
   "ciel": {
    "plafond_ft": null,
    "visi_m": 10000
-  }
+  },
+  "couches": []
  },
  "monde": {
   "largeur_nm": 115,
@@ -67,7 +71,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": -1,
+      "qnh": 1012
      },
      {
       "t_min": 0,
@@ -76,7 +83,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": -1,
+      "qnh": 1012
      },
      {
       "t_min": 30,
@@ -86,7 +96,10 @@
        "raf_kt": 34
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 0,
+      "qnh": 1012
      },
      {
       "t_min": 60,
@@ -96,7 +109,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 0,
+      "qnh": 1012
      },
      {
       "t_min": 90,
@@ -106,7 +122,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 10,
+      "rosee_c": 1,
+      "qnh": 1012
      },
      {
       "t_min": 120,
@@ -116,7 +135,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 10,
+      "rosee_c": 1,
+      "qnh": 1012
      },
      {
       "t_min": 150,
@@ -126,7 +148,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 11,
+      "rosee_c": 2,
+      "qnh": 1012
      },
      {
       "t_min": 180,
@@ -136,7 +161,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 11,
+      "rosee_c": 2,
+      "qnh": 1012
      },
      {
       "t_min": 210,
@@ -146,7 +174,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 12,
+      "rosee_c": 3,
+      "qnh": 1012
      },
      {
       "t_min": 240,
@@ -156,7 +187,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 12,
+      "rosee_c": 3,
+      "qnh": 1012
      }
     ],
     "taf": [
@@ -170,6 +204,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XCMV",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Éviter le survol de la zone d’habitation à l’est."
     ]
    },
    {
@@ -195,7 +237,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": -1,
+      "qnh": 1012
      },
      {
       "t_min": 0,
@@ -204,7 +249,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 0,
+      "qnh": 1012
      },
      {
       "t_min": 30,
@@ -214,7 +262,10 @@
        "raf_kt": 34
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 0,
+      "qnh": 1012
      },
      {
       "t_min": 60,
@@ -224,7 +275,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 10,
+      "rosee_c": 1,
+      "qnh": 1012
      },
      {
       "t_min": 90,
@@ -234,7 +288,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 10,
+      "rosee_c": 1,
+      "qnh": 1012
      },
      {
       "t_min": 120,
@@ -244,7 +301,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 11,
+      "rosee_c": 2,
+      "qnh": 1012
      },
      {
       "t_min": 150,
@@ -254,7 +314,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 11,
+      "rosee_c": 2,
+      "qnh": 1012
      },
      {
       "t_min": 180,
@@ -264,7 +327,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 12,
+      "rosee_c": 3,
+      "qnh": 1012
      },
      {
       "t_min": 210,
@@ -274,7 +340,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 12,
+      "rosee_c": 3,
+      "qnh": 1012
      },
      {
       "t_min": 240,
@@ -284,7 +353,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 13,
+      "rosee_c": 4,
+      "qnh": 1012
      }
     ],
     "taf": [
@@ -298,6 +370,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XBLP",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Plaine sans abri : vent de nord souvent fort."
     ]
    },
    {
@@ -323,7 +403,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": -1,
+      "qnh": 1012
      },
      {
       "t_min": 0,
@@ -332,7 +415,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": -1,
+      "qnh": 1012
      },
      {
       "t_min": 30,
@@ -342,7 +428,10 @@
        "raf_kt": 34
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 0,
+      "qnh": 1012
      },
      {
       "t_min": 60,
@@ -352,7 +441,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 0,
+      "qnh": 1012
      },
      {
       "t_min": 90,
@@ -362,7 +454,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 10,
+      "rosee_c": 1,
+      "qnh": 1012
      },
      {
       "t_min": 120,
@@ -372,7 +467,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 10,
+      "rosee_c": 1,
+      "qnh": 1012
      },
      {
       "t_min": 150,
@@ -382,7 +480,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 11,
+      "rosee_c": 2,
+      "qnh": 1012
      },
      {
       "t_min": 180,
@@ -392,7 +493,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 11,
+      "rosee_c": 2,
+      "qnh": 1012
      },
      {
       "t_min": 210,
@@ -402,7 +506,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 12,
+      "rosee_c": 3,
+      "qnh": 1012
      },
      {
       "t_min": 240,
@@ -412,7 +519,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 12,
+      "rosee_c": 3,
+      "qnh": 1012
      }
     ],
     "taf": [
@@ -426,6 +536,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XNRL",
+    "circuit": {
+     "cote": "droite",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Lac au nord-ouest du terrain."
     ]
    },
    {
@@ -441,7 +559,15 @@
     },
     "services": [],
     "eclaire": false,
-    "observations": []
+    "observations": [],
+    "code": "XHTM",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Herbe. Terrain sans service."
+    ]
    }
   ],
   "relief": [
@@ -482,6 +608,16 @@
      [
       88,
       36
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Casteyrol",
+    "points": [
+     [
+      41,
+      39.5
      ]
     ]
    }
@@ -580,5 +716,84 @@
    "consulte": "2026-12-23",
    "statut": "verifie"
   }
- }
+ },
+ "jour": 15,
+ "mois": 3,
+ "charge": {
+  "max_kg": 325,
+  "passagers": [
+   {
+    "nom": "Toi",
+    "kg": 80
+   },
+   {
+    "nom": "Ta nièce",
+    "kg": 58
+   },
+   {
+    "nom": "Ton beau-frère",
+    "kg": 86
+   }
+  ],
+  "bagages_kg": 16,
+  "bagages_max_kg": 45
+ },
+ "points": [
+  {
+   "id": "casteyrol",
+   "nom": "Casteyrol",
+   "x": 41,
+   "y": 39.5
+  },
+  {
+   "id": "noire",
+   "nom": "La Noire",
+   "x": 78,
+   "y": 42
+  },
+  {
+   "id": "beauv",
+   "nom": "Beaulieu",
+   "x": 88,
+   "y": 36
+  }
+ ],
+ "notams": [
+  {
+   "id": "X0206/26",
+   "code_q": "QFUAU",
+   "portee": "A",
+   "lieu": "noirlac",
+   "de_min": -600,
+   "a_min": 720,
+   "texte": "CARBURANT AVGAS NON DISPONIBLE. CITERNE EN MAINTENANCE.",
+   "decode": "Il n’y a pas de carburant à Noirlac aujourd’hui."
+  },
+  {
+   "id": "X0243/26",
+   "code_q": "QOBCE",
+   "portee": "A",
+   "lieu": "beaulieu",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "GRUE ERIGEE 600M AU SUD DU SEUIL 09. HAUTEUR 150FT. BALISEE DE JOUR ET DE NUIT.",
+   "decode": "Une grue de 150 ft a été montée près du terrain. Elle est balisée."
+  },
+  {
+   "id": "X0280/26",
+   "code_q": "QWPLW",
+   "portee": "W",
+   "lieu": "hautemare",
+   "de_min": -20160,
+   "a_min": 20160,
+   "creneaux": "SAT SUN 0900-1700",
+   "x": 66,
+   "y": 20,
+   "rayon_nm": 2,
+   "bas": 0,
+   "haut": 9500,
+   "texte": "PARACHUTAGES. RAYON 2NM.",
+   "decode": "Des parachutistes sautent dans un rayon de 2 NM, seulement pendant les créneaux indiqués."
+  }
+ ]
 }

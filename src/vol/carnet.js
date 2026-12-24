@@ -1,6 +1,6 @@
 // Ce que l'appareil garde de la version 2 : le vol en cours, les débriefings passés, la dernière préparation.
 // Un vol tient dans { mission, journal, s, limites } : le moteur le refait à l'identique. La version 1 garde sa propre clé.
-import { lireLibre } from './progression.js';
+import { idLibre, lireLibre } from './progression.js';
 
 const CLE = 'simulateur-decisions:v2';
 export const MAX_DEBRIEFINGS = 40;
@@ -28,12 +28,19 @@ export function effacer(stockage) {
   try { stockage ??= globalThis.localStorage; for (const cle of [CLE, 'simulateur-decisions:v1']) stockage.removeItem(cle); } catch { /* rien n'était gardé */ }
 }
 
+// Un journal venu d'un fichier : des nombres et des identifiants simples, dans une durée de vol possible. Sinon null.
+const JOUR_S = 24 * 3600;
+const simple = (x) => typeof x === 'boolean' || (typeof x === 'number' && Math.abs(x) <= JOUR_S) || (typeof x === 'string' && /^[\w/-]{1,40}$/.test(x));
+const champSain = (x) => simple(x) || (Array.isArray(x) && x.length <= 20 && x.every(simple)); // listes : passagers, notes
+const journalSain = (v) => v.s >= 0 && v.s <= JOUR_S && v.journal.length <= 1000
+  && v.journal.every((a, i) => a && Number.isInteger(a.s) && a.s >= (v.journal[i - 1]?.s ?? 0) && a.s <= v.s && typeof a.type === 'string' && Object.values(a).every(champSain));
+
 // Ajoute les débriefings d'un fichier enregistré sur un autre appareil. Rend [carnet, nombre ajouté], ou null pour un fichier inconnu.
 // Le fichier vient de l'extérieur : on ne reprend que les champs connus, avec leur type.
 export function fusionner(donnees, texte, missions) {
   const lus = lire({ getItem: () => texte }).debriefings
-    .filter((v) => missions.some((m) => m.id === (lireLibre(v.mission)?.carte ?? v.mission)) && !Number.isNaN(Date.parse(v.date)))
-    .map((v) => ({ mission: v.mission, journal: v.journal, s: v.s, limites: { reserve_min: Number(v.limites?.reserve_min) || VIDE.limites.reserve_min }, litres: Number(v.litres) || undefined, fin: String(v.fin ?? ''), date: v.date, marge: ['conservee', 'reduite', 'perdue'].find((m) => m === v.marge) }));
+    .filter((v) => journalSain(v) && missions.some((m) => m.id === (lireLibre(v.mission)?.carte ?? v.mission)) && !Number.isNaN(Date.parse(v.date)))
+    .map((v) => ({ mission: lireLibre(v.mission) ? idLibre(lireLibre(v.mission)) : v.mission, journal: v.journal, s: v.s, limites: { reserve_min: Number(v.limites?.reserve_min) || VIDE.limites.reserve_min }, litres: Number(v.litres) || undefined, fin: String(v.fin ?? ''), date: v.date, marge: ['conservee', 'reduite', 'perdue'].find((m) => m === v.marge) }));
   if (!lus.length) return [donnees, null];
   const connues = new Set(donnees.debriefings.map((v) => v.date));
   const nouveaux = lus.filter((v) => !connues.has(v.date));

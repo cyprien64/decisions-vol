@@ -18,12 +18,15 @@
   "fictif": true,
   "tas_kt": 100,
   "conso_l_h": 30,
-  "montee_ft_min": 500
+  "montee_ft_min": 500,
+  "masse_vide_kg": 620,
+  "masse_max_kg": 945
  },
  "carburant": {
   "defaut_l": 50,
   "max_l": 75,
-  "reserve_min": 30
+  "reserve_min": 30,
+  "densite_kg_l": 0.72
  },
  "prevision": {
   "texte": "Vent de sud-ouest 8 kt. Peu nuageux, averses isolées. Visibilité supérieure à 10 km.",
@@ -37,7 +40,35 @@
   "ciel": {
    "plafond_ft": null,
    "visi_m": 10000
-  }
+  },
+  "couches": [
+   {
+    "t_min": 0,
+    "zone": [
+     [
+      20,
+      10
+     ],
+     [
+      80,
+      10
+     ],
+     [
+      80,
+      70
+     ],
+     [
+      20,
+      70
+     ]
+    ],
+    "quantite": "SCT",
+    "base_ft": 3000,
+    "sommet_ft": 9000,
+    "temps": "SHRA",
+    "isole": true
+   }
+  ]
  },
  "monde": {
   "largeur_nm": 100,
@@ -66,7 +97,10 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 15,
+      "rosee_c": 5,
+      "qnh": 1015
      },
      {
       "t_min": 0,
@@ -75,7 +109,10 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 15,
+      "rosee_c": 5,
+      "qnh": 1015
      },
      {
       "t_min": 30,
@@ -84,7 +121,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 16,
+      "rosee_c": 6,
+      "qnh": 1015
      },
      {
       "t_min": 60,
@@ -93,7 +133,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 16,
+      "rosee_c": 6,
+      "qnh": 1015
      },
      {
       "t_min": 90,
@@ -102,7 +145,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 17,
+      "rosee_c": 7,
+      "qnh": 1015
      },
      {
       "t_min": 120,
@@ -111,7 +157,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 17,
+      "rosee_c": 7,
+      "qnh": 1015
      },
      {
       "t_min": 150,
@@ -120,7 +169,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 18,
+      "rosee_c": 8,
+      "qnh": 1015
      },
      {
       "t_min": 180,
@@ -129,7 +181,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 18,
+      "rosee_c": 8,
+      "qnh": 1015
      },
      {
       "t_min": 210,
@@ -138,7 +193,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 19,
+      "rosee_c": 9,
+      "qnh": 1015
      },
      {
       "t_min": 240,
@@ -147,7 +205,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 19,
+      "rosee_c": 9,
+      "qnh": 1015
      }
     ],
     "taf": [
@@ -159,8 +220,23 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temps": "SHRA",
+      "couches": [
+       {
+        "quantite": "SCT",
+        "base_ft": 3000
+       }
+      ]
      }
+    ],
+    "code": "XVMR",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Éviter le survol du village à l’est."
     ]
    },
    {
@@ -186,7 +262,10 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 15,
+      "rosee_c": 5,
+      "qnh": 1015
      },
      {
       "t_min": 0,
@@ -195,7 +274,10 @@
        "kt": 6
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 16,
+      "rosee_c": 6,
+      "qnh": 1015
      },
      {
       "t_min": 30,
@@ -204,7 +286,10 @@
        "kt": 7
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 16,
+      "rosee_c": 6,
+      "qnh": 1015
      },
      {
       "t_min": 60,
@@ -213,7 +298,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 17,
+      "rosee_c": 7,
+      "qnh": 1015
      },
      {
       "t_min": 90,
@@ -222,7 +310,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 17,
+      "rosee_c": 7,
+      "qnh": 1015
      },
      {
       "t_min": 120,
@@ -231,7 +322,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 18,
+      "rosee_c": 8,
+      "qnh": 1015
      },
      {
       "t_min": 150,
@@ -240,7 +334,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 18,
+      "rosee_c": 8,
+      "qnh": 1015
      },
      {
       "t_min": 180,
@@ -249,7 +346,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 19,
+      "rosee_c": 9,
+      "qnh": 1015
      },
      {
       "t_min": 210,
@@ -258,7 +358,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 19,
+      "rosee_c": 9,
+      "qnh": 1015
      },
      {
       "t_min": 240,
@@ -267,7 +370,10 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 20,
+      "rosee_c": 10,
+      "qnh": 1015
      }
     ],
     "taf": [
@@ -279,8 +385,23 @@
        "kt": 8
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temps": "SHRA",
+      "couches": [
+       {
+        "quantite": "SCT",
+        "base_ft": 3000
+       }
+      ]
      }
+    ],
+    "code": "XPTR",
+    "circuit": {
+     "cote": "droite",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Relief au sud-est du terrain."
     ]
    },
    {
@@ -296,7 +417,15 @@
     },
     "services": [],
     "eclaire": false,
-    "observations": []
+    "observations": [],
+    "code": "XAUL",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Herbe. Terrain sans service, manche à air au milieu de la piste."
+    ]
    }
   ],
   "relief": [
@@ -365,6 +494,16 @@
      [
       100,
       50
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Sévrant-le-Bas",
+    "points": [
+     [
+      57,
+      40.5
      ]
     ]
    }
@@ -447,5 +586,80 @@
    "consulte": "2026-12-23",
    "statut": "verifie"
   }
- }
+ },
+ "jour": 15,
+ "mois": 5,
+ "charge": {
+  "max_kg": 325,
+  "passagers": [
+   {
+    "nom": "Toi",
+    "kg": 80
+   },
+   {
+    "nom": "Ta sœur",
+    "kg": 62
+   }
+  ],
+  "bagages_kg": 8,
+  "bagages_max_kg": 45
+ },
+ "points": [
+  {
+   "id": "sevrant",
+   "nom": "Sévrant-le-Bas",
+   "x": 57,
+   "y": 40.5
+  },
+  {
+   "id": "bourg",
+   "nom": "Bourg-le-Haut",
+   "x": 58,
+   "y": 52
+  },
+  {
+   "id": "doue",
+   "nom": "La Doue",
+   "x": 36,
+   "y": 34
+  }
+ ],
+ "notams": [
+  {
+   "id": "X0178/26",
+   "code_q": "QWPLW",
+   "portee": "W",
+   "lieu": "aulnes",
+   "de_min": -20160,
+   "a_min": 20160,
+   "creneaux": "SAT SUN 1000-1700",
+   "x": 47,
+   "y": 60,
+   "rayon_nm": 2,
+   "bas": 0,
+   "haut": 9500,
+   "texte": "PARACHUTAGES. RAYON 2NM.",
+   "decode": "Des parachutistes sautent dans un rayon de 2 NM, seulement pendant les créneaux indiqués."
+  },
+  {
+   "id": "X0215/26",
+   "code_q": "QFUAU",
+   "portee": "A",
+   "lieu": "pontarel",
+   "de_min": 2880,
+   "a_min": 5760,
+   "texte": "CARBURANT AVGAS NON DISPONIBLE.",
+   "decode": "Il n’y aura pas de carburant à Pontarel, mais plus tard : la date de début est après ton vol."
+  },
+  {
+   "id": "X0252/26",
+   "code_q": "QOBCE",
+   "portee": "A",
+   "lieu": "valmorin",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "GRUE ERIGEE 800M AU SUD DU SEUIL 07. HAUTEUR 150FT. BALISEE DE JOUR ET DE NUIT.",
+   "decode": "Une grue de 150 ft a été montée près du terrain. Elle est balisée."
+  }
+ ]
 }

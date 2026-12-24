@@ -65,11 +65,12 @@ async function jouer(format, { defaultBrowserType, ...options }) {
     const limite = Date.now() + 150000;
     while (!await page.locator(s).count()) {
       assert.ok(Date.now() < limite, `${s} n'arrive pas ; heure du vol ${await valeur('heure').catch(() => '?')}`);
-      await page.evaluate(() => {
+      await page.evaluate((voulu) => {
+        if (document.querySelector(voulu)) return; // apparu entre-temps
         const lu = document.querySelector('#message:not([hidden]) [data-do="lu"]');
         if (lu) lu.click();
         document.querySelector('[data-temps="60"][aria-pressed="false"]')?.click();
-      });
+      }, s);
       await page.waitForTimeout(200);
     }
   };
@@ -95,6 +96,28 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await page.locator('#litres').fill('70');
   assert.match(await page.locator('#litres-valeur').innerText(), /70/);
   await page.click('[data-reserve="30"]');
+  // Le dossier : cinq volets, un choix dans chacun, et rien ne se perd en revenant
+  await page.click('[data-aller-a="dossier/vent-de-face/meteo"]');
+  for (const volet of ['meteo', 'notam', 'terrains', 'navigation', 'masse']) {
+    await vu(`#appli[data-ecran="dossier"] .onglets [data-aller-a$="/${volet}"][aria-current]`);
+    assert.notEqual(await page.evaluate(() => [...document.styleSheets].some((s) => s.href?.endsWith('dossier.css')) || !!globalThis.FICHIERS), false, 'style du dossier chargé');
+    await controler(`dossier, ${volet}`);
+    await photo(`2-dossier-${volet}`);
+    if (volet === 'meteo') { await page.locator('.decoder summary').first().click(); await controler('décodage'); }
+    if (volet === 'notam') { await page.locator('[data-notam]').first().click(); assert.equal(await page.locator('[data-notam][aria-pressed=true]').count(), 1); }
+    if (volet === 'navigation') {
+      const avant = await page.locator('#journal').innerText();
+      await page.click('[data-choix="via"]:not([data-valeur=""])');
+      await page.click('[data-choix="alt_ft"][aria-pressed=false]');
+      assert.notEqual(await page.locator('#journal').innerText(), avant, 'le journal suit les choix');
+    }
+    if (volet === 'masse') { await page.locator('#bagages').fill('45'); assert.match(await page.locator('#bilan-masse').innerText(), /45/); }
+    await page.click('.dossier .principal');
+  }
+  await vu('#calcul');
+  assert.match(await page.locator('#litres-valeur').innerText(), /70/, 'le carburant choisi est gardé');
+  assert.match(await page.locator('.missions').innerText(), /1.dans tes notes[\s\S]*Par /, 'les choix sont gardés');
+  await page.locator('#litres').fill('75');
   await faire('partir');
   await vu('.vol');
   await page.click('[data-temps="60"]');
@@ -113,6 +136,40 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await vu('.vol');
   assert.deepEqual([await valeur('heure'), await valeur('autonomie')], [heure, autonomie], 'le vol reprend au même endroit');
   await faire('lu');
+  await faire('plus');
+  await faire('notes');
+  await vu('dialog .journal');
+  assert.equal(await page.locator('dialog .brut').count(), 1, 'le NOTAM gardé se relit en vol');
+  await photo('4-notes');
+  await faire('fermer');
+  // Radio : une observation, puis un PAN PAN ; le temps reste arrêté pendant l'échange
+  await faire('radio');
+  await controler('radio');
+  await photo('4-radio');
+  await page.click('[data-radio="sableval"][data-objet="observation"]');
+  assert.match(await page.locator('.echange').innerText(), /École 21, demande vent[\s\S]*PISTE \d\d, VENT/);
+  await controler('échange');
+  await photo('4-echange');
+  await faire('lu');
+  await faire('radio');
+  await faire('difficulte');
+  await controler('appel');
+  await page.click('[data-nature="carburant"]');
+  assert.match(await page.locator('.echange').innerText(), /PAN PAN reçu/);
+  await faire('lu');
+  // Contourner : le point se choisit sur la carte
+  await faire('aller');
+  await controler('aller');
+  await faire('point');
+  await controler('choisir un point');
+  const toile = await page.locator('#carte-vol').boundingBox();
+  const libre = await page.evaluate(([x, y, l, h]) => { // un endroit de la carte que rien ne couvre
+    for (let b = y + 20; b < y + h; b += 25) for (let a = x + 20; a < x + l; a += 25) if (document.elementFromPoint(a, b)?.id === 'carte-vol') return [a, b];
+    return null;
+  }, [toile.x, toile.y, toile.width, toile.height]);
+  await page.mouse.click(...libre);
+  assert.match(await page.locator('#reponse').innerText(), /point choisi/);
+  await faire('annuler');
 
   await faire('aller');
   await vu('dialog[open]');
@@ -146,6 +203,14 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await faire('repartir');
   await page.click('[data-repartir="sableval"]');
   await page.click('[data-temps="60"]');
+  await volerJusqua('#arrivee:not([hidden]) [data-piste]');
+  await controler('arrivée');
+  await photo('6-arrivee');
+  await page.click('[data-piste="27"]');
+  await volerJusqua('#arrivee:not([hidden]) [data-do="remise_de_gaz"]');
+  await controler('finale');
+  await photo('6-finale');
+  await faire('continuer');
   await volerJusqua('.debrief');
   assert.match(await page.locator('h1').innerText(), /Posé à Sableval/);
   await page.waitForTimeout(300);
@@ -164,8 +229,27 @@ async function jouer(format, { defaultBrowserType, ...options }) {
     await controler(r);
     await photo(`9-${r}`);
   }
+  // Trop lourd : on ne part pas, et l'écran dit de combien
+  await page.evaluate(() => { location.hash = 'preparer/passagers-presses'; });
+  await vu('#appli[data-ecran="preparer"] #litres');
+  await page.locator('#litres').fill('75');
+  await faire('partir');
+  assert.match(await page.locator('#refus').innerText(), /9.kg de plus/);
+  await controler('refus');
+  await photo('11-refus');
+  await page.locator('#litres').fill('60');
+  assert.ok(await page.locator('#refus').isHidden());
+  await page.click('.preparer [data-aller-a="voler"]'); // en paysage, la barre laisse sa place à « Partir »
+  // Retarder : ce qui arrive pendant l'attente se lit avant de partir
+  await page.evaluate(() => { location.hash = 'preparer/deux-portes-fermees'; });
+  await vu('#appli[data-ecran="preparer"] #litres');
+  for (let i = 0; i < 4; i++) await faire('retarder');
+  assert.match(await page.locator('#refus').innerText(), /fermée/);
+  await faire('partir');
+  await vu('.vol');
+  await page.evaluate(() => { location.hash = 'voler'; });
   // Filtre par facteur, puis vol libre : la mission fabriquée survit à un rechargement
-  await page.click('.barre a[href="#voler"]');
+  await vu('[data-filtre="orage"]');
   await page.click('[data-filtre="orage"]');
   assert.ok(await page.locator('[data-facteurs]:visible').count() < await page.locator('[data-facteurs]').count(), 'le filtre cache des vols');
   await page.click('[data-aller-a="libre"]');
@@ -181,18 +265,13 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await vu('.vol [data-do="aller"]');
   await page.evaluate(() => { location.hash = 'voler'; });
   await vu('[data-aller-a="vol"]');
-  // Fluidité : durée entre deux images à ×60
+  // La fluidité se mesure à part, sans horloge accélérée : tests/fluidite.mjs
   await page.click('[data-aller-a="vol"]');
-  await page.click('[data-temps="60"]');
-  const ecarts = await page.evaluate(() => new Promise((ok) => {
-    const d = []; let t = performance.now();
-    const f = (n) => { d.push(n - t); t = n; if (d.length < 90) requestAnimationFrame(f); else ok(d.slice(5).sort((a, b) => a - b)); };
-    requestAnimationFrame(f);
-  }));
-  console.log(`OK ${nom} ${format} : une image toutes les ${(ecarts[42] / ACCELERE).toFixed(0)} ms, 95 % sous ${(ecarts[80] / ACCELERE).toFixed(0)} ms`);
+  await vu('.vol [data-do="aller"]');
+  console.log(`OK ${nom} ${format}`);
 }
 const choisis = Object.entries(FORMATS).filter(([f]) => !process.env.FORMAT || f === process.env.FORMAT);
-// Deux formats à la fois : assez rapide, sans fausser la mesure de fluidité par la surcharge.
+// Deux formats à la fois : au-delà, la machine de test ne suit plus.
 const file = [...choisis];
 await Promise.all([0, 1].map(async () => { while (file.length) { const [format, options] = file.shift(); await jouer(format, options).catch((e) => erreurs.push(`${format} : ${e.stack}`)); } }));
 if (existsSync(new URL('apercu.html', SITE))) await isole().catch((e) => erreurs.push(`page isolée : ${e.message}`));

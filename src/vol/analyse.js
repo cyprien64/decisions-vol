@@ -2,6 +2,7 @@
 import {
   derniereObservation, distance, masseA, meteoA, obscurite, prevue, route, solA, tenirRoute, terrain, travers, ventA, ventSol,
 } from './monde.js';
+import { EFFETS, actif, notamActif } from './notam.js';
 import { REGLES, avionDe, enVol, puissanceDe, rejouer } from './moteur.js';
 
 const PAS_MIN = 0.5;
@@ -38,21 +39,11 @@ export function versTerrain(mission, etat, id) {
   const p = puissanceDe(mission, etat);
   const nm = distance(etat, lieu);
   const v = tenirRoute(route(etat, lieu), p.vp_kt, croyance(mission, etat, lieu).vent(etat.t));
-  const base = { terrain: id, nm, route: Math.round(route(etat, lieu)) };
+  const base = { terrain: id, nm, route: Math.round(route(etat, lieu)), cap: v?.cap ?? null };
   if (!v) return { ...base, min: null, autonomie_min: null };
   const vol_min = (nm / v.vsol_kt) * 60;
   const conso = ((p.conso_l_h * vol_min + avion.puissances[0].conso_l_h * REGLES.circuit_min) / 60) * etat.conso_facteur;
   return { ...base, min: vol_min + REGLES.circuit_min, autonomie_min: ((etat.carburant_l - conso) / (avion.conso_l_h * etat.conso_facteur)) * 60 };
-}
-
-// Le vol prévu avant le départ, avec la prévision : durée, heure de pose et autonomie à l'arrivée.
-export function prevoir(mission, etat, carburant_l = etat.carburant_l) {
-  const croisiere_ft = mission.altitude_ft ?? 2500;
-  const roulage_l = (avionDe(mission).conso_l_h * REGLES.depart_min) / 60;
-  const v = versTerrain(mission, { ...etat, mesures: [], alt_ft: croisiere_ft, puissance: 'croisiere', carburant_l: carburant_l - roulage_l }, mission.destination);
-  if (v.min === null) return { ...v, pose_s: null };
-  const min = v.min + REGLES.depart_min;
-  return { ...v, min, pose_s: Math.round(etat.s + min * 60) };
 }
 
 // En partant maintenant tout droit vers ce terrain, s'y pose-t-on avec la réserve, sans nuage, relief ni nuit ?
@@ -91,7 +82,7 @@ export function accessible(mission, etat, id, { su = false, fermetures = {} } = 
   const autonomie_min = ((etat.carburant_l - conso) / (avion.conso_l_h * etat.conso_facteur)) * 60;
   const bilan = { pose_s: Math.round(pose_min * 60), autonomie_min };
   const ferme_s = su ? (etat.fermes.includes(id) ? 0 : Infinity) : fermetures[id] ?? Infinity;
-  if (ferme_s <= bilan.pose_s) return { ...non('ferme'), ...bilan };
+  if (ferme_s <= bilan.pose_s || notamActif(mission, id, 'ferme', pose_min)) return { ...non('ferme'), ...bilan };
   if (obscurite(mission.monde, pose_min) >= 1) return { ...non('nuit'), ...bilan };
   if (travers(lieu, sait.sol(pose_min)) > (mission.avion.travers_max_kt ?? Infinity)) return { ...non('vent'), ...bilan };
   if (autonomie_min < reserveDe(mission)) return { ...non('carburant'), ...bilan };
@@ -157,7 +148,11 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
     if (n < 0) return { s: null, motif: options[0]?.[cle][id].motif ?? null, encore: false };
     return { s: options[n].s, motif: options[n + 1]?.[cle][id].motif ?? null, encore: n === options.length - 1 };
   };
-  const terrains = mission.monde.terrains.map((t) => ({ id: t.id, nom: t.nom, reel: derniere(t.id, 'reel'), su: derniere(t.id, 'su') }));
+  // NOTAM en vigueur pendant le vol qui changeaient ce terrain : le dossier le disait avant le départ. Le balisage ne compte que de nuit.
+  const annonces = (id) => (mission.notams ?? []).filter((n) => n.lieu === id && EFFETS[n.code_q] && etats.some((e) => actif(mission, n, e.t) && (EFFETS[n.code_q] !== 'sans_balisage' || e.nuit >= 1)))
+    .map((n) => ({ id: n.id, effet: EFFETS[n.code_q] }));
+  const terrains = mission.monde.terrains.map((t) => ({ id: t.id, nom: t.nom, reel: derniere(t.id, 'reel'), su: derniere(t.id, 'su'), notams: annonces(t.id) }))
+    .map((t) => ({ ...t, notam: t.notams.find((n) => n.effet === 'ferme')?.id ?? null }));
 
   const sans = options.filter((o) => possibles(o).length === 0).length;
   const seule = options.filter((o) => possibles(o).length === 1).length;
@@ -165,7 +160,8 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
   const accident = fin.fin?.issue === 'mauvaise' || ['panne_seche', 'panne_moteur'].includes(fin.fin?.code);
   const sousReserve = Boolean(fin.fin) && etats.length > 0 && fin.autonomie_min < reserveDe(mission);
   let marge = 'conservee';
-  if (seule >= 5) marge = 'reduite';
+  // Posé avec plus de 5 kt dans le dos, sur une piste qu'il a choisie, alors que l'autre sens était mieux placé.
+  if (seule >= 5 || fin.atterrissages.some((a) => a.arriere_kt > 5 && a.mieux !== a.qfu)) marge = 'reduite';
   if (sans > 0 || accident || sousReserve) marge = 'perdue';
 
   // Terrains où le pilote pouvait croire se poser, et où il se serait vraiment posé. Le mieux garni en carburant d'abord.
@@ -195,6 +191,7 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
     const alors = options.findLast((o) => o.s <= alerte_s);
     return {
       debut_s, alerte_s,
+      descente: debut_s < entree, // relief : faux si le pilote volait en palier
       alternative: (alors && solutions(alors)[0]) ?? null,
       derniere_s: derniereSolution(options.filter((o) => o.s < entree))?.s ?? null, // dernière minute où se dérouter suffisait
     };
@@ -210,7 +207,13 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
     points,
     options: options.map((o) => ({ s: o.s, su: possibles(o), reel: ids.filter((id) => o.reel[id].ok) })),
     limites: limites(mission, limitesChoisies, points, fin.fin),
-    urgence: { declaree_s: journal.find((a) => a.type === 'urgence')?.s ?? null, utile_s: utile?.s ?? null },
+    urgence: { declaree_s: fin.messages.find((m) => m.code === 'urgence' || (m.code === 'radio:urgence' && m.recu))?.s ?? null, utile_s: utile?.s ?? null },
+    // Réserve : première minute où l'autonomie est passée dessous. mayday_s : MAYDAY CARBURANT dit, même sans réponse.
+    carburant: {
+      reserve_s: etats.find((e) => e.autonomie_min < reserveDe(mission))?.s ?? null,
+      mayday_s: fin.messages.find((m) => m.code === 'radio:urgence' && m.nature === 'carburant')?.s ?? null,
+    },
+    atterrissages: fin.atterrissages, // sur une piste choisie : { s, terrain, qfu, arriere_kt, mieux, necessaire_m, sans_vent_m, piste_m }
     messages: fin.messages,
   };
 }

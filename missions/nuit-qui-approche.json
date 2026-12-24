@@ -10,7 +10,7 @@
   "passagers"
  ],
  "resume": "Tu dois arriver avant la nuit. Le vent n’est pas d’accord.",
- "briefing": "Tu rentres de Corvenne à Tressac-le-Vieux, dont la piste n’est pas éclairée. Le soleil se couche à 17 h 00 et la nuit commence à 17 h 30. Tu n’as pas la qualification de vol de nuit. Castelnoir a des feux de piste et du carburant.",
+ "briefing": "Tu rentres de Corvenne à Tressac-le-Vieux, dont la piste n’est pas éclairée. Le soleil se couche à 17 h 00 et la nuit commence à 17 h 30. Tu n’as pas la qualification de vol de nuit. Castelnoir est un terrain plus grand, à mi-chemin.",
  "depart": "corvenne",
  "destination": "tressac",
  "heure": "16:00",
@@ -19,12 +19,15 @@
   "fictif": true,
   "tas_kt": 100,
   "conso_l_h": 30,
-  "montee_ft_min": 500
+  "montee_ft_min": 500,
+  "masse_vide_kg": 620,
+  "masse_max_kg": 945
  },
  "carburant": {
   "defaut_l": 65,
   "max_l": 75,
-  "reserve_min": 45
+  "reserve_min": 45,
+  "densite_kg_l": 0.72
  },
  "prevision": {
   "texte": "Vent d’ouest 10 kt. Ciel dégagé, visibilité supérieure à 10 km.",
@@ -38,7 +41,8 @@
   "ciel": {
    "plafond_ft": null,
    "visi_m": 10000
-  }
+  },
+  "couches": []
  },
  "monde": {
   "largeur_nm": 125,
@@ -67,7 +71,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 2,
+      "qnh": 1014
      },
      {
       "t_min": 0,
@@ -76,7 +83,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": 1,
+      "qnh": 1014
      },
      {
       "t_min": 30,
@@ -86,7 +96,10 @@
        "raf_kt": 34
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": 1,
+      "qnh": 1014
      },
      {
       "t_min": 60,
@@ -96,7 +109,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 7,
+      "rosee_c": 0,
+      "qnh": 1014
      },
      {
       "t_min": 90,
@@ -106,7 +122,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 7,
+      "rosee_c": 0,
+      "qnh": 1014
      },
      {
       "t_min": 120,
@@ -116,7 +135,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 6,
+      "rosee_c": -1,
+      "qnh": 1014
      },
      {
       "t_min": 150,
@@ -126,7 +148,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 6,
+      "rosee_c": -1,
+      "qnh": 1014
      },
      {
       "t_min": 180,
@@ -136,7 +161,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 5,
+      "rosee_c": -2,
+      "qnh": 1014
      },
      {
       "t_min": 210,
@@ -146,7 +174,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 5,
+      "rosee_c": -2,
+      "qnh": 1014
      },
      {
       "t_min": 240,
@@ -156,13 +187,16 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 4,
+      "rosee_c": -3,
+      "qnh": 1014
      }
     ],
     "taf": [
      {
       "de_min": -60,
-      "a_min": 480,
+      "a_min": 420,
       "vent": {
        "dir": 270,
        "kt": 10
@@ -170,6 +204,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XCVN",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Éviter le survol de la ville au nord."
     ]
    },
    {
@@ -193,7 +235,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 2,
+      "qnh": 1014
      },
      {
       "t_min": 0,
@@ -202,7 +247,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": 1,
+      "qnh": 1014
      },
      {
       "t_min": 30,
@@ -212,7 +260,10 @@
        "raf_kt": 34
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": 1,
+      "qnh": 1014
      },
      {
       "t_min": 60,
@@ -222,7 +273,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 7,
+      "rosee_c": 0,
+      "qnh": 1014
      },
      {
       "t_min": 90,
@@ -232,7 +286,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 7,
+      "rosee_c": 0,
+      "qnh": 1014
      },
      {
       "t_min": 120,
@@ -242,7 +299,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 6,
+      "rosee_c": -1,
+      "qnh": 1014
      },
      {
       "t_min": 150,
@@ -252,7 +312,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 6,
+      "rosee_c": -1,
+      "qnh": 1014
      },
      {
       "t_min": 180,
@@ -262,7 +325,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 5,
+      "rosee_c": -2,
+      "qnh": 1014
      },
      {
       "t_min": 210,
@@ -272,7 +338,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 5,
+      "rosee_c": -2,
+      "qnh": 1014
      },
      {
       "t_min": 240,
@@ -282,13 +351,16 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 4,
+      "rosee_c": -3,
+      "qnh": 1014
      }
     ],
     "taf": [
      {
       "de_min": -60,
-      "a_min": 480,
+      "a_min": 420,
       "vent": {
        "dir": 270,
        "kt": 10
@@ -296,6 +368,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XTSV",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Piste non éclairée."
     ]
    },
    {
@@ -321,7 +401,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 9,
+      "rosee_c": 2,
+      "qnh": 1014
      },
      {
       "t_min": 0,
@@ -330,7 +413,10 @@
        "kt": 10
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": 1,
+      "qnh": 1014
      },
      {
       "t_min": 30,
@@ -340,7 +426,10 @@
        "raf_kt": 34
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 8,
+      "rosee_c": 1,
+      "qnh": 1014
      },
      {
       "t_min": 60,
@@ -350,7 +439,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 7,
+      "rosee_c": 0,
+      "qnh": 1014
      },
      {
       "t_min": 90,
@@ -360,7 +452,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 7,
+      "rosee_c": 0,
+      "qnh": 1014
      },
      {
       "t_min": 120,
@@ -370,7 +465,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 6,
+      "rosee_c": -1,
+      "qnh": 1014
      },
      {
       "t_min": 150,
@@ -380,7 +478,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 6,
+      "rosee_c": -1,
+      "qnh": 1014
      },
      {
       "t_min": 180,
@@ -390,7 +491,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 5,
+      "rosee_c": -2,
+      "qnh": 1014
      },
      {
       "t_min": 210,
@@ -400,7 +504,10 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 5,
+      "rosee_c": -2,
+      "qnh": 1014
      },
      {
       "t_min": 240,
@@ -410,13 +517,16 @@
        "raf_kt": 39
       },
       "visi_m": 10000,
-      "plafond_ft": null
+      "plafond_ft": null,
+      "temp_c": 4,
+      "rosee_c": -3,
+      "qnh": 1014
      }
     ],
     "taf": [
      {
       "de_min": -60,
-      "a_min": 480,
+      "a_min": 420,
       "vent": {
        "dir": 270,
        "kt": 10
@@ -424,6 +534,14 @@
       "visi_m": 10000,
       "plafond_ft": null
      }
+    ],
+    "code": "XCTN",
+    "circuit": {
+     "cote": "droite",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Piste éclairée, sauf avis contraire."
     ]
    },
    {
@@ -439,7 +557,15 @@
     },
     "services": [],
     "eclaire": false,
-    "observations": []
+    "observations": [],
+    "code": "XVJX",
+    "circuit": {
+     "cote": "gauche",
+     "hauteur_ft": 1000
+    },
+    "consignes": [
+     "Herbe. Terrain sans service, dans une vallée."
+    ]
    }
   ],
   "relief": [
@@ -492,6 +618,16 @@
      [
       68,
       40
+     ]
+    ]
+   },
+   {
+    "type": "ville",
+    "nom": "Varsolles",
+    "points": [
+     [
+      51,
+      35.5
      ]
     ]
    }
@@ -593,5 +729,86 @@
    "consulte": "2026-12-23",
    "statut": "verifie"
   }
- }
+ },
+ "jour": 15,
+ "mois": 11,
+ "charge": {
+  "max_kg": 325,
+  "passagers": [
+   {
+    "nom": "Toi",
+    "kg": 80
+   },
+   {
+    "nom": "Ta collègue",
+    "kg": 66
+   }
+  ],
+  "bagages_kg": 10,
+  "bagages_max_kg": 45
+ },
+ "points": [
+  {
+   "id": "corve",
+   "nom": "La Corve",
+   "x": 96.4,
+   "y": 33
+  },
+  {
+   "id": "varsolles",
+   "nom": "Varsolles",
+   "x": 51,
+   "y": 35.5
+  },
+  {
+   "id": "bourgneuf",
+   "nom": "Bourgneuf-la-Plaine",
+   "x": 68,
+   "y": 40
+  },
+  {
+   "id": "gtressac",
+   "nom": "Grand-Tressac",
+   "x": 34,
+   "y": 42
+  }
+ ],
+ "notams": [
+  {
+   "id": "X0220/26",
+   "code_q": "QLEAS",
+   "portee": "A",
+   "lieu": "castelnoir",
+   "de_min": -600,
+   "a_min": 720,
+   "texte": "BALISAGE LUMINEUX RWY 09/27 HORS SERVICE.",
+   "decode": "Les feux de piste de Castelnoir ne marchent pas aujourd’hui : la piste ne sert plus une fois la nuit tombée."
+  },
+  {
+   "id": "X0257/26",
+   "code_q": "QMXLC",
+   "portee": "A",
+   "lieu": "corvenne",
+   "de_min": -20160,
+   "a_min": 20160,
+   "texte": "TWY A2 FERME.",
+   "decode": "Une voie de circulation est fermée. La piste reste ouverte."
+  },
+  {
+   "id": "X0294/26",
+   "code_q": "QWPLW",
+   "portee": "W",
+   "lieu": "region",
+   "de_min": -20160,
+   "a_min": 20160,
+   "creneaux": "0900-1500",
+   "x": 92,
+   "y": 18,
+   "rayon_nm": 2,
+   "bas": 0,
+   "haut": 9500,
+   "texte": "PARACHUTAGES. RAYON 2NM.",
+   "decode": "Des parachutistes sautent dans un rayon de 2 NM, seulement pendant les créneaux indiqués."
+  }
+ ]
 }

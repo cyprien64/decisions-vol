@@ -34,7 +34,7 @@ export function masseVue(masse, position, etat, visi_m, terrains = []) {
   return signalee ? 1 : borner((visi_m / 1852 - (distance(position, etat) - masse.rayon_nm)) / 2, 0, 1);
 }
 
-export function creerCarte(canvas, mission, { boutons = [], toutVoir = false, auGeste = () => {} } = {}) {
+export function creerCarte(canvas, mission, { boutons = [], toutVoir = false, via = null, auToucher = null, auGeste = () => {} } = {}) {
   const { monde } = mission;
   const ctx = canvas.getContext('2d');
   const camera = { x: monde.largeur_nm / 2, y: monde.hauteur_nm / 2, k: 4 };
@@ -81,8 +81,8 @@ export function creerCarte(canvas, mission, { boutons = [], toutVoir = false, au
       monde, fond, theme: theme(), nuit, couvert, visi_m: toutVoir ? null : visi_m,
       soir: borner((etat.t - coucher + 45) / 45, 0, 1) * (1 - nuit),
       trajet: perdu ? [] : [...trajet.map((p) => [p.x, p.y]), ...(toutVoir ? [] : [[etat.x, etat.y]])],
-      route: [mission.depart, mission.destination].map((id) => { const t = terrain(mission, id); return [t.x, t.y]; }),
-      cible: lieu && [lieu.x, lieu.y],
+      route: [terrain(mission, mission.depart), via, terrain(mission, mission.destination)].filter(Boolean).map((p) => [p.x, p.y]),
+      cible: etat.point ? [etat.point.x, etat.point.y] : lieu && [lieu.x, lieu.y],
       avion: perdu ? null : etat,
       masses: sprites.map((sprite, i) => {
         const m = masseA(monde.masses[i], etat.t);
@@ -148,7 +148,11 @@ export function creerCarte(canvas, mission, { boutons = [], toutVoir = false, au
       auGeste();
       redessiner();
     },
-    pointerup: lacher,
+    pointerup(ev) {
+      const p = position(ev);
+      if (doigts.size === 1 && bouge <= 8) auToucher?.({ x: camera.x + (p.x - centre().x) / camera.k, y: camera.y - (p.y - centre().y) / camera.k });
+      lacher(ev);
+    },
     pointercancel: lacher,
     wheel(ev) {
       ev.preventDefault();
