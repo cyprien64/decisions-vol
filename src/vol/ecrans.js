@@ -3,7 +3,7 @@
 import { NOMS_FACTEURS, cases, ico, pastilles } from './facteurs.js';
 import { lireLibre, proposes } from './progression.js';
 
-const NBSP = '\u00a0';
+export const NBSP = '\u00a0';
 export const html = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replaceAll('\'', '’')
   .replace(/ ([:;?!»])/g, `${NBSP}$1`).replace(/« /g, `«${NBSP}`)
   .replace(/(^|[ «\u00a0])(à|de) (Les?) (?=[A-ZÉÈÂ])/g, (_, avant, mot, article) => `${avant}${{ àLe: 'au', àLes: 'aux', deLe: 'du', deLes: 'des' }[mot + article]} `);
@@ -85,7 +85,7 @@ export function resumePlan(plan) {
   return v.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 }
 // dossier : le HTML de sommaire() (dossier.js) ; refus : refusMasse()
-export function preparer({ mission, depart, destination, nm, litres, reserve_min, plan, remplace, dossier, refus = '' }) {
+export function preparer({ mission, depart, destination, nm, litres, reserve_min, plan, remplace, dossier, variantes = '', refus = '' }) {
   return `${fond()}<div class="page"><div class="preparer">
   <div class="entete large"><button data-aller-a="${lireLibre(mission.id) ? 'libre' : 'voler'}">Retour</button>${titre(`${depart} vers ${destination}`)}<p>${html(mission.briefing)}</p><dl class="resume-vol" id="calcul" aria-live="polite">${resumePlan(plan)}</dl></div>
   <section class="bloc"><h2><label for="litres">Carburant${NBSP}: <output id="litres-valeur">${litres} litres</output></label></h2>
@@ -94,6 +94,7 @@ export function preparer({ mission, depart, destination, nm, litres, reserve_min
   <section class="bloc"><h2 id="titre-reserve">Ta réserve minimum à l’arrivée</h2>
     <div class="choix" role="group" aria-labelledby="titre-reserve">${RESERVES.map((v) => `<button data-reserve="${v}" aria-pressed="${v === reserve_min}">${v}${NBSP}min</button>`).join('')}</div>
     <p class="discret">Le débriefing la comparera à ton vol.</p></section>
+  ${variantes}
   ${dossier}
   <p class="bloc refus large" id="refus" role="alert"${refus ? '' : ' hidden'}>${refus}</p>
   ${remplace ? `<p class="discret large">Partir remplacera ton vol en cours, «${NBSP}${html(remplace)}${NBSP}».</p>` : ''}
@@ -252,6 +253,7 @@ const GLOSSAIRE = [
   ['Réserve', 'Carburant que tu veux encore avoir après l’atterrissage.'],
   ['TAF', 'Prévision de la météo d’un terrain, pour les heures à venir.'],
   ['UTC', 'Heure de référence en aviation, la même partout.'],
+  ['Imprévu', 'Événement tiré au sort au départ, si tu le demandes dans la préparation. Le débriefing dit lesquels sont arrivés.'],
   ['Vent arrière', 'Vent qui pousse l’avion. À l’atterrissage, il allonge la distance. L’avion du simulateur, inventé, en accepte 10\u00a0kt au plus, rafales comprises\u00a0: au-delà, il remet les gaz.'],
   ['Vent de face', 'Vent qui vient de devant\u00a0: il réduit ta vitesse sol et allonge le vol.'],
   ['VFR', 'Vol à vue\u00a0: tu dois voir dehors et rester hors des nuages.'],
