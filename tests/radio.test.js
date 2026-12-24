@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { agir, avancer, demarrer, pisteFace, rejouer } from '../src/vol/moteur.js';
 import { echange } from '../src/vol/radio.js';
 import { analyser } from '../src/vol/analyse.js';
-import { choixDe, prevueA } from '../src/vol/preparation.js';
+import { debriefer } from '../src/vol/debriefing.js';
+import { choixDe, choixDuVol, journalConnu, prevueA } from '../src/vol/preparation.js';
 
 const lire = (id) => JSON.parse(readFileSync(new URL(`../missions/${id}.json`, import.meta.url)));
 const TOUTES = readdirSync(new URL('../missions/', import.meta.url)).filter((f) => f !== 'index.json').map((f) => lire(f.replace('.json', '')));
@@ -99,7 +100,7 @@ test('arrivée : la piste choisie compte, sans choix rien ne change', () => {
   const fort = { ...m, monde: { ...m.monde, terrains: m.monde.terrains.map((t) => ({ ...t, observations: [{ t_min: -60, vent: { dir: 270, kt: 25 }, visi_m: 10000, plafond_ft: null }], piste: { ...t.piste, long_m: 800, qfu: '09/27' } })) } };
   const fin = (qfu) => { let x = qfu ? agir(e, fort, { type: 'piste', qfu }) : e; while (x.phase !== 'fini') x = avancer(x, fort, 60); return x.fin.code; };
   assert.equal(pisteFace({ piste: { qfu: '09/27' } }, { dir: 270, kt: 25 }), '27');
-  assert.deepEqual([fin(null), fin('27'), fin('09')], ['arrivee', 'arrivee', 'sortie_de_piste']);
+  assert.deepEqual([fin(null), fin('27')], ['arrivee', 'arrivee']);
   assert.ok(lieu);
   const remis = agir(e, m, { type: 'remise_de_gaz' });
   assert.equal(remis.phase, 'attente');
@@ -107,4 +108,48 @@ test('arrivée : la piste choisie compte, sans choix rien ne change', () => {
   while (x.phase === 'vol') x = avancer(x, m, 10);
   assert.equal(x.phase, 'approche');
   assert.equal(agir(e, m, { type: 'piste', qfu: '14' }).messages.at(-1).type, 'refus');
+});
+
+// Le vol vent de face, posé à Sableval sur une piste choisie, avec un vent du 270.
+function pose(qfu, vent, long_m = 1200) {
+  const mission = { ...m, monde: { ...m.monde, terrains: m.monde.terrains.map((t) => ({ ...t, observations: [{ t_min: -60, vent: { dir: 270, ...vent }, visi_m: 10000, plafond_ft: null }], piste: { ...t.piste, long_m, qfu: '09/27' } })) } };
+  let e = agir(demarrer(mission), mission, { type: 'partir', carburant_l: mission.carburant.max_l });
+  while (e.phase !== 'approche') e = avancer(e, mission, 60);
+  if (qfu) e = agir(e, mission, { type: 'piste', qfu });
+  while (e.phase === 'approche') e = avancer(e, mission, 60);
+  const b = analyser(mission, e.journal, e.s, { reserve_min: 30 });
+  const texte = e.fin && debriefer({ mission, b, hA: () => '10:00', nomDe: (id) => m.monde.terrains.find((t) => t.id === id)?.nom, reserve_min: 30, limite_min: 30, journal: e.journal, prevue: () => '10:00' });
+  return { e, b, texte };
+}
+test('vent arrière : au-delà de 10 kt, rafales comprises, remise de gaz', () => {
+  for (const vent of [{ kt: 28 }, { kt: 8, raf_kt: 14 }]) {
+    const { e } = pose('09', vent);
+    assert.equal(e.phase, 'attente');
+    assert.match(e.messages.at(-1).texte, /^Piste 09, le vent arrière est trop fort/);
+    for (const qfu of ['27', null]) assert.equal(pose(qfu, vent).e.fin.code, 'arrivee');
+  }
+});
+test('vent arrière : le débriefing le dit, seulement si le pilote a choisi sa piste', () => {
+  const { b, texte } = pose('09', { kt: 8 });
+  assert.equal(b.marge, 'reduite');
+  assert.match(texte, /piste 09, avec 8.kt de vent arrière. La piste 27 était face au vent/);
+  assert.equal(pose('09', { kt: 4 }).b.marge, 'conservee');
+  for (const qfu of ['27', null]) {
+    const x = pose(qfu, { kt: 8 });
+    assert.equal(x.b.marge, 'conservee');
+    assert.doesNotMatch(x.texte, /vent arrière/);
+  }
+});
+test('sortie de piste : la bonne cause', () => {
+  const { e, texte } = pose('09', { kt: 8 }, 600);
+  assert.equal(e.fin.code, 'sortie_de_piste');
+  assert.match(texte, /Avec 8 kt de vent arrière, il fallait 633 m pour s’arrêter. La piste 09 en fait 600/);
+  assert.match(pose('27', { kt: 8 }, 400).texte, /La piste était trop courte pour cet avion/);
+});
+test('journal importé : point, dégagement et listes inconnus sont ignorés', () => {
+  const [x] = journalConnu(m, [{ s: 0, type: 'partir', via: 'nulle-part', degagement: 'inconnu', passagers: 3, notes: 5, carburant_l: 62 }]);
+  assert.deepEqual(x, { s: 0, type: 'partir', carburant_l: 62 });
+  const bon = { s: 0, type: 'partir', via: m.points[0].id, degagement: 'ormes', notes: [] };
+  assert.deepEqual(journalConnu(m, [bon]), [bon]);
+  assert.equal(choixDuVol(m, [x]).via, null);
 });

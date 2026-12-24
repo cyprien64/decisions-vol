@@ -21,7 +21,7 @@ test('chaque mission : dossier complet et sans trou, départ possible avec les c
       const c = { ...choixDe(m), retard };
       const d = dossierDe(m, c);
       for (const volet of volets(d)) sain(dossier({ id: m.id, volet, d, depart: 'A', destination: 'B' }), `${m.id}, ${volet}`);
-      sain(feuilleNotes({ navigation: d.navigation, notams: d.notams }), m.id);
+      sain(feuilleNotes({ heures: [], navigation: d.navigation, notams: d.notams }), m.id);
     }
     const e = agir(demarrer(m), m, actionPartir(m, choixDe(m)));
     assert.equal(e.phase, 'vol', `${m.id} : ${e.messages.at(-1).texte}`);

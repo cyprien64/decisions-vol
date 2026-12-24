@@ -160,7 +160,8 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
   const accident = fin.fin?.issue === 'mauvaise' || ['panne_seche', 'panne_moteur'].includes(fin.fin?.code);
   const sousReserve = Boolean(fin.fin) && etats.length > 0 && fin.autonomie_min < reserveDe(mission);
   let marge = 'conservee';
-  if (seule >= 5) marge = 'reduite';
+  // Posé avec plus de 5 kt dans le dos, sur une piste qu'il a choisie, alors que l'autre sens était mieux placé.
+  if (seule >= 5 || fin.atterrissages.some((a) => a.arriere_kt > 5 && a.mieux !== a.qfu)) marge = 'reduite';
   if (sans > 0 || accident || sousReserve) marge = 'perdue';
 
   // Terrains où le pilote pouvait croire se poser, et où il se serait vraiment posé. Le mieux garni en carburant d'abord.
@@ -212,6 +213,7 @@ export function analyser(mission, journal, jusqua_s, limitesChoisies = {}) {
       reserve_s: etats.find((e) => e.autonomie_min < reserveDe(mission))?.s ?? null,
       mayday_s: fin.messages.find((m) => m.code === 'radio:urgence' && m.nature === 'carburant')?.s ?? null,
     },
+    atterrissages: fin.atterrissages, // sur une piste choisie : { s, terrain, qfu, arriere_kt, mieux, necessaire_m, sans_vent_m, piste_m }
     messages: fin.messages,
   };
 }

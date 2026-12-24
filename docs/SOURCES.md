@@ -38,4 +38,4 @@ Les NOTAM, terrains, codes et consignes des missions sont inventés. Masses de l
 
 ## Vent arrière à l'atterrissage
 
-CAA, « Safety Sense 12, Strip Flying » (mai 2024) : vent arrière de 10 % de la vitesse, distance multipliée par 1,20. Le moteur prend 6 kt, soit 10 % d'une vitesse d'approche de 60 kt : hypothèse de l'avion fictif. Ne compte que si le pilote a choisi sa piste.
+CAA, « Safety Sense 12, Strip Flying » (mai 2024) : vent arrière de 10 % de la vitesse, distance multipliée par 1,20. Le moteur prend 6 kt, soit 10 % d'une vitesse d'approche de 60 kt : hypothèse de l'avion fictif. Ne compte que si le pilote a choisi sa piste. Limite de vent arrière de 10 kt, rafales comprises : hypothèse de l'avion fictif, sans source, à ne pas reprendre pour un vrai avion.

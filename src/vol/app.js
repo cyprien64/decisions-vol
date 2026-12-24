@@ -159,7 +159,8 @@ const RENDU = {
     mission = missionDuVol(await chargerMission(vol.mission), vol.journal);
     A ??= await import('./analyse.js');
     await charger();
-    const b = A.analyser(mission, vol.journal, vol.s, vol.limites);
+    const journal = P.journalConnu(mission, vol.journal);
+    const b = A.analyser(mission, journal, vol.s, vol.limites);
     revu = { vol, b };
     if (vol.marge !== b.marge) { vol.marge = b.marge; ecrire(carnet); } // pour les listes, sans refaire l'analyse
     const auSol = b.fin.code === 'reste_au_sol' && b.points.length < 2;
@@ -167,11 +168,11 @@ const RENDU = {
     const p = b.points.at(-1);
     const { debriefer } = await import('./debriefing.js');
     appli.innerHTML = debriefer({
-      mission, b, hA, nomDe, reserve_min: A.reserveDe(mission), limite_min: vol.limites.reserve_min, journal: vol.journal, prevue: (p) => hA(P.prevueA(mission, P.choixDuVol(mission, vol.journal), p)),
+      mission, b, hA, nomDe, reserve_min: A.reserveDe(mission), limite_min: vol.limites.reserve_min, journal, prevue: (p) => hA(P.prevueA(mission, P.choixDuVol(mission, journal), p)),
       siParti: essai?.fin && essai, ciel: cielDe(p.s / 60, { plafond_ft: p.plafond_ft, visi_m: p.visi_m }),
     });
     if (b.points.length > 1) {
-      carte = creerCarte($('#carte-relecture'), mission, { toutVoir: true, via: viaDe(vol.journal) });
+      carte = creerCarte($('#carte-relecture'), mission, { toutVoir: true, via: viaDe(journal) });
       relire(b.points.length - 1);
     }
     return undefined;
@@ -437,9 +438,9 @@ const FAIRE = {
   retarder() { regler('retard', (prep.retard + 30) % 150); boutonRetard(); },
   notes() {
     const c = P.choixDuVol(mission, e.journal);
-    const navigation = P.naviguer(mission, c);
-    const note = e.pointages.find((p) => p.id === c.via);
-    ouvrir(D.feuilleNotes({ navigation: { ...navigation, reelles: navigation.branches.map((_, i) => (c.via && !i && note ? hA(note.s) : null)) }, notams: P.notams(mission, c).filter((n) => n.retenu) }));
+    const heures = (mission.points ?? []).map((p) => ({ p, note: e.pointages.find((x) => x.id === p.id) })).filter(({ p, note }) => note || p.id === c.via)
+      .map(({ p, note }) => ({ nom: p.nom, prevu: hA(P.prevueA(mission, c, p)), note: note ? hA(note.s) : null }));
+    ouvrir(D.feuilleNotes({ navigation: P.naviguer(mission, c), heures, notams: P.notams(mission, c).filter((n) => n.retenu) }));
   },
   lu: () => lu(),
   annuler() {
@@ -487,7 +488,7 @@ const FAIRE = {
   },
   rejouer() {
     const s = revu.b.points[Number($('#relire').value)].s;
-    const vol = { ...revu.vol, s, journal: revu.vol.journal.filter((a) => a.s < s), lus: undefined };
+    const vol = { ...revu.vol, s, journal: P.journalConnu(mission, revu.vol.journal).filter((a) => a.s < s), lus: undefined };
     poser(vol, refaire(vol));
     lus = e.messages.length;
     garder();

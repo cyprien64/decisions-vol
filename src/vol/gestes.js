@@ -23,7 +23,7 @@ export const feuilleAppel = ({ objet, cible }) => feuille(objet === 'urgence' ? 
 export const echange = ({ toi, qui, reponse }) => `<div class="echange"><p><strong>Toi${NBSP}:</strong> «${NBSP}${html(toi)}${NBSP}»</p><p>${reponse ? `<strong>${html(qui)}${NBSP}:</strong> «${NBSP}${html(reponse)}${NBSP}»` : 'Pas de réponse.'}</p></div><button class="principal" data-do="lu">Continuer</button>`;
 
 // ---------- Pointage ----------
-// Les heures notées s'affichent dans « Mes notes » : feuilleNotes() de dossier.js, avec navigation.reelles = ['13:22', null, …]
+// Les heures notées s'affichent dans « Mes notes » : feuilleNotes() de dossier.js
 export const boutonPointer = (nom) => `Noter l’heure ${aLieu(nom)}`;
 export const pointage = ({ nom, hhmm, prevue }) => `${nom} à ${heure(hhmm)}. Prévu à ${heure(prevue)}.`;
 

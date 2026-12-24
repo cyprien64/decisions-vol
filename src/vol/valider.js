@@ -21,7 +21,7 @@ export function valider(m, { publication = true } = {}) {
   for (const c of ['titre', 'theme', 'resume', 'briefing']) exiger(texte(m[c]), `${c} : texte manquant`);
   exiger(/^([01]\d|2[0-3]):[0-5]\d$/.test(m.heure ?? ''), 'heure : format HH:MM');
   exiger(m.avion?.fictif === true && m.avion.tas_kt > 0 && m.avion.conso_l_h > 0, 'avion : fictif = true, tas_kt et conso_l_h');
-  exiger(m.avion?.travers_max_kt === undefined || m.avion.travers_max_kt > 0, 'avion.travers_max_kt : nombre positif');
+  for (const c of ['travers_max_kt', 'arriere_max_kt']) exiger(m.avion?.[c] === undefined || m.avion[c] > 0, `avion.${c} : nombre positif`);
   for (const f of m.facteurs ?? []) exiger(FACTEURS.includes(f), `facteurs : « ${f} » inconnu`);
   const c = m.carburant ?? {};
   exiger(c.densite_kg_l === undefined || (c.densite_kg_l > 0.6 && c.densite_kg_l < 0.9), 'carburant.densite_kg_l : entre 0,6 et 0,9');

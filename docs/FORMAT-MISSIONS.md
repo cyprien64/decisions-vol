@@ -13,7 +13,7 @@ Unités : NM, ft, kt, minutes, litres, degrés vrais. Origine en bas à gauche, 
 | `depart`, `destination` | ids de terrains |
 | `heure`, `jour`, `mois` | `"10:00"` ; `jour` (15) et `mois` (1) facultatifs, pour METAR, TAF et NOTAM ; l'année est 2026 : le jour de la semaine compte pour les créneaux des NOTAM |
 | `altitude_ft` | facultatif : altitude de croisière prise au départ (sinon terrain + 2 000 ft, arrondi à 500) |
-| `avion` | `{ nom, fictif: true, tas_kt, conso_l_h, montee_ft_min }` ; facultatif : `piste_min_m` (500), `alt_max_ft` (9 500), `travers_max_kt` (vent de travers maximum à l'atterrissage, rafales comprises ; `piste.qfu` devient obligatoire) |
+| `avion` | `{ nom, fictif: true, tas_kt, conso_l_h, montee_ft_min }` ; facultatif : `piste_min_m` (500), `alt_max_ft` (9 500), `travers_max_kt` (vent de travers maximum à l'atterrissage, rafales comprises ; `piste.qfu` devient obligatoire), `arriere_max_kt` (10 : vent arrière maximum à l'atterrissage, rafales comprises, sur une piste choisie par le pilote ; au-delà, l'avion remet les gaz) |
 | `facteurs` | facultatif : `vent`, `carburant`, `plafond`, `visibilite`, `orage`, `brouillard`, `nuit`, `panne`, `passagers`, `fatigue`, `piste`, `orientation` |
 | `carburant` | `{ defaut_l, max_l, reserve_min }` |
 | `prevision` | ce que le pilote sait : `{ texte, vent: [{ t_min, dir, kt }], ciel: { plafond_ft, visi_m } }` |

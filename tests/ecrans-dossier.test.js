@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bilanMasse, dossier, journal, refusMasse, sommaire, volets } from '../src/vol/dossier.js';
+import { bilanMasse, dossier, feuilleNotes, refusMasse, sommaire, volets } from '../src/vol/dossier.js';
 import { DOSSIER } from './exemple-dossier.js';
 
 const page = (volet, d = DOSSIER) => dossier({ id: 'x', volet, d, depart: 'Brévanne', destination: 'Montclair-le-Haut' });
@@ -38,9 +38,9 @@ test('masse : refus avec le chiffre, seulement au-dessus du maximum', () => {
 });
 
 test('journal : heures notées en vol', () => {
-  const t = journal({ ...DOSSIER.navigation, reelles: ['13:22'] });
+  const t = feuilleNotes({ navigation: DOSSIER.navigation, notams: [], heures: [{ nom: 'Luzerac', prevu: '13:20', note: '13:22' }, { nom: 'Pont-Vert', prevu: '13:40', note: null }] });
   sain(t);
-  assert.match(t, /13.h.22.*–/s);
+  assert.match(t, /Litres.*Luzerac.: prévu à 13.h.20, noté à 13.h.22\..*Pont-Vert.: prévu à 13.h.40\./s);
 });
 
 test('préparer : le sommaire et le refus de masse', async () => {

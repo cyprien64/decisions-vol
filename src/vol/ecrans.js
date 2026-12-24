@@ -252,6 +252,7 @@ const GLOSSAIRE = [
   ['Réserve', 'Carburant que tu veux encore avoir après l’atterrissage.'],
   ['TAF', 'Prévision de la météo d’un terrain, pour les heures à venir.'],
   ['UTC', 'Heure de référence en aviation, la même partout.'],
+  ['Vent arrière', 'Vent qui pousse l’avion. À l’atterrissage, il allonge la distance. L’avion du simulateur, inventé, en accepte 10\u00a0kt au plus, rafales comprises\u00a0: au-delà, il remet les gaz.'],
   ['Vent de face', 'Vent qui vient de devant\u00a0: il réduit ta vitesse sol et allonge le vol.'],
   ['VFR', 'Vol à vue\u00a0: tu dois voir dehors et rester hors des nuages.'],
   ['Vitesse sol', 'Vitesse réelle au-dessus du sol\u00a0: celle de l’avion dans l’air, corrigée du vent.'],

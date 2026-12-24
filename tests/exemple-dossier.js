@@ -55,5 +55,5 @@ export const DOSSIER = {
     total: { nm: somme('nm'), min: somme('min'), carburant_l: somme('carburant_l'), reste_l: 60 - somme('carburant_l'), reste_min: ((60 - somme('carburant_l')) / CONSO) * 60 },
     choix: { via: 'aigrefond', points: [{ id: 'aigrefond', nom: 'Aigrefond' }], alt_ft: 2500, altitudes: [1500, 2500, 3500, 4500], degagement: null, degagements: [{ id: 'storens', nom: 'Saint-Orens-du-Bois', nm: 41 }] },
   },
-  masse: { vide_kg: 600, passagers: [{ nom: 'Toi', kg: 80, a_bord: true, impose: true }, { nom: 'Jeanne', kg: 78, a_bord: true }, { nom: 'Andréa', kg: 65, a_bord: false }], bagages_kg: 10, bagages_max_kg: 40, litres: 60, max_l: 75, carburant_kg: 43, total_kg: 811, max_kg: 900, charge_kg: 168, charge_max_kg: 300 },
+  masse: { vide_kg: 600, passagers: [{ nom: 'Toi', kg: 80, a_bord: true, impose: true }, { nom: 'Jeanne', kg: 78, a_bord: true }, { nom: 'Andréa', kg: 65, a_bord: false }], bagages_kg: 10, bagages_max_kg: 40, litres: 60, max_l: 75, carburant_kg: 43, total_kg: 811, max_kg: 900, charge_kg: 168, charge_max_kg: 300, arriere_max_kt: 10 },
 };

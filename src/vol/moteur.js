@@ -6,7 +6,7 @@ import {
 import { notamActif } from './notam.js';
 
 // Avion fictif : aucune valeur ne vient d'un manuel réel. La mission donne la croisière, le reste s'en déduit.
-const AVION = { montee_ft_min: 500, alt_max_ft: 9500, piste_min_m: 500 };
+const AVION = { montee_ft_min: 500, alt_max_ft: 9500, piste_min_m: 500, arriere_max_kt: 10 };
 const PUISSANCES = [
   { id: 'economique', nom: 'Économique', vitesse: 0.85, conso: 0.75 },
   { id: 'croisiere', nom: 'Croisière', vitesse: 1, conso: 1 },
@@ -116,7 +116,7 @@ export function demarrer(mission) {
     s: 0, x: d.x, y: d.y, cap: route(d, terrain(mission, mission.destination)), alt_ft: d.alt_ft, alt_cible_ft: d.alt_ft,
     carburant_l: mission.carburant.defaut_l, puissance: 'croisiere', conso_facteur: 1,
     phase: 'sol', au_sol: d.id, reste_s: 0, cible: null, cap_voulu: null,
-    point: null, a_bord: null, qfu: null, pointages: [], fermes: [], pannes: [], annonces: [], urgence: false, nuage_s: 0, orage_s: 0,
+    point: null, a_bord: null, qfu: null, atterrissages: [], pointages: [], fermes: [], pannes: [], annonces: [], urgence: false, nuage_s: 0, orage_s: 0,
     parcouru_nm: 0, mesures: [], givre: 0, rechauffage: false,
     faits: [], observations: {}, messages: [], journal: [], fin: null,
   }, mission), mission);
@@ -204,6 +204,11 @@ export function pisteFace(lieu, vent) {
   return vent.kt < 3 ? sens[0] : [...sens].sort((a, b) => arriere(a, vent) - arriere(b, vent))[0];
 }
 const longueurUtile = (e, mission, lieu) => avionDe(mission).piste_min_m * (e.qfu ? 1 + (0.2 * Math.max(0, arriere(e.qfu, ventSol(mission, lieu, e.s / 60)))) / REGLES.arriere_kt : 1);
+// Limite de vent arrière, rafales comprises : seulement si le pilote a choisi sa piste.
+const tropArriere = (e, mission, lieu) => {
+  const vent = ventSol(mission, lieu, e.s / 60);
+  return Boolean(e.qfu) && arriere(e.qfu, { ...vent, kt: Math.max(vent.kt, vent.raf_kt ?? 0) }) > avionDe(mission).arriere_max_kt;
+};
 
 // À la verticale du terrain visé, l'avion s'intègre et se pose seul.
 const integrer = (e, lieu) => dire({
@@ -213,7 +218,7 @@ const integrer = (e, lieu) => dire({
 function toucher(etat, mission) {
   const id = etat.cible;
   const lieu = terrain(mission, id);
-  const obstacle = empechement(etat, mission, id);
+  const obstacle = empechement(etat, mission, id) ?? (tropArriere(etat, mission, lieu) ? 'arriere' : null);
   const base = { ...etat, x: lieu.x, y: lieu.y, alt_ft: lieu.alt_ft, alt_cible_ft: lieu.alt_ft };
   if (obstacle) { // remise de gaz : l'état a changé pendant l'approche
     // Il a vu le terrain : il en connaît maintenant le vent, le plafond et la visibilité.
@@ -221,7 +226,12 @@ function toucher(etat, mission) {
     const m = meteoA(mission.monde, lieu, t);
     const vu = { t_min: t, vent: ventSol(mission, lieu, t), visi_m: m.visi_m, plafond_ft: Number.isFinite(m.plafond_ft) ? m.plafond_ft : null };
     return dire({ ...etat, phase: 'attente', reste_s: 0, observations: { ...etat.observations, [id]: vu } }, 'alerte', `remise_de_gaz:${obstacle}`,
-      { ferme: `La piste est ${etat.fermes.includes(id) ? 'occupée' : 'fermée'}. Tu remets les gaz.`, meteo: 'Tu ne vois pas assez la piste. Tu remets les gaz.', nuit: 'Il fait nuit et la piste n\'est pas éclairée. Tu remets les gaz.', vent: 'Le vent de travers est trop fort pour cet avion. Tu remets les gaz.' }[obstacle], { pause: true, terrain: id });
+      { ferme: `La piste est ${etat.fermes.includes(id) ? 'occupée' : 'fermée'}. Tu remets les gaz.`, meteo: 'Tu ne vois pas assez la piste. Tu remets les gaz.', nuit: 'Il fait nuit et la piste n\'est pas éclairée. Tu remets les gaz.', vent: 'Le vent de travers est trop fort pour cet avion. Tu remets les gaz.', arriere: `Piste ${etat.qfu}, le vent arrière est trop fort pour cet avion. Tu remets les gaz.` }[obstacle], { pause: true, terrain: id });
+  }
+  const necessaire_m = Math.round(longueurUtile(etat, mission, lieu));
+  if (etat.qfu) { // gardé pour le débriefing
+    const vent = ventSol(mission, lieu, etat.s / 60);
+    base.atterrissages = [...etat.atterrissages, { s: etat.s, terrain: id, qfu: etat.qfu, arriere_kt: Math.round(arriere(etat.qfu, vent)), mieux: pisteFace(lieu, vent), necessaire_m, sans_vent_m: avionDe(mission).piste_min_m, piste_m: lieu.piste.long_m }];
   }
   if (lieu.piste.long_m < longueurUtile(etat, mission, lieu)) return finir(base, 'sortie_de_piste', 'mauvaise', { terrain: id });
   if (id === mission.destination) return finir(base, 'arrivee', 'bonne', { terrain: id });

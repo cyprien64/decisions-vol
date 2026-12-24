@@ -17,6 +17,15 @@ export const choixDuVol = (mission, journal) => {
   const { carburant_l, ...a } = journal.find((x) => x.type === 'partir') ?? {};
   return { ...choixDe(mission), ...a, litres: carburant_l ?? mission.carburant.defaut_l, retard: journal[0]?.type === 'patienter' ? journal[0].minutes : 0 };
 };
+// Un journal venu d'un fichier peut citer un point ou un terrain qui n'existe pas dans la mission : le départ se fait sans.
+export const journalConnu = (mission, journal) => journal.map((a) => {
+  if (a.type !== 'partir') return a;
+  const { via, degagement, passagers, notes, ...reste } = a;
+  return {
+    ...reste, ...(mission.points?.some((p) => p.id === via) && { via }), ...(terrain(mission, degagement) && { degagement }),
+    ...(Array.isArray(passagers) && { passagers }), ...(Array.isArray(notes) && { notes }),
+  };
+});
 export const actionPartir = (mission, c) => ({
   type: 'partir', carburant_l: c.litres, alt_ft: c.alt_ft, notes: c.notes,
   ...(c.via && { via: c.via }), ...(c.degagement && { degagement: c.degagement }), ...(mission.charge && { passagers: c.passagers, bagages_kg: c.bagages_kg }),
@@ -96,7 +105,7 @@ export function masse(mission, c) {
   const { passagers, bagages_max_kg, max_kg } = mission.charge;
   return {
     vide_kg: mission.avion.masse_vide_kg, passagers: passagers.map((p, i) => ({ ...p, a_bord: c.passagers.includes(i), impose: i === 0 })), // le premier est le pilote
-    bagages_kg: c.bagages_kg, bagages_max_kg, litres: c.litres, max_l: mission.carburant.max_l, carburant_kg, total_kg, max_kg: mission.avion.masse_max_kg, charge_kg, charge_max_kg: max_kg,
+    bagages_kg: c.bagages_kg, bagages_max_kg, litres: c.litres, max_l: mission.carburant.max_l, carburant_kg, total_kg, max_kg: mission.avion.masse_max_kg, charge_kg, charge_max_kg: max_kg, arriere_max_kt: avionDe(mission).arriere_max_kt,
   };
 }
 

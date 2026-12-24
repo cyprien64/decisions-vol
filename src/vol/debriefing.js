@@ -54,10 +54,20 @@ function reserveFinale({ reserve_s = null, mayday_s = null } = {}, { h, reserve_
   if (!journal.some((a) => a.type === 'partir' && a.notes)) return `<p>${passage}</p>`;
   return `<p>${passage} ${mayday_s === null ? 'MAYDAY CARBURANT n’a pas été dit.' : `Tu as dit MAYDAY CARBURANT à ${h(mayday_s)}.`}</p><p class="discret">Ce message se dit dès que le calcul donne moins que la réserve finale à l’atterrissage, sur le terrain sûr le plus proche (SERA.11012 b).</p>`;
 }
+// Posé avec le vent dans le dos, sur une piste choisie par le pilote. Moins de 3 kt : vent presque nul, rien à dire.
+const dosAuVent = (b, nomDe) => b.atterrissages.filter((a) => a.arriere_kt >= 3 && a.mieux !== a.qfu && !(b.fin.code === 'sortie_de_piste' && a === b.atterrissages.at(-1)))
+  .map((a) => `<p>Tu t’es posé ${aLieu(nomDe(a.terrain))}, piste ${html(a.qfu)}, avec ${a.arriere_kt}${NBSP}kt de vent arrière. La piste ${html(a.mieux)} était face au vent.</p>`).join('');
+// Sortie d'une piste assez longue sans vent : la cause est le vent arrière.
+function causeSortie(b) {
+  const a = b.atterrissages.at(-1);
+  if (b.fin.code !== 'sortie_de_piste' || !a || a.arriere_kt <= 0 || a.sans_vent_m > a.piste_m) return null;
+  return `Avec ${a.arriere_kt} kt de vent arrière, il fallait ${a.necessaire_m} m pour s’arrêter. La piste ${a.qfu} en fait ${a.piste_m}. La piste ${a.mieux} était face au vent.`;
+}
 // b : analyser() ; hA(s) : heure "HH:MM" ; nomDe(id) ; reserve_min : réserve de la mission ; siParti : fin du vol sans intervenir, si le pilote a renoncé
 export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel, journal, prevue }) {
   const code = codeFin(b.fin, b.points.length > 1);
-  const [t, texte] = FINS[code](nomDe(b.fin.terrain), b.fin.issue);
+  const [t, resultat] = FINS[code](nomDe(b.fin.terrain), b.fin.issue);
+  const texte = causeSortie(b) ?? resultat;
   const h = (s) => heure(hA(s));
   const lecons = `<section class="bloc"><h2>À retenir</h2><ul>${mission.lecons.map((l) => `<li>${html(l)}</li>`).join('')}</ul>${sources(mission.sources)}</section>`;
   const suite = `<div class="rang large"><button class="principal" data-aller-a="preparer/${mission.id}">Refaire ce vol</button><button data-aller-a="voler">Autres vols</button></div>`;
@@ -80,6 +90,7 @@ export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siPa
   <div class="entete large">${titre(t)}<p>${html(texte)}</p>${POSE.includes(code) ? `<p class="gros">${duree(arrivee.autonomie_min)}</p><p>d’autonomie restante. Ta réserve de ${limite_min}${NBSP}min est ${arrivee.autonomie_min >= limite_min ? 'respectée' : 'entamée'}.</p>` : ''}${accident && CAUSES[b.fin.code] && debut_s !== null ? `<p class="gros">${h(debut_s)}</p><p>${b.fin.code === 'relief' && !b.cause.descente ? 'Vol trop bas vers le relief' : CAUSES[b.fin.code]}.</p>` : ''}</div>
   <section class="bloc"><h2>${accident ? 'Ce qui restait possible' : 'La dernière occasion sûre'}</h2><p>${badge(b.marge)}</p>${accident ? '' : `<p><strong>${occasion}</strong></p>`}
     ${accident && alerte_s !== null ? `<p><strong>Premier signe visible à ${h(alerte_s)}.</strong></p>` : ''}${accident ? (alternative && alerte_s !== null ? possible(alerte_s, alternative) : '') + (derniere_s !== null ? `<p>Te dérouter suffisait jusqu’à ${h(derniere_s)}.</p>` : '') : alt ? possible(b.moment_cle.s, alt) : ''}
+    ${dosAuVent(b, nomDe)}
     ${reserveFinale(b.carburant, { h, reserve_min, journal })}
     ${b.chance ? '<p>Tu es arrivé, mais la chance a compté autant que tes décisions.</p>' : ''}
     <details${accident || b.terrains.every((x) => x.su.encore) ? '' : ' open'}><summary>Terrain par terrain</summary><ul class="occasions">${b.terrains.map((x) => `<li>${html(x.nom)}${NBSP}: <strong>${dit(x.su)}</strong>${!x.su.encore && x.su.motif ? `, ${MOTIFS[x.su.motif]}` : ''}<div class="piste"><i style="width:${part(x.su).toFixed(0)}%"></i></div>${dit(x.reel) !== dit(x.su) ? `<small class="discret">Avec le vrai temps, que tu ne pouvais pas connaître${NBSP}: ${dit(x.reel)}.</small>` : ''}</li>`).join('')}</ul></details></section>
