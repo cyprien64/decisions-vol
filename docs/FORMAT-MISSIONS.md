@@ -135,3 +135,7 @@ Avant le départ (`src/vol/preparation.js`, chargé avec Préparer) : `choixDe(m
 - En campagne, l'issue dépend de la pente, de la nuit, de la visibilité et, en panne, de la hauteur.
 - Le vent vaut 70 % à 500 ft, 100 % à 2 500 ft et 120 % à 6 500 ft : l'altitude change la vitesse sol.
 - Le pilote mesure sa vitesse sol sur 5 min et voit la météo à 5 NM.
+
+## Avion et imprévus
+
+`src/vol/variantes.js` : l'action `partir` accepte `avion` (`leger`, `voyage` ; absent : celui de la mission), `imprevus` (1 ou 2 graves et autant de petits) et `graine` (entier tiré au départ). `missionJouee(mission, journal)` rend la mission avec cet avion et ces événements : même journal, même vol. Un problème déjà prévu par la mission n'est pas tiré une seconde fois.

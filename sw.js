@@ -12,9 +12,29 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys()
-    .then((cles) => Promise.all(cles.filter((k) => k.startsWith(PREFIXE) && k !== CACHE).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  // Une page ouverte sur l'ancienne version la montrerait encore, puis chargerait des fichiers de la nouvelle : elle doit se recharger.
+  // Depuis la 2.2, app.js le fait au message « maj », à l'écran où l'on est. Avant (cache sans variantes.js), on la rouvre d'ici.
+  // Rien n'attend ce chargement : il attend lui-même la fin de l'activation.
+  let [mise_a_jour, repond] = [false, true];
+  const preparer = async () => {
+    const anciens = (await caches.keys()).filter((k) => k.startsWith(PREFIXE) && k !== CACHE);
+    mise_a_jour = anciens.length > 0;
+    for (const k of anciens) {
+      if (!await (await caches.open(k)).match('src/vol/variantes.js')) repond = false;
+      await caches.delete(k);
+    }
+  };
+  const rouvrir = async () => {
+    if (!mise_a_jour) return; // première visite
+    for (const c of await self.clients.matchAll({ type: 'window' })) {
+      if (repond) { c.postMessage('maj'); continue; }
+      const u = new URL(c.url);
+      u.searchParams.set('maj', VERSION); // force un vrai chargement ; app.js le retire de l'adresse
+      c.navigate(u.href).catch(() => {});
+    }
+  };
+  e.waitUntil(preparer()
+    .then(() => self.clients.claim()).then(() => rouvrir()));
 });
 
 self.addEventListener('fetch', (e) => {

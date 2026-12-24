@@ -22,7 +22,7 @@ const sources = (s) => `<details><summary>Ce que disent les textes officiels</su
 // b.terrains[].notams : [{ id, effet }], actifs pendant le vol ; à défaut, notam : celui qui fermait la piste
 const EFFETS = { ferme: (t) => `fermait ${html(t)}`, sans_carburant: (t) => `annonçait qu’il n’y avait pas de carburant ${aLieu(t)}`, sans_balisage: (t) => `annonçait le balisage en panne ${aLieu(t)}` };
 // prevue(point) : heure prévue à un point de repère, « HH:MM »
-export function preparation({ mission, b, nomDe, journal = [], hA, prevue }) {
+export function preparation({ mission, b, nomDe, journal = [], hA, prevue, variantes = [] }) {
   const partir = journal.find((a) => a.type === 'partir');
   if (!partir?.notes) return '';
   const { via, alt_ft, degagement, notes } = partir;
@@ -33,6 +33,7 @@ export function preparation({ mission, b, nomDe, journal = [], hA, prevue }) {
   const notes_heures = pointes.map(({ m, p }) => `${html(p.nom)}${NBSP}: prévu à ${heure(prevue(p))}, noté à ${heure(hA(m.s))}.`);
   if (via && !pointes.some(({ p }) => p.id === via)) notes_heures.push(`Tu n’as pas noté l’heure ${aLieu(mission.points.find((p) => p.id === via).nom)}.`);
   return `<section class="bloc"><h2>Ta préparation</h2><ul>${[
+    ...variantes,
     `Route ${via ? `par ${html(mission.points.find((p) => p.id === via).nom)}` : 'directe'}${alt_ft ? `, à ${pieds(alt_ft)}` : ''}.`,
     !degagement ? 'Tu es parti sans choisir de terrain de dégagement.' : `Dégagement prévu${NBSP}: ${html(nomDe(degagement))}.${b.fin.terrain === degagement ? ' C’est là que tu t’es posé.' : ''}`,
     ...notes_heures,
@@ -64,7 +65,7 @@ function causeSortie(b) {
   return `Avec ${a.arriere_kt} kt de vent arrière, il fallait ${a.necessaire_m} m pour s’arrêter. La piste ${a.qfu} en fait ${a.piste_m}. La piste ${a.mieux} était face au vent.`;
 }
 // b : analyser() ; hA(s) : heure "HH:MM" ; nomDe(id) ; reserve_min : réserve de la mission ; siParti : fin du vol sans intervenir, si le pilote a renoncé
-export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel, journal, prevue }) {
+export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siParti, ciel, journal, prevue, variantes }) {
   const code = codeFin(b.fin, b.points.length > 1);
   const [t, resultat] = FINS[code](nomDe(b.fin.terrain), b.fin.issue);
   const texte = causeSortie(b) ?? resultat;
@@ -96,7 +97,7 @@ export function debriefer({ mission, b, hA, nomDe, reserve_min, limite_min, siPa
     <details${accident || b.terrains.every((x) => x.su.encore) ? '' : ' open'}><summary>Terrain par terrain</summary><ul class="occasions">${b.terrains.map((x) => `<li>${html(x.nom)}${NBSP}: <strong>${dit(x.su)}</strong>${!x.su.encore && x.su.motif ? `, ${MOTIFS[x.su.motif]}` : ''}<div class="piste"><i style="width:${part(x.su).toFixed(0)}%"></i></div>${dit(x.reel) !== dit(x.su) ? `<small class="discret">Avec le vrai temps, que tu ne pouvais pas connaître${NBSP}: ${dit(x.reel)}.</small>` : ''}</li>`).join('')}</ul></details></section>
   <section class="bloc"><h2>Revoir le vol</h2><div class="relecture"><canvas id="carte-relecture" role="img" aria-label="Trajet du vol"></canvas></div>
     <input type="range" id="relire" min="0" max="${b.points.length - 1}" value="${b.points.length - 1}" aria-label="Minute du vol"><p id="relire-texte" aria-live="polite"></p><button data-do="rejouer">Rejouer à partir d’ici</button></section>
-  ${preparation({ mission, b, nomDe, journal, hA, prevue })}
+  ${preparation({ mission, b, nomDe, journal, hA, prevue, variantes })}
   ${lecons}
   <section class="bloc"><h2>Le détail du vol</h2>
   ${courbe(b.points, 'autonomie_min', { nom: 'Ton autonomie', format: duree, reference: { valeur: limite_min, texte: `ta limite de ${limite_min}${NBSP}min` } })}
