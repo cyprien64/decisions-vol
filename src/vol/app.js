@@ -63,8 +63,9 @@ let D = null; // dossier.js
 let A = null; // analyse.js, chargé avec le vol ou le débriefing
 let G = null; // gestes.js
 let R = null; // radio.js
+let V = null; // variantes.js
 let habille = null;
-const charger = async () => { [P, D] = await Promise.all([import('./preparation.js'), import('./dossier.js')]); };
+const charger = async () => { [P, D, V] = await Promise.all([import('./preparation.js'), import('./dossier.js'), import('./variantes.js')]); };
 // Attend la feuille de style du dossier, sinon ses dessins s'afficheraient bruts. Sans elle (hors ligne), le texte reste lisible.
 const habiller = () => (habille ??= globalThis.FICHIERS ? Promise.resolve() : new Promise((ok) => {
   const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'dossier.css', onload: ok, onerror: () => { l.remove(); habille = null; ok(); } });
@@ -74,6 +75,7 @@ async function preparation(id) {
   await charger();
   mission = await chargerMission(id);
   if (prep?.id !== id) prep = { id, ...P.choixDe(mission) }; // aller et venir ne perd aucun choix
+  mission = V.avecAvion(mission, prep.avion);
 }
 const viaDe = (journal) => mission.points?.find((p) => p.id === journal.find((a) => a.type === 'partir')?.via) ?? null;
 const titreDe = (id) => (lireLibre(id) ? 'Vol libre' : missions.find((m) => m.id === id)?.titre ?? id);
@@ -118,7 +120,7 @@ const RENDU = {
     const [d, a] = [terrain(m, m.depart), terrain(m, m.destination)];
     appli.innerHTML = ecrans.preparer({
       mission: m, depart: d.nom, destination: a.nom, nm: distance(d, a), litres: prep.litres, reserve_min: carnet.limites.reserve_min, plan: plan(),
-      dossier: D.sommaire({ id, d: P.dossierDe(m, prep), ouverts: prep.ouverts }), refus: avis(),
+      dossier: D.sommaire({ id, d: P.dossierDe(m, prep), ouverts: prep.ouverts }), variantes: V.blocs(m, prep), refus: avis(),
       remplace: carnet.vol && titreDe(carnet.vol.mission),
     });
     boutonRetard();
@@ -137,7 +139,8 @@ const RENDU = {
   async vol() {
     if (!e || e.phase === 'fini' || !carnet.vol) {
       if (!carnet.vol) return aller('voler', true);
-      mission = missionDuVol(await chargerMission(carnet.vol.mission), carnet.vol.journal);
+      await charger();
+      mission = V.missionJouee(missionDuVol(await chargerMission(carnet.vol.mission), carnet.vol.journal), carnet.vol.journal);
       poser(carnet.vol, refaire(carnet.vol));
       if (e.phase === 'fini') return finir();
     }
@@ -156,9 +159,9 @@ const RENDU = {
   async debriefing(n) {
     const vol = carnet.debriefings[Number(n)];
     if (!vol) return aller('debriefings', true);
-    mission = missionDuVol(await chargerMission(vol.mission), vol.journal);
-    A ??= await import('./analyse.js');
     await charger();
+    mission = V.missionJouee(missionDuVol(await chargerMission(vol.mission), vol.journal), vol.journal);
+    A ??= await import('./analyse.js');
     const journal = P.journalConnu(mission, vol.journal);
     const b = A.analyser(mission, journal, vol.s, vol.limites);
     revu = { vol, b };
@@ -168,7 +171,7 @@ const RENDU = {
     const p = b.points.at(-1);
     const { debriefer } = await import('./debriefing.js');
     appli.innerHTML = debriefer({
-      mission, b, hA, nomDe, reserve_min: A.reserveDe(mission), limite_min: vol.limites.reserve_min, journal, prevue: (p) => hA(P.prevueA(mission, P.choixDuVol(mission, journal), p)),
+      mission, b, hA, nomDe, reserve_min: A.reserveDe(mission), limite_min: vol.limites.reserve_min, journal, variantes: V.resumeVariantes(mission, journal, b.messages), prevue: (p) => hA(P.prevueA(mission, P.choixDuVol(mission, journal), p)),
       siParti: essai?.fin && essai, ciel: cielDe(p.s / 60, { plafond_ft: p.plafond_ft, visi_m: p.visi_m }),
     });
     if (b.points.length > 1) {
@@ -187,6 +190,7 @@ const RENDU = {
 const RUBRIQUE = { preparer: 'voler', dossier: 'voler', libre: 'voler', debriefing: 'debriefings' };
 
 let adresse = location.hash.slice(1) || 'voler';
+if (location.search.includes('maj=')) history.replaceState(null, '', location.pathname + location.hash); // après une mise à jour, voir sw.js
 async function montrer() {
   const [nom, ...suite] = adresse.split('/');
   const voulu = RENDU[nom] ? nom : 'voler';
@@ -244,8 +248,10 @@ function regler(champ, valeur) { // un choix du départ, et tout ce qui en dépe
 }
 function commencer(action) {
   const sol = auDepart();
+  const prevue = mission;
+  if (action.type === 'partir') mission = V.missionJouee(mission, [{ ...action, s: sol.s }]);
   const suite = agir(sol, mission, action);
-  if (action.type === 'partir' && suite.phase === 'sol') { montrerRefus(refus() || suite.messages.at(-1).texte); $('#refus').scrollIntoView({ block: 'center' }); return undefined; }
+  if (action.type === 'partir' && suite.phase === 'sol') { mission = prevue; montrerRefus(refus() || suite.messages.at(-1).texte); $('#refus').scrollIntoView({ block: 'center' }); return undefined; }
   limites = { ...carnet.limites };
   trajet = [];
   lus = sol.messages.length;
@@ -433,7 +439,7 @@ const FAIRE = {
     $('#message').hidden = false;
   },
   'point-annuler'() { vise = false; messages(); },
-  partir: () => commencer(P.actionPartir(mission, prep)),
+  partir: () => commencer(P.actionPartir(mission, { ...prep, graine: Math.floor(Math.random() * 80000) })),
   renoncer: () => (ecran === 'vol' ? ordre({ type: 'renoncer' }) : commencer({ type: 'renoncer' })),
   retarder() { regler('retard', (prep.retard + 30) % 150); boutonRetard(); },
   notes() {
@@ -518,6 +524,10 @@ document.addEventListener('click', (ev) => {
   } else if (d.choix) {
     regler(d.choix, d.choix === 'alt_ft' ? Number(d.valeur) : d.valeur || null);
     for (const x of appli.querySelectorAll(`[data-choix="${d.choix}"]`)) x.setAttribute('aria-pressed', x === b);
+  } else if (d.avion || d.imprevus) { // toute la fiche en dépend : on refait l'écran sans bouger
+    if (d.avion) prep.avion = d.avion; else prep.imprevus = Number(d.imprevus);
+    const y = scrollY;
+    RENDU.preparer(prep.id).then(() => { scrollTo(0, y); $(d.avion ? `[data-avion="${d.avion}"]` : `[data-imprevus="${d.imprevus}"]`)?.focus({ preventScroll: true }); });
   } else if (d.notam) {
     const retenu = !prep.notes.includes(d.notam);
     regler('notes', retenu ? [...prep.notes, d.notam] : prep.notes.filter((n) => n !== d.notam));
@@ -597,4 +607,10 @@ try {
   await montrer();
   document.fonts?.ready.then(() => { if (ecran === 'vol' && e) dessiner(); });
 } catch (x) { console.error(x); appli.innerHTML = ecrans.erreur(); }
+navigator.serviceWorker?.addEventListener('message', (ev) => { // nouvelle version installée, voir sw.js
+  if (ev.data !== 'maj') return;
+  if (ecran === 'vol') { temps(0); garder(); }
+  location.reload();
+});
+navigator.serviceWorker?.startMessages();
 if (!globalThis.FICHIERS) navigator.serviceWorker?.register('sw.js').catch(() => {}); // sans hors ligne, le site marche quand même

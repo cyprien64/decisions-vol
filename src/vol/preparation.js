@@ -9,7 +9,7 @@ import { carteTemps, heuresCartes, planTerrain } from './planches.js';
 
 // Les choix par défaut : route directe, altitude habituelle, tout le monde à bord.
 export const choixDe = (mission) => ({
-  litres: mission.carburant.defaut_l, retard: 0, via: null, alt_ft: altitudeDe(mission, mission.depart), degagement: null,
+  litres: mission.carburant.defaut_l, retard: 0, via: null, alt_ft: altitudeDe(mission, mission.depart), degagement: null, avion: 'ecole', imprevus: 0,
   passagers: mission.charge?.passagers.map((_, i) => i) ?? [], bagages_kg: mission.charge?.bagages_kg ?? 0, notes: [], ouverts: new Set(),
 });
 // Ceux d'un vol déjà parti, relus dans son premier départ.
@@ -28,6 +28,7 @@ export const journalConnu = (mission, journal) => journal.map((a) => {
 });
 export const actionPartir = (mission, c) => ({
   type: 'partir', carburant_l: c.litres, alt_ft: c.alt_ft, notes: c.notes,
+  ...(c.avion !== 'ecole' && { avion: c.avion }), ...(c.imprevus && { imprevus: c.imprevus, graine: c.graine }),
   ...(c.via && { via: c.via }), ...(c.degagement && { degagement: c.degagement }), ...(mission.charge && { passagers: c.passagers, bagages_kg: c.bagages_kg }),
 });
 

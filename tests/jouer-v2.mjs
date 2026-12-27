@@ -92,7 +92,15 @@ async function jouer(format, { defaultBrowserType, ...options }) {
   await page.click('[data-aller-a="preparer/vent-de-face"]');
   await vu('#litres');
   await controler('préparer');
+  // Avion et imprévus : la fiche suit le choix, puis on revient à l'avion de la mission
+  for (const [choix, dit] of [['[data-avion=voyage]', '130'], ['[data-imprevus="2"]', '130'], ['[data-avion=ecole]', '100']]) {
+    await page.click(choix);
+    await vu(`${choix}[aria-pressed=true]`);
+    assert.match(await page.locator('.preparer').innerText(), new RegExp(`${dit}.kt, `), choix);
+  }
   await photo('2-preparer');
+  await page.click('[data-imprevus="0"]');
+  await vu('[data-imprevus="0"][aria-pressed=true]');
   await page.locator('#litres').fill('70');
   assert.match(await page.locator('#litres-valeur').innerText(), /70/);
   await page.click('[data-reserve="30"]');
